@@ -391,3 +391,43 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .tab-main svg { transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); } .tab-main:hover svg { transform: scale(1.1); }
 .bar i { transform-origin: bottom; animation: grow .6s var(--ease) both; } .bar:nth-child(2) i { animation-delay: .05s; } @keyframes grow { from { transform: scaleY(.2); opacity: .3; } }
 .ctl-seg button, .seg button { transition: background .25s var(--ease), color .2s, box-shadow .25s; }
+
+/* ===== v3: each journey has its own way of being driven ===== */
+.app h1, .app h2, .app h3, .app .hero-txt strong, .app .top-txt strong, .app .rec-top strong, .app .bc-who strong, .app .w-spot strong, .app .empty strong { font-family: var(--display); }
+.app { font-family: var(--text); }
+.btn, .btn-ghost, .w-next .btn-quiet { border-radius: var(--btn-r, 16px); }
+.controls { gap: 12px; }
+/* story + timeline */
+.steps { list-style: none; padding: 0; display: grid; position: relative; }
+.steps::before { content: ''; position: absolute; left: 21px; top: 18px; bottom: 18px; width: 1.5px; background: var(--s-hair); }
+.steps button { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 7px 10px; border-radius: 12px; position: relative; }
+.steps i { flex: none; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; font: 500 11px var(--mono); font-style: normal; background: #fff; color: var(--s-ink3); box-shadow: inset 0 0 0 1.5px var(--s-hair); transition: background .25s, color .25s; }
+.steps strong { display: block; font-weight: 500; font-size: 13.5px; color: var(--s-ink2); line-height: 1.7; } .steps small { display: block; color: var(--s-ink2); line-height: 1.35; padding-bottom: 2px; }
+.steps .is-done i { background: var(--s-ink); color: #fff; box-shadow: none; } .steps .is-done strong { color: var(--s-ink); }
+.steps .is-on button { background: rgba(22,24,29,.05); } .steps .is-on i { background: var(--coral); color: #fff; box-shadow: 0 0 0 4px rgba(255,90,54,.16); } .steps .is-on strong { color: var(--s-ink); font-weight: 600; }
+.steps button:hover strong { color: var(--s-ink); }
+.ctl-next { display: flex; gap: 6px; align-items: center; height: 44px; padding: 0 12px 0 16px; border-radius: 12px; background: var(--s-ink); color: #fff; font-weight: 600; font-size: 13.5px; width: 100%; } .ctl-next:disabled { opacity: .35; } .ctl-next kbd { color: rgba(255,255,255,.7); border-color: rgba(255,255,255,.25); }
+.manual { border-top: 1px solid var(--s-hair); padding-top: 10px; } .manual summary { font-size: 12.5px; font-weight: 500; color: var(--s-ink2); cursor: pointer; padding: 4px 2px; } .manual[open] { display: grid; gap: 12px; } .manual[open] summary { color: var(--s-ink); }
+/* white-label studio: separate floating cards instead of one panel */
+.rail-l.is-studio { background: none; border: 0; box-shadow: none; padding: 0; gap: 10px; }
+.is-studio .brandline, .is-studio .flows, .is-studio .reset { background: #fff; border: 1px solid rgba(22,24,29,.07); border-radius: 18px; padding: 12px 14px; }
+.is-studio .flows { padding: 6px; } .is-studio .brandline { padding-bottom: 12px; } .is-studio .reset { margin-top: 0; }
+.is-studio .controls { padding: 0; gap: 10px; }
+.studio-card { background: #fff; border: 1px solid rgba(22,24,29,.07); border-radius: 20px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 1px 2px rgba(22,24,29,.04), 0 16px 30px -26px rgba(22,24,29,.35); }
+.studio-card h3 { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.brandcard { grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; } .brandcard .ctl { grid-column: 1 / -1; } .brandcard strong { display: block; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; } .brandcard small { color: var(--s-ink2); }
+.brand-tile .mark { background: var(--brand); color: var(--on-brand); border-radius: 16px; }
+.previews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.preview { border-radius: 12px; padding: 10px 9px 8px; display: grid; gap: 4px; box-shadow: inset 0 0 0 1px rgba(22,24,29,.1); transition: transform .2s var(--ease), box-shadow .2s; }
+.preview i { height: 5px; border-radius: 3px; background: currentColor; opacity: .18; } .preview i:nth-child(1) { width: 46%; } .preview i:nth-child(2) { width: 78%; height: 9px; opacity: .28; } .preview i:nth-child(3) { width: 60%; }
+.preview b { height: 11px; border-radius: 6px; margin-top: 3px; } .preview span { font-size: 10.5px; font-weight: 500; margin-top: 3px; opacity: .8; }
+.preview.is-on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--s-ink); } .preview:hover { transform: translateY(-2px); }
+.wheelrow { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: center; }
+.wheel { position: relative; width: 128px; aspect-ratio: 1; border-radius: 50%; background: #F4F5F7; }
+.wheel button { position: absolute; width: 24px; height: 24px; margin: -12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.wheel button:hover { transform: scale(1.15); } .wheel button.is-on { transform: scale(1.25); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--s-ink); }
+.wheel-core { position: absolute; inset: 31%; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 15px; box-shadow: 0 0 0 4px #fff, 0 6px 14px -6px rgba(0,0,0,.3); transition: background .3s, color .3s; }
+.verdict { display: grid; gap: 3px; } .verdict b { font: 500 16px var(--mono); } .verdict small { color: var(--s-ink2); margin-bottom: 5px; } .verdict.is-fail b { color: #B3260E; } .verdict.is-pass b { color: #0C6B42; } .verdict .ctl-seg button { padding: 6px 4px; font-size: 11.5px; }
+.faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .faces button { border-radius: 12px; padding: 8px 4px 7px; display: grid; justify-items: center; font-size: 11px; color: var(--s-ink2); box-shadow: inset 0 0 0 1px var(--s-hair); } .faces b { font-size: 20px; font-weight: 600; color: var(--s-ink); line-height: 1.1; }
+.faces .is-on, .shapes .is-on { box-shadow: inset 0 0 0 2px var(--s-ink); }
+.shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .shapes button { border-radius: 12px; padding: 9px; box-shadow: inset 0 0 0 1px var(--s-hair); } .shapes i { display: block; height: 20px; transition: border-radius .3s var(--ease), background .3s; }

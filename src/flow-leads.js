@@ -164,7 +164,7 @@ function Lead({ s }) {
     <ol class="timeline glass">
       ${l.interactions.map((i, k) => html`<li key=${k}><time>${i.at}</time><span><strong>${i.by}</strong>${i.what}</span></li>`)}
     </ol>
-    ${l.merged ? html`<p class="foot">Two people scanned Elena. Both notes are kept under one connection.</p>` : null}
+    ${l.merged ? html`<p class="foot">Two people scanned ${l.name.split(' ')[0]}. Both notes are kept under one connection.</p>` : null}
   </div>`;
 }
 

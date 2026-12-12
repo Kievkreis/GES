@@ -7,80 +7,15 @@ import { THEMES, themeVars, resolveAction } from './themes.js';
 import { LeadsFlow } from './flow-leads.js';
 import { AttendeeFlow } from './flow-attendee.js';
 import { NOTES } from './notes.js';
+import { Controls, nextMoment, STORY } from './controls.js';
 
 const FLOWS = [
-  { id: 'leads', n: '1', label: 'Lead capture onsite', who: 'Exhibitor staff' },
-  { id: 'brand', n: '2', label: 'Branding and layout', who: 'Organiser rules, attendee view' },
-  { id: 'arrive', n: '3', label: 'First minutes onsite', who: 'Attendee · reserve' },
+  { id: 'leads', n: '1', label: 'Lead capture onsite', who: 'A morning at the stand' },
+  { id: 'brand', n: '2', label: 'Branding and layout', who: 'White-label studio' },
+  { id: 'arrive', n: '3', label: 'First minutes onsite', who: 'An attendee’s first half hour' },
 ];
 
-const pickFlow = (flow) => set({ flow, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: 'home', result: null, device: 'phone', toast: null, route: false });
-
-function Seg({ value, options, onPick, label }) {
-  return html`<div class="ctl">
-    ${label ? html`<span class="ctl-label">${label}</span>` : null}
-    <div class="ctl-seg" role="group" aria-label=${label}>
-      ${options.map(([id, text, Icon]) => html`<button key=${id} class=${value === id ? 'is-on' : ''} aria-pressed=${value === id} onClick=${() => onPick(id)}>${Icon ? html`<${Icon} size=14 />` : null}${text}</button>`)}
-    </div>
-  </div>`;
-}
-function Check({ on, onFlip, children, hint }) {
-  return html`<button class=${`ctl-check ${on ? 'is-on' : ''}`} aria-pressed=${on} onClick=${onFlip}><i class="sw"></i><span>${children}${hint ? html`<small>${hint}</small>` : null}</span></button>`;
-}
-
-function Controls({ s }) {
-  if (s.flow === 'leads') {
-    return html`
-      <${Seg} label="Connection" value=${s.net} onPick=${setNet} options=${[['online', 'Online', Wifi], ['offline', 'Offline', WifiOff]]} />
-      <${Seg} label="Badge in front of the camera" value=${s.aim} onPick=${(aim) => set({ aim })}
-        options=${[['elena', 'New visitor'], ['tomas', 'Met before'], ['damaged', 'Creased'], ['foreign', 'Other event']]} />
-      <div class="ctl">
-        <span class="ctl-label">What can go wrong</span>
-        <${Check} on=${s.failWrite} onFlip=${() => set({ failWrite: !s.failWrite })} hint="The phone can’t store the next scan">Next scan isn’t saved<//>
-        <${Check} on=${s.failSync} onFlip=${() => set({ failSync: !s.failSync })} hint="Record survives, upload fails once">Next sync fails<//>
-        <${Check} on=${s.colleague} onFlip=${() => set({ colleague: !s.colleague })} hint="Jonas scanned the new visitor offline too">Colleague scans the same badge<//>
-        <${Check} on=${s.camera === 'denied'} onFlip=${() => set({ camera: s.camera === 'denied' ? 'granted' : 'denied' })}>Camera access switched off<//>
-      </div>
-      <button class="ctl-btn" onClick=${relaunch}><${Power} size=14 />Close and reopen the app</button>`;
-  }
-  if (s.flow === 'brand') {
-    const a = resolveAction(s.theme, s.fix, s.tint);
-    const swatches = [null, '#2B4BD8', '#7CC24A', '#B14BE0', '#F2B8C6', '#111318'];
-    return html`
-      <${Seg} label="Event theme" value=${s.theme} onPick=${(theme) => set({ theme, tint: null })} options=${Object.entries(THEMES).map(([id, t]) => [id, t.short])} />
-      <div class="ctl">
-        <span class="ctl-label">Organiser’s primary colour</span>
-        <div class="swatches" role="group" aria-label="Primary colour">
-          ${swatches.map((c) => html`<button key=${c || 'theme'} class=${s.tint === c ? 'is-on' : ''} aria-pressed=${s.tint === c} aria-label=${c || 'Theme default'} style=${{ background: c || THEMES[s.theme].brand }} onClick=${() => set({ tint: c })}></button>`)}
-        </div>
-      </div>
-      <div class="ctl">
-        <span class="ctl-label">Primary action contrast</span>
-        <div class=${`ratio ${a.pass ? 'is-pass' : 'is-fail'}`}>
-          <span class="ratio-swatch" style=${{ background: a.fill, color: a.text }}>Aa</span>
-          <span><b>${a.ratio.toFixed(2)} : 1</b><small>${a.pass ? 'Passes 4.5 : 1' : 'Fails 4.5 : 1'} · ${a.note}</small></span>
-        </div>
-        <div class="ctl-seg" role="group" aria-label="How a failing colour is resolved">
-          ${[['configured', 'As set'], ['flip', 'Flip label'], ['neutral', 'Neutral']].map(([id, t]) => html`<button key=${id} class=${s.fix === id ? 'is-on' : ''} aria-pressed=${s.fix === id} onClick=${() => set({ fix: id })}>${t}</button>`)}
-        </div>
-      </div>
-      <${Seg} label="Distributed as" value=${s.shell} onPick=${(shell) => set({ shell })} options=${[['platform', 'Platform'], ['client', 'Client'], ['event', 'Event'], ['web', 'Web']]} />
-      <${Seg} label="Screen" value=${s.device} onPick=${(device) => set({ device, aScreen: 'home' })} options=${[['phone', 'Phone', Smartphone], ['desktop', 'Desktop', Monitor]]} />
-      <div class="ctl">
-        <span class="ctl-label">Stress the layout</span>
-        <${Check} on=${s.matchOff} onFlip=${() => set({ matchOff: !s.matchOff })} hint="Widget is configured, pass doesn’t include it">Matchmaking not in this pass<//>
-        <${Check} on=${s.reflow} onFlip=${() => set({ reflow: !s.reflow })} hint="Off shows the hole it would leave">Close the gap automatically<//>
-        <${Check} on=${s.longText} onFlip=${() => set({ longText: !s.longText })}>Long event and session names<//>
-      </div>`;
-  }
-  return html`
-    <${Seg} label="Jump to" value=${s.aScreen} onPick=${(aScreen) => set({ aScreen })}
-      options=${[['signin', 'Sign in'], ['welcome', 'Welcome'], ['interests', 'Interests'], ['home', 'Home'], ['plan', 'Plan'], ['recs', 'For you']]} />
-    <div class="ctl">
-      <span class="ctl-label">What they arrive with</span>
-      <${Check} on=${s.emptyPlan} onFlip=${() => set({ emptyPlan: !s.emptyPlan, planAdded: [] })} hint="Registered, booked nothing in advance">Empty plan<//>
-    </div>`;
-}
+const pickFlow = (flow) => set({ flow, step: 0, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: flow === 'leads' ? 'home' : 'home', result: null, device: 'phone', toast: null, route: false });
 
 function Shell({ s }) {
   if (s.flow !== 'brand') return null;
@@ -100,7 +35,7 @@ function Shell({ s }) {
 function Device({ s }) {
   const theme = s.flow === 'brand' ? s.theme : 'meridian';
   const fix = s.flow === 'brand' ? s.fix : 'configured';
-  const vars = themeVars(theme, fix, s.flow === 'brand' ? s.tint : null);
+  const vars = { ...themeVars(theme, fix, s.flow === 'brand' ? s.tint : null), ...(s.flow === 'brand' ? { '--text': `'${s.face}', system-ui, sans-serif`, '--display': `'${s.face}', system-ui, sans-serif`, '--btn-r': { rounded: '16px', pill: '99px', square: '6px' }[s.shape] } : {}) };
   const scheme = THEMES[theme].scheme;
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   const scanning = s.flow === 'leads' && s.lScreen === 'scan';
@@ -143,6 +78,7 @@ function App() {
       if (e.key === '2') pickFlow('brand');
       if (e.key === '3') pickFlow('arrive');
       if (e.key === 'r') resetFlow();
+      if (e.key === 'ArrowRight') nextMoment();
       if (e.key === 'o' && s.flow === 'leads') setNet(s.net === 'online' ? 'offline' : 'online');
     };
     window.addEventListener('keydown', onKey);
@@ -161,7 +97,7 @@ function App() {
     return () => window.removeEventListener('resize', fit);
   }, [s.flow]);
   return html`<div class="stage">
-    <aside class="rail rail-l">
+    <aside class=${`rail rail-l ${s.flow === 'brand' ? 'is-studio' : ''}`}>
       <div class="brandline"><${EventMark} theme="meridian" glyph="engage" size=34 /><div><strong>Visit Engage</strong><small>Working concept · assumptions to validate</small></div></div>
       <nav class="flows" aria-label="Journeys">
         ${FLOWS.map((f) => html`<button key=${f.id} class=${s.flow === f.id ? 'is-on' : ''} aria-current=${s.flow === f.id ? 'true' : null} onClick=${() => pickFlow(f.id)}>

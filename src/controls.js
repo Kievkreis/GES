@@ -1,0 +1,135 @@
+// Each journey is driven differently on purpose:
+//   leads  -> a story you step through (the stand, minute by minute)
+//   brand  -> a white-label studio: brand, colour, theme, type, layout cards
+//   arrive -> a timeline of the attendee's first minutes
+import { Wifi, WifiOff, Smartphone, Monitor, Power, Check as Tick, ChevronRight } from 'lucide-preact';
+import { html, EventMark } from './ui.js';
+import { set, get, setNet, relaunch } from './store.js';
+import { THEMES, resolveAction } from './themes.js';
+
+function Seg({ value, options, onPick, label }) {
+  return html`<div class="ctl">
+    ${label ? html`<span class="ctl-label">${label}</span>` : null}
+    <div class="ctl-seg" role="group" aria-label=${label}>
+      ${options.map(([id, text, Icon]) => html`<button key=${id} class=${value === id ? 'is-on' : ''} aria-pressed=${value === id} onClick=${() => onPick(id)}>${Icon ? html`<${Icon} size=14 />` : null}${text}</button>`)}
+    </div>
+  </div>`;
+}
+function Check({ on, onFlip, children, hint }) {
+  return html`<button class=${`ctl-check ${on ? 'is-on' : ''}`} aria-pressed=${on} onClick=${onFlip}><i class="sw"></i><span>${children}${hint ? html`<small>${hint}</small>` : null}</span></button>`;
+}
+
+// ---- 1. lead capture: a story ------------------------------------------
+const scanWith = (patch) => set({ lScreen: 'scan', result: null, openLead: null, camera: 'granted', ...patch });
+export const STORY = [
+  { t: 'A new visitor walks up', d: 'Online. Tap the badge in the frame.', run: () => { setNet('online'); scanWith({ aim: 'elena' }); } },
+  { t: 'The hall Wi-Fi drops', d: 'Someone you met earlier comes back. Scan again.', run: () => { setNet('offline'); scanWith({ aim: 'tomas' }); } },
+  { t: 'A creased badge', d: 'The code can’t be read.', run: () => scanWith({ aim: 'damaged' }) },
+  { t: 'The phone can’t store it', d: 'A read that never became a save.', run: () => scanWith({ aim: 'elena', failWrite: true }) },
+  { t: 'What’s still on this phone', d: 'The list says where every record lives.', run: () => set({ lScreen: 'leads', result: null }) },
+  { t: 'Back online', d: 'Jonas scanned the same person on his phone.', run: () => { set({ colleague: true, lScreen: 'leads', result: null }); setNet('online'); } },
+  { t: 'Close and reopen the app', d: 'What survives a restart.', run: relaunch },
+];
+function Steps({ items, at, onPick }) {
+  return html`<ol class="steps">
+    ${items.map((it, i) => html`<li key=${it.t} class=${i === at ? 'is-on' : i < at ? 'is-done' : ''}>
+      <button onClick=${() => onPick(i)} aria-current=${i === at ? 'step' : null}>
+        <i>${i < at ? html`<${Tick} size=11 stroke-width=3.2 />` : i + 1}</i>
+        <span><strong>${it.t}</strong>${i === at && it.d ? html`<small>${it.d}</small>` : null}</span>
+      </button></li>`)}
+  </ol>`;
+}
+function LeadsControls({ s }) {
+  const go = (i) => { set({ step: i }); STORY[i].run(); };
+  return html`
+    <${Steps} items=${STORY} at=${s.step} onPick=${go} />
+    <button class="ctl-next" disabled=${s.step >= STORY.length - 1} onClick=${() => go(Math.min(STORY.length - 1, s.step + 1))}>Next moment<${ChevronRight} size=16 /><kbd>→</kbd></button>
+    <details class="manual">
+      <summary>Manual controls</summary>
+      <${Seg} label="Connection" value=${s.net} onPick=${setNet} options=${[['online', 'Online', Wifi], ['offline', 'Offline', WifiOff]]} />
+      <${Seg} label="Badge in front of the camera" value=${s.aim} onPick=${(aim) => set({ aim })} options=${[['elena', 'New'], ['tomas', 'Met before'], ['damaged', 'Creased'], ['foreign', 'Other event']]} />
+      <${Check} on=${s.failSync} onFlip=${() => set({ failSync: !s.failSync })} hint="Record survives, upload fails once">Next sync fails<//>
+      <${Check} on=${s.camera === 'denied'} onFlip=${() => set({ camera: s.camera === 'denied' ? 'granted' : 'denied' })}>Camera access switched off<//>
+      <button class="ctl-btn" onClick=${relaunch}><${Power} size=14 />Close and reopen the app</button>
+    </details>`;
+}
+
+// ---- 2. branding: a white-label studio --------------------------------
+const WHEEL = ['#FF5A36', '#F2A93B', '#FFE27A', '#7CC24A', '#2FB8A0', '#2B9BD8', '#2B4BD8', '#7A4BE0', '#D64BB0', '#111318'];
+const FACES = [['Geist', 'Geist'], ['Outfit', 'Outfit'], ['Fraunces', 'Fraunces']];
+function BrandControls({ s }) {
+  const t = THEMES[s.theme];
+  const a = resolveAction(s.theme, s.fix, s.tint);
+  const colour = s.tint || t.brand;
+  return html`
+    <section class="studio-card brandcard">
+      <span class="brand-tile" style=${{ '--brand': colour, '--on-brand': a.fill === colour ? a.text : '#fff' }}><${EventMark} theme=${s.theme} size=54 /></span>
+      <div><strong>${t.name}</strong><small>${t.where}</small></div>
+      <${Seg} label="Shipped as" value=${s.shell} onPick=${(shell) => set({ shell })} options=${[['platform', 'Platform'], ['client', 'Client'], ['event', 'Event'], ['web', 'Web']]} />
+    </section>
+
+    <section class="studio-card">
+      <h3>Theme</h3>
+      <div class="previews">
+        ${Object.entries(THEMES).map(([id, th]) => html`<button key=${id} class=${`preview ${s.theme === id && !s.tint ? 'is-on' : ''}`} aria-pressed=${s.theme === id} style=${{ background: th.bg, color: th.scheme === 'dark' ? '#fff' : '#16181D' }} onClick=${() => set({ theme: id, tint: null })}>
+          <i></i><i></i><i></i><b style=${{ background: th.action }}></b><span>${th.short}</span></button>`)}
+      </div>
+    </section>
+
+    <section class="studio-card">
+      <h3>Primary colour</h3>
+      <div class="wheelrow">
+        <div class="wheel" role="group" aria-label="Primary colour">
+          ${WHEEL.map((c, i) => { const ang = (i / WHEEL.length) * Math.PI * 2 - Math.PI / 2; return html`<button key=${c} class=${s.tint === c ? 'is-on' : ''} aria-label=${c} aria-pressed=${s.tint === c} style=${{ background: c, left: `${50 + Math.cos(ang) * 38}%`, top: `${50 + Math.sin(ang) * 38}%` }} onClick=${() => set({ tint: c })}></button>`; })}
+          <span class="wheel-core" style=${{ background: a.fill, color: a.text }}>Aa</span>
+        </div>
+        <div class=${`verdict ${a.pass ? 'is-pass' : 'is-fail'}`}>
+          <b>${a.ratio.toFixed(2)} : 1</b>
+          <small>${a.pass ? 'Readable label' : 'Label fails 4.5 : 1'}</small>
+          <div class="ctl-seg" role="group" aria-label="How a failing colour is resolved">
+            ${[['configured', 'As set'], ['flip', 'Flip'], ['neutral', 'Neutral']].map(([id, x]) => html`<button key=${id} class=${s.fix === id ? 'is-on' : ''} aria-pressed=${s.fix === id} onClick=${() => set({ fix: id })}>${x}</button>`)}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="studio-card">
+      <h3>Typography and buttons</h3>
+      <div class="faces">${FACES.map(([id, label]) => html`<button key=${id} class=${s.face === id ? 'is-on' : ''} aria-pressed=${s.face === id} style=${{ fontFamily: `'${id}', sans-serif` }} onClick=${() => set({ face: id })}><b>Aa</b>${label}</button>`)}</div>
+      <div class="shapes">${[['rounded', '14px'], ['pill', '99px'], ['square', '5px']].map(([id, r]) => html`<button key=${id} class=${s.shape === id ? 'is-on' : ''} aria-pressed=${s.shape === id} aria-label=${`${id} buttons`} onClick=${() => set({ shape: id })}><i style=${{ borderRadius: r, background: a.fill }}></i></button>`)}</div>
+    </section>
+
+    <section class="studio-card">
+      <h3>Layout</h3>
+      <${Seg} value=${s.device} onPick=${(device) => set({ device, aScreen: 'home', route: false })} options=${[['phone', 'Phone', Smartphone], ['desktop', 'Desktop', Monitor]]} />
+      <${Check} on=${s.matchOff} onFlip=${() => set({ matchOff: !s.matchOff })} hint="Configured, but not in this pass">Hide matchmaking<//>
+      <${Check} on=${s.reflow} onFlip=${() => set({ reflow: !s.reflow })}>Close the gap automatically<//>
+      <${Check} on=${s.longText} onFlip=${() => set({ longText: !s.longText })}>Long names<//>
+    </section>`;
+}
+
+// ---- 3. first minutes: a timeline ----------------------------------------
+const ARRIVE = [
+  { id: 'signin', t: '08:52 · At the door', d: 'Recognised from registration.' },
+  { id: 'welcome', t: '08:53 · Badge ready', d: 'Shown before any feature tour.' },
+  { id: 'interests', t: '08:54 · Interests', d: 'Confirm, don’t re-ask.' },
+  { id: 'home', t: '08:55 · Home', d: 'The next booked thing and the walk.' },
+  { id: 'plan', t: '09:10 · My plan', d: 'Booked and draft kept apart.' },
+  { id: 'recs', t: '09:20 · For you', d: 'One reason each, easy to decline.' },
+];
+function ArriveControls({ s }) {
+  const at = Math.max(0, ARRIVE.findIndex((x) => x.id === s.aScreen));
+  return html`
+    <${Steps} items=${ARRIVE} at=${at} onPick=${(i) => set({ aScreen: ARRIVE[i].id, route: false })} />
+    <button class="ctl-next" disabled=${at >= ARRIVE.length - 1} onClick=${() => set({ aScreen: ARRIVE[Math.min(ARRIVE.length - 1, at + 1)].id })}>Next moment<${ChevronRight} size=16 /><kbd>→</kbd></button>
+    <div class="ctl"><${Check} on=${s.emptyPlan} onFlip=${() => set({ emptyPlan: !s.emptyPlan, planAdded: [] })} hint="Registered, booked nothing in advance">Arrives with an empty plan<//></div>`;
+}
+
+export function Controls({ s }) {
+  return s.flow === 'leads' ? html`<${LeadsControls} s=${s} />` : s.flow === 'brand' ? html`<${BrandControls} s=${s} />` : html`<${ArriveControls} s=${s} />`;
+}
+export function nextMoment() {
+  const s = get();
+  if (s.flow === 'leads' && s.step < STORY.length - 1) { set({ step: s.step + 1 }); STORY[s.step + 1].run(); }
+  if (s.flow === 'arrive') { const i = ARRIVE.findIndex((x) => x.id === s.aScreen); if (i < ARRIVE.length - 1) set({ aScreen: ARRIVE[i + 1].id }); }
+}

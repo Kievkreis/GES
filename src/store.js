@@ -50,6 +50,8 @@ const initial = () => ({
   matchOff: false,          // matchmaking widget not in this attendee's package
   reflow: true,             // close the gap left by an unavailable widget
   longText: false,
+  step: 0,
+  face: 'Geist', shape: 'rounded',
   tint: null,               // organiser tries a custom primary colour
   route: false,             // route preview sheet on the attendee home
   // ---- flow 3: first minutes onsite
@@ -159,7 +161,7 @@ function settle(ids, delay = 1100) {
         role: l.role || full.role, company: l.company || full.company,
         email: l.email || full.email, interest: l.interest || full.interest,
       };
-      if (s.colleague && l.badgeId === BADGES.elena.badgeId && !l.merged) {
+      if (s.colleague && l.badgeId === BADGES.tomas.badgeId && !l.merged) {
         merged = true;
         next.merged = true;
         next.interactions = [...l.interactions, { at: '10:19', by: 'Jonas Lindqvist', what: 'Badge scan on another phone, offline' }];
@@ -167,7 +169,7 @@ function settle(ids, delay = 1100) {
       return next;
     });
     set({ leads, syncing: false });
-    toast(merged ? 'Synced. Jonas also met Elena, so it’s kept as one connection.' : 'Synced with your team.');
+    toast(merged ? 'Synced. Jonas also met Tomás, so it’s kept as one connection.' : 'Synced with your team.');
   }, delay);
 }
 
