@@ -31,6 +31,7 @@ export function StatusBar({ time, offline }) {
 export function TabBar({ items, active, onGo }) {
   return html`<nav class="tabbar" aria-label="Focus menu">
     <div class="tabbar-pill glass-strong">
+      ${(() => { const i = items.findIndex((it) => it.id === active); return i < 0 || items[i].primary ? null : html`<i class="tab-ind" style=${{ left: `${6 + (i < 2 ? i * 68.5 : 213 + (i - 3) * 68.5)}px` }}></i>`; })()}
       ${items.map((it) => it.primary ? html`<span key=${it.id} class="tab-gap"></span>` : html`
         <button key=${it.id} class=${`tab ${active === it.id ? 'is-on' : ''}`} aria-current=${active === it.id ? 'page' : null} onClick=${() => onGo(it.id)}>
           <${it.icon} size=21 stroke-width=${active === it.id ? 2.2 : 1.8} />

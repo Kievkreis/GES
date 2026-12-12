@@ -34,8 +34,10 @@ const PAPER = '#FFFFFF';
 //   configured: exactly what the organiser typed in Visit Create
 //   flip:       keep the brand fill, pick the readable text colour
 //   neutral:    brand stays on accents, action falls back to ink
-export function resolveAction(theme, fix) {
-  const t = THEMES[theme];
+const pick = (theme, tint) => (tint ? { ...THEMES[theme], brand: tint, action: tint, onAction: '#FFFFFF' } : THEMES[theme]);
+
+export function resolveAction(theme, fix, tint) {
+  const t = pick(theme, tint);
   let fill = t.action, text = t.onAction, note = 'As configured';
   if (fix === 'flip') {
     text = contrast(fill, INK) >= contrast(fill, PAPER) ? INK : PAPER;
@@ -49,9 +51,9 @@ export function resolveAction(theme, fix) {
   return { fill, text, ratio, pass: ratio >= 4.5, note };
 }
 
-export function themeVars(theme, fix) {
-  const t = THEMES[theme];
-  const a = resolveAction(theme, fix);
+export function themeVars(theme, fix, tint) {
+  const t = pick(theme, tint);
+  const a = resolveAction(theme, fix, tint);
   const dark = t.scheme === 'dark';
   // Brand as a text/icon accent must also be readable on the surface.
   const accent = contrast(t.brand, dark ? '#101C19' : '#FFFFFF') >= 3 ? t.brand : (dark ? '#FFFFFF' : INK);

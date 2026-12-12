@@ -371,3 +371,23 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .sheet .round { background: rgba(255,255,255,.62); }
 .hero::after { content: none; }
 .hero-ico { box-shadow: 0 0 0 6px color-mix(in srgb, var(--bg) 10%, transparent); }
+
+.swatches { display: flex; gap: 8px; } .swatches button { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(22,24,29,.12); transition: transform .15s var(--ease); }
+.swatches button.is-on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--s-ink); } .swatches button:hover { transform: scale(1.08); }
+.mapsheet { --glass-strong: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); z-index: 12; }
+.mapsheet h2, .mapsheet p { color: inherit; } .mapsheet p { color: var(--ink2); }
+.mapsheet .btn-ghost, .mapsheet .round { background: var(--well); box-shadow: none; }
+.plan { width: 100%; border-radius: 20px; background: var(--well); }
+.plan .halls rect { fill: var(--surface); stroke: var(--hair); } .plan .halls .is-dest { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); stroke: var(--accent); }
+.plan text { font: 500 10px var(--text); fill: var(--ink2); }
+.plan .route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 8; animation: march 1.2s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -18; } }
+.plan .here { fill: var(--ink); stroke: var(--surface); stroke-width: 3; } .plan .pin path { fill: var(--accent); } .plan .pin circle { fill: var(--surface); }
+
+/* sliding selection in the navigation pill, with a little overshoot (after Moveset's "Rubber tabs") */
+.tab-ind { position: absolute; top: 6px; width: 68.5px; height: 54px; border-radius: 27px; background: color-mix(in srgb, var(--ink) 9%, transparent); transition: left .5s cubic-bezier(.34, 1.45, .5, 1); pointer-events: none; }
+.tabbar-pill { position: absolute; } .tab { position: relative; z-index: 1; } .tab.is-on { background: none; }
+.tab svg { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); } .tab.is-on svg { transform: translateY(-1px) scale(1.06); }
+.tab-main svg { transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); } .tab-main:hover svg { transform: scale(1.1); }
+.bar i { transform-origin: bottom; animation: grow .6s var(--ease) both; } .bar:nth-child(2) i { animation-delay: .05s; } @keyframes grow { from { transform: scaleY(.2); opacity: .3; } }
+.ctl-seg button, .seg button { transition: background .25s var(--ease), color .2s, box-shadow .25s; }

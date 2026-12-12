@@ -14,7 +14,7 @@ const FLOWS = [
   { id: 'arrive', n: '3', label: 'First minutes onsite', who: 'Attendee · reserve' },
 ];
 
-const pickFlow = (flow) => set({ flow, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: 'home', result: null, device: 'phone', toast: null });
+const pickFlow = (flow) => set({ flow, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: 'home', result: null, device: 'phone', toast: null, route: false });
 
 function Seg({ value, options, onPick, label }) {
   return html`<div class="ctl">
@@ -44,9 +44,16 @@ function Controls({ s }) {
       <button class="ctl-btn" onClick=${relaunch}><${Power} size=14 />Close and reopen the app</button>`;
   }
   if (s.flow === 'brand') {
-    const a = resolveAction(s.theme, s.fix);
+    const a = resolveAction(s.theme, s.fix, s.tint);
+    const swatches = [null, '#2B4BD8', '#7CC24A', '#B14BE0', '#F2B8C6', '#111318'];
     return html`
-      <${Seg} label="Event theme" value=${s.theme} onPick=${(theme) => set({ theme })} options=${Object.entries(THEMES).map(([id, t]) => [id, t.short])} />
+      <${Seg} label="Event theme" value=${s.theme} onPick=${(theme) => set({ theme, tint: null })} options=${Object.entries(THEMES).map(([id, t]) => [id, t.short])} />
+      <div class="ctl">
+        <span class="ctl-label">Organiser’s primary colour</span>
+        <div class="swatches" role="group" aria-label="Primary colour">
+          ${swatches.map((c) => html`<button key=${c || 'theme'} class=${s.tint === c ? 'is-on' : ''} aria-pressed=${s.tint === c} aria-label=${c || 'Theme default'} style=${{ background: c || THEMES[s.theme].brand }} onClick=${() => set({ tint: c })}></button>`)}
+        </div>
+      </div>
       <div class="ctl">
         <span class="ctl-label">Primary action contrast</span>
         <div class=${`ratio ${a.pass ? 'is-pass' : 'is-fail'}`}>
@@ -81,7 +88,7 @@ function Shell({ s }) {
   const shells = {
     platform: ['VE', 'Visit Engage', 'Platform app, event chosen after sign-in', '#16181D'],
     client: ['H', 'Halden Events', 'Client-branded app, one organiser, many events', '#2B4BD8'],
-    event: [t.mark, t.short, 'Event-branded app', t.brand],
+    event: [t.mark, t.short, 'Event-branded app', s.tint || t.brand],
     web: [null, `${t.short.toLowerCase()}.visit.events`, 'Web app, event-branded', null],
   }[s.shell];
   return html`<div class="shell">
@@ -93,7 +100,7 @@ function Shell({ s }) {
 function Device({ s }) {
   const theme = s.flow === 'brand' ? s.theme : 'meridian';
   const fix = s.flow === 'brand' ? s.fix : 'configured';
-  const vars = themeVars(theme, fix);
+  const vars = themeVars(theme, fix, s.flow === 'brand' ? s.tint : null);
   const scheme = THEMES[theme].scheme;
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   const scanning = s.flow === 'leads' && s.lScreen === 'scan';

@@ -1,6 +1,6 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
-  Sparkles, Megaphone, Info, Plus, Check, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock,
+  Sparkles, Megaphone, Info, Plus, Check, X, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock,
 } from 'lucide-preact';
 import { html, TabBar, Avatar, BadgeCard, EventMark } from './ui.js';
 import { THEMES } from './themes.js';
@@ -99,7 +99,7 @@ function NextUp({ s }) {
     <p class="meta"><b class="soon">Starts in 25 min</b><span class="live"><${Check} size=11 stroke-width=3 />Booked</span></p>
     <p class="meta"><${MapPin} size=14 />${x.where}<i></i><${Footprints} size=14 />6 min walk</p>
     <div class="w-actions">
-      <button class="btn" onClick=${() => toast('Route opens on the floor plan.')}><${Map} size=18 />Take me there</button>
+      <button class="btn" onClick=${() => set({ route: true })}><${Map} size=18 />Take me there</button>
       <button class="btn-quiet" onClick=${() => go('plan')}>My plan</button>
     </div>
   </section>`;
@@ -245,6 +245,22 @@ function Inbox() {
   </div>`;
 }
 
+// Route preview. The floor plan itself stays the existing map engine; this only
+// shows where the next booked thing is and how long the walk takes.
+function Route() {
+  return html`<div class="sheet glass-strong mapsheet" role="dialog" aria-label="Route to Hall 1">
+    <span class="grab"></span>
+    <div class="sheet-head"><div class="sheet-title"><h2>Hall 1 · Main stage</h2><p>6 min walk from the Hall 3 entrance. Starts in 25 min.</p></div>
+      <button class="round" aria-label="Close" onClick=${() => set({ route: false })}><${X} size=18 /></button></div>
+    <svg class="plan" viewBox="0 0 340 190" role="img" aria-label="Floor plan with the route from Hall 3 to Hall 1">
+      <g class="halls"><rect x="8" y="12" width="120" height="76" rx="10" class="is-dest" /><rect x="140" y="12" width="88" height="76" rx="10" /><rect x="240" y="12" width="92" height="76" rx="10" /><rect x="8" y="112" width="150" height="66" rx="10" /><rect x="170" y="112" width="162" height="66" rx="10" /></g>
+      <g class="labels"><text x="20" y="34">Hall 1</text><text x="152" y="34">Hall 2</text><text x="252" y="34">Hall 3</text><text x="20" y="134">Hall 4</text><text x="182" y="134">Registration</text></g>
+      <path class="route" d="M286 70V100H68V62" /><circle class="here" cx="286" cy="70" r="6" /><g class="pin" transform="translate(68 50)"><path d="M0 12C-7 3-9-1-9-5a9 9 0 0 1 18 0c0 4-2 8-9 17z" /><circle r="3" cy="-5" /></g>
+    </svg>
+    <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ route: false })}>Close</button><button class="btn" onClick=${() => { set({ route: false }); toast('Opens the full floor plan.'); }}><${Map} size=18 />Open floor plan</button></div>
+  </div>`;
+}
+
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
@@ -253,5 +269,6 @@ export function AttendeeFlow({ s }) {
   return html`
     <${scr} s=${s} />
     ${first || desktop ? null : html`<${TabBar} items=${TABS} active=${s.aScreen} onGo=${go} />`}
+    ${s.route && !desktop ? html`<${Route} />` : null}
   `;
 }
