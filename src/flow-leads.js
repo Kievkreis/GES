@@ -203,7 +203,7 @@ function ResultSheet({ s }) {
     <div class="sheet-head">
       <div class=${`state ${l.sync === 'synced' ? 'state-ok' : 'state-local'}`}>${l.sync === 'synced' ? html`<${Check} size=18 stroke-width=3 />` : html`<${Smartphone} size=17 stroke-width=2.4 />`}</div>
       <div class="sheet-title">
-        <h2>${repeat ? 'You’ve met before' : l.sync === 'synced' ? 'Saved and synced' : 'Saved on this phone'}</h2>
+        <h2 key=${l.sync}>${repeat ? 'You’ve met before' : l.sync === 'synced' ? 'Saved and synced' : 'Saved on this phone'}</h2>
         <p>${repeat ? `New interaction added to ${l.name.split(' ')[0]}’s connection.`
           : l.sync === 'synced' ? 'Your team can see this lead now.'
           : l.sync === 'syncing' ? 'Sending to your team…'

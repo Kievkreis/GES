@@ -50,7 +50,7 @@ const initial = () => ({
   matchOff: false,          // matchmaking widget not in this attendee's package
   reflow: true,             // close the gap left by an unavailable widget
   longText: false,
-  step: 0,
+  step: -1, hue: null,
   face: 'Geist', shape: 'rounded',
   tint: null,               // organiser tries a custom primary colour
   route: false,             // route preview sheet on the attendee home

@@ -4,18 +4,18 @@
 export const THEMES = {
   meridian: {
     name: 'Meridian Tech Summit', short: 'Meridian', where: 'Fiera Milano · 9–11 Mar 2027', mark: 'M',
-    scheme: 'light', brand: '#FF5A36', action: '#FF5A36', onAction: '#FFFFFF',
-    bg: '#F3F4F6', glow1: '#FFB199', glow2: '#C9D6FF',
+    scheme: 'dark', brand: '#FF5A36', action: '#FF5A36', onAction: '#FFFFFF',
+    bg: '#0B0C10', surface: '#15171C', glow1: '#FF5A36', glow2: '#5B6CFF',
   },
   nordhavn: {
     name: 'Nordhavn Energy Week', short: 'Nordhavn', where: 'Bella Center · 9–11 Mar 2027', mark: 'N',
     scheme: 'dark', brand: '#42E3A4', action: '#42E3A4', onAction: '#06231A',
-    bg: '#0C1311', glow1: '#0F5A46', glow2: '#12304A',
+    bg: '#08110F', surface: '#111B18', glow1: '#42E3A4', glow2: '#2B7BD8',
   },
   solara: {
     name: 'Solara Living Expo', short: 'Solara', where: 'IFEMA Madrid · 9–11 Mar 2027', mark: 'S',
     scheme: 'light', brand: '#FFE27A', action: '#FFE27A', onAction: '#FFFFFF',
-    bg: '#F5F4F0', glow1: '#FFE9A3', glow2: '#D8E6D0',
+    bg: '#F2F1EC', surface: '#FFFFFF', glow1: '#FFD23F', glow2: '#9CC7A0',
   },
 };
 
@@ -56,18 +56,18 @@ export function themeVars(theme, fix, tint) {
   const a = resolveAction(theme, fix, tint);
   const dark = t.scheme === 'dark';
   // Brand as a text/icon accent must also be readable on the surface.
-  const accent = contrast(t.brand, dark ? '#101C19' : '#FFFFFF') >= 3 ? t.brand : (dark ? '#FFFFFF' : INK);
+  const accent = contrast(t.brand, dark ? t.surface : '#FFFFFF') >= 3 ? t.brand : (dark ? '#FFFFFF' : INK);
   return {
     '--bg': t.bg, '--glow1': t.glow1, '--glow2': t.glow2,
     '--brand': t.brand, '--accent': accent,
     '--on-brand': contrast(t.brand, INK) >= contrast(t.brand, PAPER) ? INK : PAPER,
     '--action': a.fill, '--on-action': a.text,
-    '--ink': dark ? '#F2F6F4' : INK,
+    '--ink': dark ? '#F4F5F7' : INK,
     '--ink2': dark ? 'rgba(242,246,244,.66)' : 'rgba(22,24,29,.62)',
     '--ink3': dark ? 'rgba(242,246,244,.6)' : 'rgba(22,24,29,.58)',
-    '--surface': dark ? '#151E1B' : '#FFFFFF',
-    '--glass': dark ? '#151E1B' : '#FFFFFF',
-    '--glass-strong': dark ? 'rgba(28,40,36,.62)' : 'rgba(255,255,255,.66)',
+    '--surface': t.surface,
+    '--glass': dark ? 'rgba(255,255,255,.055)' : 'rgba(255,255,255,.66)',
+    '--glass-strong': dark ? 'rgba(34,36,42,.58)' : 'rgba(255,255,255,.62)',
     '--edge': dark ? 'rgba(255,255,255,.10)' : 'rgba(22,24,29,.07)',
     '--hair': dark ? 'rgba(255,255,255,.10)' : 'rgba(22,24,29,.08)',
     '--well': dark ? 'rgba(255,255,255,.06)' : 'rgba(22,24,29,.05)',

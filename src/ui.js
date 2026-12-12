@@ -66,27 +66,41 @@ export function Toast({ toast }) {
   </div>`;
 }
 
-// Drawn marks instead of letter tiles. Each is a 24px glyph on the brand tile.
+// Logo marks: filled, drawn on a 24 grid, one per brand.
 const GLYPH = {
-  meridian: html`<circle cx="12" cy="12" r="7.5" /><path d="M12 4.5c-3.2 2.2-3.2 12.800 0 15M12 4.500c3.2 2.2 3.2 12.800 0 15M4.500 12h15" />`,
-  nordhavn: html`<path d="M5 17V7.500l7 9V7M16 7v10" /><path d="M4 20.500c2.700-1.300 5.300-1.300 8 0s5.300 1.300 8 0" opacity=".55" />`,
-  solara: html`<path d="M5 15a7 7 0 0 1 14 0" /><path d="M3 18.500h18M12 3v2.200M4.600 7.600l1.600 1.600M19.400 7.600l-1.600 1.600" />`,
-  northwind: html`<path d="M12 3 16.500 19 12 15.500 7.500 19z" /><path d="M12 3v12.500" opacity=".55" />`,
-  engage: html`<path d="M5 6.500 10.500 18 13 12.700" /><path d="M15.200 8.200 16 6.500h3" opacity=".6" /><circle cx="17.500" cy="15.500" r="2.200" />`,
+  // a sphere with its meridian cut out
+  meridian: html`<path d="M3.500 19v-8a4.250 4.250 0 0 1 8.500 0 4.250 4.250 0 0 1 8.500 0v8h-3.200v-8a1.050 1.050 0 0 0-2.100 0v8h-3.200v-8a1.050 1.050 0 0 0-2.100 0v8z" /><circle cx="12" cy="4.200" r="1.500" opacity=".6" />`,
+  // N as a quay wall over two water lines
+  nordhavn: html`<path d="M5 4h3.200l7.600 9V4H19v11.500h-3.200L8.200 6.500v9H5z" /><path d="M5 18h14v1.500H5zM8 20.700h8v1.300H8z" opacity=".6" />`,
+  // a sun rising in bars
+  solara: html`<path d="M4 15.500a8 8 0 0 1 16 0z" /><path d="M4 17.200h16v1.600H4zM7 20.200h10v1.500H7z" opacity=".6" /><path d="M11.200 2.500h1.600v3h-1.600zM4.300 6.200l1.200-1.100 2 2.200-1.200 1.100zM19.700 6.200l-1.200-1.100-2 2.200 1.200 1.100z" />`,
+  // compass needle pointing north-west
+  northwind: html`<path d="M12 2.500 18.500 21 12 16.800z" /><path d="M12 2.500 5.500 21 12 16.800z" opacity=".55" />`,
+  // V with the tick of a completed scan
+  engage: html`<path d="M3.500 5.500h3.700L11 15.800l1.500-4 1.900 4.900-1.900 3.800h-3z" /><path d="M14.300 5.500h3.200l-2.300 6-1.700-4.300z" opacity=".6" /><circle cx="19.200" cy="17.500" r="2.300" />`,
 };
 export function EventMark({ theme, size = 30, glyph }) {
   size = Number(size);
   const g = glyph || theme;
   return html`<span class=${`mark mark-${g}`} style=${{ width: `${size}px`, height: `${size}px` }}>
-    <svg viewBox="0 0 24 24" width=${size * 0.68} height=${size * 0.68} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GLYPH[g]}</svg>
+    <svg viewBox="0 0 24 24" width=${size * 0.62} height=${size * 0.62} fill="currentColor">${GLYPH[g]}</svg>
   </span>`;
 }
 
+// Portrait orbs: a soft two-tone sphere with a small face, unique per name.
+// Organisations (no space in the first word pair) fall back to initials.
 export function Avatar({ name, size = 40 }) {
   size = Number(size);
-  const ini = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
-  const hue = ([...name].reduce((a, c) => a + c.charCodeAt(0), 0) + name.length * 3 + name.charCodeAt(0)) % 5;
-  return html`<span class=${`avatar av-${hue}`} style=${{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.36}px` }}>${ini}</span>`;
+  const seed = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
+  const h1 = seed % 360, h2 = (h1 + 40 + (seed % 70)) % 360;
+  const mood = seed % 3;
+  const style = { width: `${size}px`, height: `${size}px`, '--h1': h1, '--h2': h2 };
+  return html`<span class="avatar orb" style=${style} role="img" aria-label=${name}>
+    <svg viewBox="0 0 40 40" width=${size} height=${size} fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round">
+      <path d=${mood === 2 ? 'M14 16.500h.01M26 16.500h.01' : 'M14.500 15.500v2M25.500 15.500v2'} />
+      <path d=${['M15 23.500c1.500 2 8.500 2 10 0', 'M16 24h8', 'M15.500 23c2 2.600 7 2.600 9 0'][mood]} />
+    </svg>
+  </span>`;
 }
 
 export function BadgeCard({ theme, person, role, company, code, kind = 'Attendee' }) {

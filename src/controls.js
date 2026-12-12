@@ -43,7 +43,7 @@ function LeadsControls({ s }) {
   const go = (i) => { set({ step: i }); STORY[i].run(); };
   return html`
     <${Steps} items=${STORY} at=${s.step} onPick=${go} />
-    <button class="ctl-next" disabled=${s.step >= STORY.length - 1} onClick=${() => go(Math.min(STORY.length - 1, s.step + 1))}>Next moment<${ChevronRight} size=16 /><kbd>→</kbd></button>
+    <button class="ctl-next" disabled=${s.step >= STORY.length - 1} onClick=${() => go(Math.min(STORY.length - 1, s.step + 1))}>${s.step < 0 ? 'Start the morning' : 'Next moment'}<${ChevronRight} size=16 /><kbd>→</kbd></button>
     <details class="manual">
       <summary>Manual controls</summary>
       <${Seg} label="Connection" value=${s.net} onPick=${setNet} options=${[['online', 'Online', Wifi], ['offline', 'Offline', WifiOff]]} />
@@ -55,7 +55,9 @@ function LeadsControls({ s }) {
 }
 
 // ---- 2. branding: a white-label studio --------------------------------
-const WHEEL = ['#FF5A36', '#F2A93B', '#FFE27A', '#7CC24A', '#2FB8A0', '#2B9BD8', '#2B4BD8', '#7A4BE0', '#D64BB0', '#111318'];
+const hsl = (h, sat, l) => { const a = sat * Math.min(l, 1 - l); const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return `#${f(0)}${f(8)}${f(4)}`.toUpperCase(); };
+const setHue = (hue) => set({ hue, tint: hsl(hue, 0.78, 0.55) });
+const spin = (e) => { const r = e.currentTarget.getBoundingClientRect(); const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); setHue((Math.round((ang * 180) / Math.PI) + 90 + 360) % 360); };
 const FACES = [['Geist', 'Geist'], ['Outfit', 'Outfit'], ['Fraunces', 'Fraunces']];
 function BrandControls({ s }) {
   const t = THEMES[s.theme];
@@ -71,7 +73,7 @@ function BrandControls({ s }) {
     <section class="studio-card">
       <h3>Theme</h3>
       <div class="previews">
-        ${Object.entries(THEMES).map(([id, th]) => html`<button key=${id} class=${`preview ${s.theme === id && !s.tint ? 'is-on' : ''}`} aria-pressed=${s.theme === id} style=${{ background: th.bg, color: th.scheme === 'dark' ? '#fff' : '#16181D' }} onClick=${() => set({ theme: id, tint: null })}>
+        ${Object.entries(THEMES).map(([id, th]) => html`<button key=${id} class=${`preview ${s.theme === id && !s.tint ? 'is-on' : ''}`} aria-pressed=${s.theme === id} style=${{ background: th.bg, color: th.scheme === 'dark' ? '#fff' : '#16181D' }} onClick=${() => set({ theme: id, tint: null, hue: null })}>
           <i></i><i></i><i></i><b style=${{ background: th.action }}></b><span>${th.short}</span></button>`)}
       </div>
     </section>
@@ -79,8 +81,10 @@ function BrandControls({ s }) {
     <section class="studio-card">
       <h3>Primary colour</h3>
       <div class="wheelrow">
-        <div class="wheel" role="group" aria-label="Primary colour">
-          ${WHEEL.map((c, i) => { const ang = (i / WHEEL.length) * Math.PI * 2 - Math.PI / 2; return html`<button key=${c} class=${s.tint === c ? 'is-on' : ''} aria-label=${c} aria-pressed=${s.tint === c} style=${{ background: c, left: `${50 + Math.cos(ang) * 38}%`, top: `${50 + Math.sin(ang) * 38}%` }} onClick=${() => set({ tint: c })}></button>`; })}
+        <div class="wheel" role="slider" tabindex="0" aria-label="Primary colour hue" aria-valuemin="0" aria-valuemax="359" aria-valuenow=${Math.round(s.hue ?? 0)}
+          onPointerDown=${(e) => { e.currentTarget.setPointerCapture(e.pointerId); spin(e); }} onPointerMove=${(e) => e.buttons && spin(e)}
+          onKeyDown=${(e) => { const d = { ArrowRight: 6, ArrowUp: 6, ArrowLeft: -6, ArrowDown: -6 }[e.key]; if (d) { e.stopPropagation(); e.preventDefault(); setHue(((s.hue ?? 12) + d + 360) % 360); } }}>
+          ${s.hue == null ? null : html`<i class="knob" style=${{ transform: `rotate(${s.hue}deg) translateY(-51px)`, background: colour }}></i>`}
           <span class="wheel-core" style=${{ background: a.fill, color: a.text }}>Aa</span>
         </div>
         <div class=${`verdict ${a.pass ? 'is-pass' : 'is-fail'}`}>

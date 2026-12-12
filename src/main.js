@@ -15,7 +15,7 @@ const FLOWS = [
   { id: 'arrive', n: '3', label: 'First minutes onsite', who: 'An attendee’s first half hour' },
 ];
 
-const pickFlow = (flow) => set({ flow, step: 0, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: flow === 'leads' ? 'home' : 'home', result: null, device: 'phone', toast: null, route: false });
+const pickFlow = (flow) => set({ flow, step: -1, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: flow === 'leads' ? 'home' : 'home', result: null, device: 'phone', toast: null, route: false });
 
 function Shell({ s }) {
   if (s.flow !== 'brand') return null;
@@ -23,11 +23,11 @@ function Shell({ s }) {
   const shells = {
     platform: ['VE', 'Visit Engage', 'Platform app, event chosen after sign-in', '#16181D'],
     client: ['H', 'Halden Events', 'Client-branded app, one organiser, many events', '#2B4BD8'],
-    event: [t.mark, t.short, 'Event-branded app', s.tint || t.brand],
+    event: ['', t.short, 'Event-branded app', s.tint || t.brand],
     web: [null, `${t.short.toLowerCase()}.visit.events`, 'Web app, event-branded', null],
   }[s.shell];
   return html`<div class="shell">
-    ${shells[0] ? html`<span class="shell-ico" style=${{ background: shells[3] }}>${shells[0]}</span>` : html`<span class="shell-ico is-web"><${Globe} size=16 /></span>`}
+    ${shells[0] === '' ? html`<span style=${{ '--brand': shells[3], '--on-brand': resolveAction(s.theme, 'flip', s.tint).text }}><${EventMark} theme=${s.theme} size=34 /></span>` : shells[0] ? html`<span class="shell-ico" style=${{ background: shells[3] }}>${shells[0]}</span>` : html`<span class="shell-ico is-web"><${Globe} size=16 /></span>`}
     <span><strong>${shells[1]}</strong><small>${shells[2]} · inside, always ${t.short}</small></span>
   </div>`;
 }
