@@ -50,7 +50,7 @@ const initial = () => ({
   matchOff: false,          // matchmaking widget not in this attendee's package
   reflow: true,             // close the gap left by an unavailable widget
   longText: false,
-  step: -1, hue: null,
+  step: -1, hue: null, armed: true,
   face: 'Geist', shape: 'rounded',
   tint: null,               // organiser tries a custom primary colour
   route: false,             // route preview sheet on the attendee home
@@ -103,6 +103,8 @@ export function toast(text, tone = 'ok') {
 //   3. has the server confirmed it for the team  (lead.sync)
 
 export function scan() {
+  if (state.result) return;
+  state = { ...state, armed: false };
   const s = state;
   const badge = BADGES[s.aim];
   if (badge.kind === 'damaged') return set({ result: { kind: 'unreadable' } });

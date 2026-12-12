@@ -13,7 +13,7 @@ async function token(password) {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const page = (message = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Visit Engage · working concept</title>
+const page = (message = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="Visit Engage · working concept"><meta property="og:description" content="Password-protected prototype for the UX workshop."><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image"><title>Visit Engage · working concept</title>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;font-family:Geist,system-ui,sans-serif;color:#16181D;background:#ECEDF0;padding:24px}
 form{width:min(380px,100%);background:#fff;border:1px solid rgba(22,24,29,.08);border-radius:28px;padding:28px;display:grid;gap:14px;box-shadow:0 30px 70px -36px rgba(36,44,66,.45)}
@@ -49,6 +49,7 @@ export default async function middleware(request) {
     });
   }
 
+  if (url.pathname === '/og.png') return new Response(null, { headers: { 'x-middleware-next': '1' } });
   const cookies = request.headers.get('cookie') || '';
   const ok = cookies.split(/;\s*/).some((c) => c === `${COOKIE}=${expected}`);
   if (!ok) return gate();

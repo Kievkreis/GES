@@ -20,10 +20,10 @@ function Check({ on, onFlip, children, hint }) {
 }
 
 // ---- 1. lead capture: a story ------------------------------------------
-const scanWith = (patch) => set({ lScreen: 'scan', result: null, openLead: null, camera: 'granted', ...patch });
+const scanWith = (patch) => set({ lScreen: 'scan', result: null, openLead: null, camera: 'granted', armed: true, ...patch });
 export const STORY = [
-  { t: 'A new visitor walks up', d: 'Online. Tap the badge in the frame.', run: () => { setNet('online'); scanWith({ aim: 'elena' }); } },
-  { t: 'The hall Wi-Fi drops', d: 'Someone you met earlier comes back. Scan again.', run: () => { setNet('offline'); scanWith({ aim: 'tomas' }); } },
+  { t: 'A new visitor walks up', d: 'Online. The camera reads the badge by itself.', run: () => { setNet('online'); scanWith({ aim: 'elena' }); } },
+  { t: 'The hall Wi-Fi drops', d: 'Someone you met earlier comes back.', run: () => { setNet('offline'); scanWith({ aim: 'tomas' }); } },
   { t: 'A creased badge', d: 'The code can’t be read.', run: () => scanWith({ aim: 'damaged' }) },
   { t: 'The phone can’t store it', d: 'A read that never became a save.', run: () => scanWith({ aim: 'elena', failWrite: true }) },
   { t: 'What’s still on this phone', d: 'The list says where every record lives.', run: () => set({ lScreen: 'leads', result: null }) },

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Flag, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
@@ -13,7 +13,7 @@ const TABS = (s) => [
   { id: 'meet', label: 'Meetings', icon: CalendarClock },
   { id: 'badge', label: 'Badge', icon: IdCard },
 ];
-const go = (lScreen) => set({ lScreen, result: null, openLead: null });
+const go = (lScreen) => set({ lScreen, result: null, openLead: null, armed: lScreen === 'scan' });
 
 const RATING = [
   { id: 'hot', label: 'Hot', icon: Flame },
@@ -240,6 +240,9 @@ function Scan({ s }) {
       </div>
     </div>`;
   }
+  const reading = s.armed && !s.result;
+  // The camera finds the code on its own: lock on, read, then save.
+  useEffect(() => { if (!reading) return; const t = setTimeout(scan, 1900); return () => clearTimeout(t); }, [reading, s.aim]);
   return html`<div class="screen scanner">
     <div class="feed"><div class="feed-blur"></div></div>
     <header class="scan-top">
@@ -248,12 +251,12 @@ function Scan({ s }) {
       <button class="round dark" aria-label="Torch"><${Zap} size=18 /></button>
     </header>
 
-    <button class=${`finder ${s.result ? 'is-locked' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">
+    <button class=${`finder ${s.result ? 'is-locked' : ''} ${reading ? 'is-reading' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">
       <${AimedBadge} aim=${s.aim} />
       <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
       ${s.result ? null : html`<span class="sweep"></span>`}
     </button>
-    <p class="scan-hint">${s.result ? ' ' : 'Hold the badge inside the frame'}</p>
+    <p class="scan-hint">${s.result ? ' ' : reading ? html`<span class="reading"><i></i>Reading badge</span>` : 'Tap the frame to scan the next badge'}</p>
 
     <div class="scan-foot">
       <span class="scan-count"><b>${s.leads.length}</b> today${pending(s) ? html` · <em>${pending(s)} on this phone</em>` : null}</span>
