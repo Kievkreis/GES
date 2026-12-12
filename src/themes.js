@@ -4,7 +4,7 @@
 export const THEMES = {
   meridian: {
     name: 'Meridian Tech Summit', short: 'Meridian', where: 'Fiera Milano · 9–11 Mar 2027', mark: 'M',
-    scheme: 'dark', brand: '#FF5A36', action: '#FF5A36', onAction: '#FFFFFF',
+    scheme: 'dark', brand: '#FF5A36', action: '#FF5A36', onAction: '#16181D',
     bg: '#0B0C10', surface: '#15171C', glow1: '#FF5A36', glow2: '#5B6CFF',
   },
   nordhavn: {
