@@ -1,0 +1,34 @@
+{
+  "name": "visit-engage-concept",
+  "version": "0.1.0",
+  "description": "Visit Engage UX workshop prototype: lead capture, branding and layout, first minutes onsite",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/dev.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kievkreis/ges.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Kievkreis/ges/issues"
+  },
+  "homepage": "https://github.com/Kievkreis/ges#readme",
+  "dependencies": {
+    "htm": "^3.1.1",
+    "lucide-preact": "^1.91.0",
+    "preact": "^11.3.0",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
