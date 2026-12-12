@@ -554,3 +554,13 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .lead { padding: 13px 0; gap: 13px; } .list { padding: 4px 16px; } .sec { margin: 22px 4px 9px; }
 .lead-txt small, .row-txt small, .sess small { font-size: 12.500px; }
 .who .avatar { box-shadow: 0 0 0 3px var(--surface), 0 14px 26px -14px rgba(20,24,40,.5); }
+/* ===== v7: no gradients. Flat ink hero cards, flat action button ===== */
+.hero, .w-next:not(.is-empty) { background: var(--ink); color: var(--bg); box-shadow: 0 24px 40px -30px rgba(20,24,40,.55); }
+.hero::before, .hero::after, .w-next:not(.is-empty)::before, .w-next:not(.is-empty)::after, .tab-main::before { content: none; }
+.hero-txt strong, .w-next:not(.is-empty) h2 { color: var(--bg); } .hero-txt small { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+.w-next:not(.is-empty) { --ink2: color-mix(in srgb, var(--bg) 72%, transparent); --well: color-mix(in srgb, var(--bg) 14%, transparent); }
+.w-next .soon { color: var(--bg); }
+.hero-ico { background: var(--brand); color: var(--on-brand); border: 0; box-shadow: none; backdrop-filter: none; } .hero-ico::after { border-color: color-mix(in srgb, var(--brand) 70%, transparent); }
+.w-next:not(.is-empty) .btn { background: var(--bg); color: var(--ink); } .w-next:not(.is-empty) .btn-quiet { color: var(--bg); border: 0; backdrop-filter: none; } .w-next:not(.is-empty) .live { border: 0; backdrop-filter: none; }
+.tab-main { background: var(--brand); color: var(--on-brand); box-shadow: 0 0 0 5px var(--bg), 0 14px 22px -12px rgba(20,24,40,.5); }
+.mark, .mark-northwind, .rail .mark, .mark-engage { background-image: none; } .mark-northwind, .rail .mark, .mark-engage { background: #16181D; }
