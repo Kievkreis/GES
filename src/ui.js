@@ -87,19 +87,16 @@ export function EventMark({ theme, size = 30, glyph }) {
   </span>`;
 }
 
-// Portrait orbs: a soft two-tone sphere with a small face, unique per name.
-// Organisations (no space in the first word pair) fall back to initials.
+// Portrait photos for people, loaded from randomuser.me (stock portraits meant for mockups).
+// If a photo cannot load, or the name is an organisation, a tinted monogram is shown instead.
+const FACES = { 'Maya Okafor': 'women/44', 'Tomás Rivera': 'men/32', 'Priya Nair': 'women/68', 'Elena Marchetti': 'women/65', 'Daniel Weber': 'men/75', 'Sofia Lindgren': 'women/17', 'Kenji Arai': 'men/52', 'Jonas Lindqvist': 'men/11' };
 export function Avatar({ name, size = 40 }) {
   size = Number(size);
-  const seed = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
-  const h1 = seed % 360, h2 = (h1 + 40 + (seed % 70)) % 360;
-  const mood = seed % 3;
-  const style = { width: `${size}px`, height: `${size}px`, '--h1': h1, '--h2': h2 };
-  return html`<span class="avatar orb" style=${style} role="img" aria-label=${name}>
-    <svg viewBox="0 0 40 40" width=${size} height=${size} fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round">
-      <path d=${mood === 2 ? 'M14 16.500h.01M26 16.500h.01' : 'M14.500 15.500v2M25.500 15.500v2'} />
-      <path d=${['M15 23.500c1.500 2 8.500 2 10 0', 'M16 24h8', 'M15.500 23c2 2.600 7 2.600 9 0'][mood]} />
-    </svg>
+  const ini = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+  const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), name.length * 3) % 5;
+  const style = { width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.36}px` };
+  return html`<span class=${`avatar av-${hue}`} style=${style} role="img" aria-label=${name}>${ini}
+    ${FACES[name] ? html`<img src=${`https://randomuser.me/api/portraits/${FACES[name]}.jpg`} alt="" loading="lazy" onError=${(e) => e.target.remove()} />` : null}
   </span>`;
 }
 

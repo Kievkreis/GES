@@ -540,3 +540,17 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .reading i { width: 54px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); position: relative; overflow: hidden; } .reading i::after { content: ''; position: absolute; inset: 0; background: #7CFFB2; transform-origin: left; animation: fill 1.900s linear both; } @keyframes fill { from { transform: scaleX(0); } }
 .sweep { display: none; } .finder.is-reading .sweep { display: block; }
 .steps .is-on i { background: var(--s-ink); box-shadow: 0 0 0 4px rgba(22,24,29,.1); }
+
+/* ===== v6: photo portraits, Outfit display, tighter rhythm ===== */
+.avatar { position: relative; overflow: hidden; font-weight: 600; box-shadow: 0 0 0 1.500px var(--surface), 0 0 0 2.500px var(--hair); }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: rise .4s var(--ease) both; filter: saturate(.92) contrast(1.02); }
+.app { --display: 'Outfit', 'Geist', system-ui, sans-serif; }
+.app h1, .app h2, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .empty strong, .top-txt strong { font-family: var(--display); }
+.title h1, .onb h1 { font-weight: 300; letter-spacing: -.03em; } .hero-txt strong, .w-next:not(.is-empty) h2 { font-weight: 300; letter-spacing: -.025em; }
+.top-txt strong { font-weight: 500; letter-spacing: -.015em; } .rec-top strong, .w-spot strong, .bc-who strong { font-weight: 400; letter-spacing: -.02em; }
+.sheet h2 { font-family: 'Outfit', sans-serif; font-weight: 400; font-size: 25px; letter-spacing: -.02em; }
+.rail-r h2, .brandline strong { font-family: 'Outfit', 'Geist', sans-serif; font-weight: 400; letter-spacing: -.025em; } .rail-r h2 { font-size: 30px; }
+.ask p { font-family: 'Outfit', sans-serif; font-weight: 400; font-size: 18px; }
+.lead { padding: 13px 0; gap: 13px; } .list { padding: 4px 16px; } .sec { margin: 22px 4px 9px; }
+.lead-txt small, .row-txt small, .sess small { font-size: 12.500px; }
+.who .avatar { box-shadow: 0 0 0 3px var(--surface), 0 14px 26px -14px rgba(20,24,40,.5); }
