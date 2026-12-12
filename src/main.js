@@ -79,7 +79,7 @@ function Shell({ s }) {
   if (s.flow !== 'brand') return null;
   const t = THEMES[s.theme];
   const shells = {
-    platform: ['V', 'Visit Engage', 'Platform app, event chosen after sign-in', '#16181D'],
+    platform: ['VE', 'Visit Engage', 'Platform app, event chosen after sign-in', '#16181D'],
     client: ['H', 'Halden Events', 'Client-branded app, one organiser, many events', '#2B4BD8'],
     event: [t.mark, t.short, 'Event-branded app', t.brand],
     web: [null, `${t.short.toLowerCase()}.visit.events`, 'Web app, event-branded', null],
@@ -155,7 +155,7 @@ function App() {
   }, [s.flow]);
   return html`<div class="stage">
     <aside class="rail rail-l">
-      <div class="brandline"><${EventMark} theme="meridian" size=26 /><div><strong>Visit Engage</strong><small>Working concept · assumptions to validate</small></div></div>
+      <div class="brandline"><${EventMark} theme="meridian" glyph="engage" size=34 /><div><strong>Visit Engage</strong><small>Working concept · assumptions to validate</small></div></div>
       <nav class="flows" aria-label="Journeys">
         ${FLOWS.map((f) => html`<button key=${f.id} class=${s.flow === f.id ? 'is-on' : ''} aria-current=${s.flow === f.id ? 'true' : null} onClick=${() => pickFlow(f.id)}>
           <kbd>${f.n}</kbd><span><strong>${f.label}</strong><small>${f.who}</small></span></button>`)}

@@ -29,13 +29,18 @@ export function StatusBar({ time, offline }) {
 }
 
 export function TabBar({ items, active, onGo }) {
-  return html`<nav class="tabbar glass-strong" aria-label="Focus menu">
-    ${items.map((it) => html`
-      <button key=${it.id} class=${`tab ${it.primary ? 'tab-primary' : ''} ${active === it.id ? 'is-on' : ''}`}
-        aria-current=${active === it.id ? 'page' : null} onClick=${() => onGo(it.id)}>
-        <${it.icon} size=${it.primary ? 22 : 20} stroke-width=${active === it.id || it.primary ? 2.3 : 1.9} />
-        <span>${it.label}</span>
-        ${it.dot ? html`<em class="tab-dot">${it.dot}</em>` : null}
+  return html`<nav class="tabbar" aria-label="Focus menu">
+    <div class="tabbar-pill glass-strong">
+      ${items.map((it) => it.primary ? html`<span key=${it.id} class="tab-gap"></span>` : html`
+        <button key=${it.id} class=${`tab ${active === it.id ? 'is-on' : ''}`} aria-current=${active === it.id ? 'page' : null} onClick=${() => onGo(it.id)}>
+          <${it.icon} size=21 stroke-width=${active === it.id ? 2.2 : 1.8} />
+          <span>${it.label}</span>
+          ${it.dot ? html`<em class="tab-dot">${it.dot}</em>` : null}
+        </button>`)}
+    </div>
+    ${items.filter((it) => it.primary).map((it) => html`
+      <button key=${it.id} class="tab-main" aria-label=${it.label} onClick=${() => onGo(it.id)}>
+        <${it.icon} size=26 stroke-width=2.1 /><span>${it.label}</span>
       </button>`)}
   </nav>`;
 }
@@ -60,16 +65,27 @@ export function Toast({ toast }) {
   </div>`;
 }
 
-export function EventMark({ theme, size = 30 }) {
+// Drawn marks instead of letter tiles. Each is a 24px glyph on the brand tile.
+const GLYPH = {
+  meridian: html`<circle cx="12" cy="12" r="7.5" /><path d="M12 4.5c-3.2 2.2-3.2 12.800 0 15M12 4.500c3.2 2.2 3.2 12.800 0 15M4.500 12h15" />`,
+  nordhavn: html`<path d="M5 17V7.500l7 9V7M16 7v10" /><path d="M4 20.500c2.700-1.300 5.300-1.300 8 0s5.300 1.300 8 0" opacity=".55" />`,
+  solara: html`<path d="M5 15a7 7 0 0 1 14 0" /><path d="M3 18.500h18M12 3v2.200M4.600 7.600l1.600 1.600M19.400 7.600l-1.600 1.600" />`,
+  northwind: html`<path d="M12 3 16.500 19 12 15.500 7.500 19z" /><path d="M12 3v12.500" opacity=".55" />`,
+  engage: html`<path d="M5 6.500 10.500 18 13 12.700" /><path d="M15.200 8.200 16 6.500h3" opacity=".6" /><circle cx="17.500" cy="15.500" r="2.200" />`,
+};
+export function EventMark({ theme, size = 30, glyph }) {
   size = Number(size);
-  const t = THEMES[theme];
-  return html`<span class="mark" style=${{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.5}px` }}>${t.mark}</span>`;
+  const g = glyph || theme;
+  return html`<span class=${`mark mark-${g}`} style=${{ width: `${size}px`, height: `${size}px` }}>
+    <svg viewBox="0 0 24 24" width=${size * 0.68} height=${size * 0.68} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GLYPH[g]}</svg>
+  </span>`;
 }
 
 export function Avatar({ name, size = 40 }) {
   size = Number(size);
   const ini = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
-  return html`<span class="avatar" style=${{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.36}px` }}>${ini}</span>`;
+  const hue = ([...name].reduce((a, c) => a + c.charCodeAt(0), 0) + name.length * 3 + name.charCodeAt(0)) % 5;
+  return html`<span class=${`avatar av-${hue}`} style=${{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.36}px` }}>${ini}</span>`;
 }
 
 export function BadgeCard({ theme, person, role, company, code, kind = 'Attendee' }) {

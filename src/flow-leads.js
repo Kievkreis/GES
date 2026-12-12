@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Flag, Flame, ThermometerSun, Snowflake,
-  CameraOff, RotateCw, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
+  CameraOff, RotateCw, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from 'lucide-preact';
 import { html, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now } from './store.js';
@@ -10,6 +10,7 @@ const TABS = (s) => [
   { id: 'home', label: 'Home', icon: House },
   { id: 'leads', label: 'Leads', icon: Users, dot: pending(s) || null },
   { id: 'scan', label: 'Scan', icon: ScanLine, primary: true },
+  { id: 'meet', label: 'Meetings', icon: CalendarClock },
   { id: 'badge', label: 'Badge', icon: IdCard },
 ];
 const go = (lScreen) => set({ lScreen, result: null, openLead: null });
@@ -33,21 +34,22 @@ function Home({ s }) {
   const follow = s.leads.filter((l) => l.followUp);
   return html`<div class="screen scroll">
     <header class="top">
-      <${EventMark} theme="meridian" />
+      <${EventMark} theme="meridian" glyph="northwind" size=38 />
       <div class="top-txt"><small>Stand B-214 · Hall 3</small><strong>Northwind Robotics</strong></div>
       <${Avatar} name="Maya Okafor" size=34 />
     </header>
 
-    <button class="hero glass" onClick=${() => go('scan')}>
-      <span class="hero-ico"><${ScanLine} size=26 stroke-width=2.2 /></span>
+    <button class="hero" onClick=${() => go('scan')}>
       <span class="hero-txt"><strong>Scan a badge</strong><small>${s.net === 'offline' ? 'Works offline. Saved on this phone first.' : 'Ready. Camera opens straight away.'}</small></span>
-      <${ChevronRight} size=20 />
+      <span class="hero-ico"><${ScanLine} size=24 stroke-width=2.2 /></span>
     </button>
 
     <button class=${`tally ${n ? 'is-wait' : ''}`} onClick=${() => go('leads')}>
       <span><b>${s.leads.length}</b> leads today, <b>${follow.length}</b> to follow up</span>
       <em>${n ? html`<${Smartphone} size=13 />${n} on this phone` : html`<${Check} size=13 stroke-width=2.8 />All with your team`}</em>
     </button>
+
+    <${Hours} s=${s} />
 
     <h3 class="sec">Latest</h3>
     <div class="list glass">
@@ -59,6 +61,33 @@ function Home({ s }) {
       <span class="row-ico"><${Clock} size=18 /></span>
       <span class="row-txt"><strong>Meeting with Haldane Group</strong><small>11:30 · Stand B-214 · confirmed</small></span>
     </div>
+  </div>`;
+}
+
+// Scans per hour, counted from the interactions actually on this phone.
+function Hours({ s }) {
+  const hours = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+  const nowH = Math.floor(s.clock / 60);
+  const count = (h) => s.leads.reduce((n, l) => n + l.interactions.filter((i) => i.by === 'You' && Number(i.at.slice(0, 2)) === h).length, 0);
+  const vals = hours.map(count);
+  const max = Math.max(3, ...vals);
+  return html`<div class="hours glass" role="img" aria-label=${`Scans by hour. ${vals[1]} so far this hour.`}>
+    <div class="hours-head"><strong>Scans by hour</strong><span>${vals[nowH - 9] || 0} this hour</span></div>
+    <div class="bars">
+      ${hours.map((h, i) => html`<div key=${h} class=${`bar ${h === nowH ? 'is-now' : ''} ${h > nowH ? 'is-later' : ''}`}>
+        <i style=${{ height: h > nowH ? '3px' : `${Math.max(3, (vals[i] / max) * 44)}px` }}></i><span>${String(h).padStart(2, '0')}</span></div>`)}
+    </div>
+  </div>`;
+}
+
+function Meet() {
+  const rows = [['11:30', 'Haldane Group', 'Priya Nair · confirmed', true], ['14:15', 'Cargo Límite', 'Tomás Rivera · awaiting reply', false], ['16:00', 'Kessler Logistik', 'Daniel Weber · confirmed', true]];
+  return html`<div class="screen scroll">
+    <header class="title"><h1>Meetings</h1><span class="count">Tue 9 Mar</span></header>
+    <div class="list glass">
+      ${rows.map(([t, who, sub, ok]) => html`<div key=${t} class="sess ${ok ? 'is-booked' : ''}"><time>${t}</time><span><strong>${who}</strong><small>${sub}</small></span>${ok ? html`<${Check} size=16 stroke-width=2.8 class="ok" />` : html`<${Clock} size=15 class="wait" />`}</div>`)}
+    </div>
+    <p class="foot">All meetings take place at stand B-214.</p>
   </div>`;
 }
 
@@ -85,6 +114,7 @@ function Leads({ s }) {
     </div>
     ${list.length ? html`<div class="list glass">${list.map((l) => html`<${LeadRow} key=${l.id} l=${l} />`)}</div>`
       : html`<div class="empty">
+          <svg class="empty-art" viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="14" width="46" height="50" rx="8" transform="rotate(-8 53 39)" opacity=".35" /><rect x="44" y="10" width="46" height="52" rx="8" fill="var(--surface)" /><path d="M55 24h10M55 24v10M79 24v-0M79 48H69M79 48V38M58 38h18" /></svg>
           <strong>${f === 'wait' ? 'Everything is synced' : 'No follow-ups flagged yet'}</strong>
           <span>${f === 'wait' ? 'Your team can see every lead you’ve captured.' : 'Flag a lead right after scanning and it shows up here.'}</span>
         </div>`}
@@ -241,13 +271,13 @@ function Badge() {
 }
 
 export function LeadsFlow({ s }) {
-  const scr = { home: Home, scan: Scan, leads: Leads, lead: Lead, badge: Badge }[s.lScreen];
+  const scr = { home: Home, scan: Scan, leads: Leads, lead: Lead, badge: Badge, meet: Meet }[s.lScreen];
   const bare = s.lScreen === 'scan';
   return html`
     ${bare ? null : html`<${NetStrip} s=${s} />`}
     <${scr} s=${s} />
     ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : s.lScreen} onGo=${go} />`}
-    ${s.booting ? html`<div class="boot"><${EventMark} theme="meridian" size=56 /><span>Visit Engage</span></div>` : null}
+    ${s.booting ? html`<div class="boot"><${EventMark} theme="meridian" glyph="engage" size=56 /><span>Visit Engage</span></div>` : null}
   `;
 }
 

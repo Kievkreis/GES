@@ -5,17 +5,17 @@ export const THEMES = {
   meridian: {
     name: 'Meridian Tech Summit', short: 'Meridian', where: 'Fiera Milano · 9–11 Mar 2027', mark: 'M',
     scheme: 'light', brand: '#FF5A36', action: '#FF5A36', onAction: '#FFFFFF',
-    bg: '#EEF0F3', glow1: '#FFB199', glow2: '#C9D6FF',
+    bg: '#F3F4F6', glow1: '#FFB199', glow2: '#C9D6FF',
   },
   nordhavn: {
     name: 'Nordhavn Energy Week', short: 'Nordhavn', where: 'Bella Center · 9–11 Mar 2027', mark: 'N',
     scheme: 'dark', brand: '#42E3A4', action: '#42E3A4', onAction: '#06231A',
-    bg: '#0B1513', glow1: '#0F5A46', glow2: '#12304A',
+    bg: '#0C1311', glow1: '#0F5A46', glow2: '#12304A',
   },
   solara: {
     name: 'Solara Living Expo', short: 'Solara', where: 'IFEMA Madrid · 9–11 Mar 2027', mark: 'S',
     scheme: 'light', brand: '#FFE27A', action: '#FFE27A', onAction: '#FFFFFF',
-    bg: '#F3F1EA', glow1: '#FFE9A3', glow2: '#D8E6D0',
+    bg: '#F5F4F0', glow1: '#FFE9A3', glow2: '#D8E6D0',
   },
 };
 
@@ -63,11 +63,12 @@ export function themeVars(theme, fix) {
     '--ink': dark ? '#F2F6F4' : INK,
     '--ink2': dark ? 'rgba(242,246,244,.66)' : 'rgba(22,24,29,.62)',
     '--ink3': dark ? 'rgba(242,246,244,.6)' : 'rgba(22,24,29,.58)',
-    '--glass': dark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.62)',
-    '--glass-strong': dark ? 'rgba(22,34,31,.78)' : 'rgba(255,255,255,.82)',
-    '--edge': dark ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.9)',
+    '--surface': dark ? '#151E1B' : '#FFFFFF',
+    '--glass': dark ? '#151E1B' : '#FFFFFF',
+    '--glass-strong': dark ? 'rgba(28,40,36,.62)' : 'rgba(255,255,255,.66)',
+    '--edge': dark ? 'rgba(255,255,255,.10)' : 'rgba(22,24,29,.07)',
     '--hair': dark ? 'rgba(255,255,255,.10)' : 'rgba(22,24,29,.08)',
     '--well': dark ? 'rgba(255,255,255,.06)' : 'rgba(22,24,29,.05)',
-    '--shadow': dark ? '0 18px 40px -18px rgba(0,0,0,.7)' : '0 18px 40px -22px rgba(36,44,66,.35)',
+    '--shadow': dark ? '0 1px 2px rgba(0,0,0,.4)' : '0 1px 2px rgba(22,24,29,.04), 0 8px 24px -18px rgba(22,24,29,.18)',
   };
 }

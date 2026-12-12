@@ -13,8 +13,9 @@ const go = (aScreen) => set({ aScreen });
 const TABS = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'plan', label: 'My plan', icon: CalendarCheck },
-  { id: 'recs', label: 'For you', icon: Compass },
   { id: 'badge', label: 'Badge', icon: IdCard, primary: true },
+  { id: 'recs', label: 'For you', icon: Compass },
+  { id: 'inbox', label: 'Messages', icon: MessageCircle },
 ];
 
 const SESSIONS = [
@@ -105,7 +106,7 @@ function NextUp({ s }) {
 }
 
 function Quick() {
-  const items = [[IdCard, 'Badge', () => go('badge')], [CalendarCheck, 'My plan', () => go('plan')], [Map, 'Floor plan', null], [MessageCircle, 'Messages', null]];
+  const items = [[IdCard, 'Badge', () => go('badge')], [CalendarCheck, 'My plan', () => go('plan')], [Map, 'Floor plan', null], [MessageCircle, 'Messages', () => go('inbox')]];
   return html`<section class="w w-quick">
     ${items.map(([I, label, fn]) => html`<button key=${label} class="quick glass" onClick=${fn || (() => toast(`${label} is outside this concept.`, 'warn'))}><${I} size=20 /><span>${label}</span></button>`)}
   </section>`;
@@ -233,10 +234,21 @@ function Badge({ s }) {
   </div>`;
 }
 
+function Inbox() {
+  const rows = [['Sofia Lindgren', 'Northwind Robotics', 'Happy to meet at 13:30. Stand B-214.', '09:58', 1], ['Meridian Tech Summit', 'Organiser', 'Doors are open. Coat check is by Hall 1.', '08:40', 0]];
+  return html`<div class="screen scroll">
+    <header class="title"><h1>Messages</h1></header>
+    <div class="list glass">
+      ${rows.map(([n, org, txt, t, unread]) => html`<div key=${n} class="lead"><${Avatar} name=${n} /><span class="lead-txt"><strong>${n}${unread ? html`<i class="unread"></i>` : null}</strong><small>${txt}</small></span><span class="pct">${t}</span></div>`)}
+    </div>
+    <p class="foot">Requests and meeting proposals will share this inbox. Not part of this concept.</p>
+  </div>`;
+}
+
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
-    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge }[s.aScreen];
+    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox }[s.aScreen];
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />
