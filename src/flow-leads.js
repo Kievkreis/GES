@@ -44,11 +44,10 @@ function Home({ s }) {
       <${ChevronRight} size=20 />
     </button>
 
-    <div class="stats">
-      <button class="stat glass" onClick=${() => go('leads')}><b>${s.leads.length}</b><span>Leads today</span></button>
-      <button class="stat glass" onClick=${() => go('leads')}><b>${follow.length}</b><span>To follow up</span></button>
-      <button class=${`stat glass ${n ? 'is-wait' : ''}`} onClick=${() => go('leads')}><b>${n}</b><span>${n ? 'Waiting to sync' : 'All synced'}</span></button>
-    </div>
+    <button class=${`tally ${n ? 'is-wait' : ''}`} onClick=${() => go('leads')}>
+      <span><b>${s.leads.length}</b> leads today, <b>${follow.length}</b> to follow up</span>
+      <em>${n ? html`<${Smartphone} size=13 />${n} on this phone` : html`<${Check} size=13 stroke-width=2.8 />All with your team`}</em>
+    </button>
 
     <h3 class="sec">Latest</h3>
     <div class="list glass">

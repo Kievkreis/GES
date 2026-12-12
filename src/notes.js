@@ -12,7 +12,7 @@ export const NOTES = {
       why: 'Stand staff open the app to do one thing. Scan sits in the centre of the fixed focus menu and again as the first card.',
       points: [
         ['brief', 'Exhibitor staff get attendee features plus lead capture when they hold the right. Capture does not imply export.'],
-        ['assume', 'The count that matters at a glance is what has not reached the team yet, so it gets its own tile.'],
+        ['assume', 'The count that matters at a glance is what has not reached the team yet, so it sits beside the total, in words.'],
       ],
       ask: 'Which actions must stay in the focus menu whatever the organiser configures?',
     },

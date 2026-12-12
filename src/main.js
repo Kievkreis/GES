@@ -9,9 +9,9 @@ import { AttendeeFlow } from './flow-attendee.js';
 import { NOTES } from './notes.js';
 
 const FLOWS = [
-  { id: 'leads', n: '01', label: 'Lead capture onsite', who: 'Exhibitor staff' },
-  { id: 'brand', n: '02', label: 'Branding and layout', who: 'Organiser rules, attendee view' },
-  { id: 'arrive', n: '03', label: 'First minutes onsite', who: 'Attendee · reserve' },
+  { id: 'leads', n: '1', label: 'Lead capture onsite', who: 'Exhibitor staff' },
+  { id: 'brand', n: '2', label: 'Branding and layout', who: 'Organiser rules, attendee view' },
+  { id: 'arrive', n: '3', label: 'First minutes onsite', who: 'Attendee · reserve' },
 ];
 
 const pickFlow = (flow) => set({ flow, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: 'home', result: null, device: 'phone', toast: null });
@@ -120,7 +120,6 @@ function Notes({ s }) {
   const k = s.flow === 'leads' ? (s.result ? `result-${s.result.kind}` : s.lScreen) : s.flow === 'brand' ? (s.device === 'desktop' ? 'desktop' : s.aScreen) : s.aScreen;
   const n = NOTES[s.flow][k] || NOTES[s.flow].default;
   return html`<aside class="rail rail-r">
-    <span class="rail-eyebrow">On this screen</span>
     <h2>${n.title}</h2>
     <p class="why-text">${n.why}</p>
     ${(n.points || []).map(([kind, text]) => html`<div key=${text} class=${`pt pt-${kind}`}><span>${{ brief: 'From the brief', assume: 'Assumption', decide: 'Decision needed' }[kind]}</span><p>${text}</p></div>`)}
@@ -159,7 +158,7 @@ function App() {
       <div class="brandline"><${EventMark} theme="meridian" size=26 /><div><strong>Visit Engage</strong><small>Working concept · assumptions to validate</small></div></div>
       <nav class="flows" aria-label="Journeys">
         ${FLOWS.map((f) => html`<button key=${f.id} class=${s.flow === f.id ? 'is-on' : ''} aria-current=${s.flow === f.id ? 'true' : null} onClick=${() => pickFlow(f.id)}>
-          <span class="mono">${f.n}</span><span><strong>${f.label}</strong><small>${f.who}</small></span></button>`)}
+          <kbd>${f.n}</kbd><span><strong>${f.label}</strong><small>${f.who}</small></span></button>`)}
       </nav>
       <div class="controls"><${Controls} s=${s} /></div>
       <button class="reset" onClick=${resetFlow}><${RotateCcw} size=14 />Reset this journey<kbd>R</kbd></button>

@@ -62,7 +62,7 @@ export function themeVars(theme, fix) {
     '--action': a.fill, '--on-action': a.text,
     '--ink': dark ? '#F2F6F4' : INK,
     '--ink2': dark ? 'rgba(242,246,244,.66)' : 'rgba(22,24,29,.62)',
-    '--ink3': dark ? 'rgba(242,246,244,.42)' : 'rgba(22,24,29,.40)',
+    '--ink3': dark ? 'rgba(242,246,244,.6)' : 'rgba(22,24,29,.58)',
     '--glass': dark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.62)',
     '--glass-strong': dark ? 'rgba(22,34,31,.78)' : 'rgba(255,255,255,.82)',
     '--edge': dark ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.9)',

@@ -51,8 +51,8 @@ function SignIn() {
 
 function Welcome() {
   return html`<div class="screen onb">
-    <span class="eyebrow">Doors open · Hall 1 entrance</span>
     <h1>Good morning, Daniel.<br />Your badge is ready.</h1>
+    <p class="lede">Show it at the Hall 1 entrance. Doors are open.</p>
     <div class="mini-badge glass">
       <${BadgeCard} theme="meridian" person=${ME.name} role=${ME.role} company=${ME.company} code=${ME.code} />
     </div>
@@ -69,9 +69,8 @@ function Interests({ s }) {
   const flip = (t) => set({ interests: s.interests.includes(t) ? s.interests.filter((x) => x !== t) : [...s.interests, t] });
   return html`<div class="screen onb">
     <button class="round glass back" aria-label="Back" onClick=${() => go('welcome')}><${ChevronLeft} size=20 /></button>
-    <span class="eyebrow">From your registration</span>
     <h1>Still what you’re here for?</h1>
-    <p class="lede">We use these to suggest sessions and people. Change them any time.</p>
+    <p class="lede">You chose these when you registered. We use them to suggest sessions and people, and you can change them any time.</p>
     <div class="topics">
       ${TOPICS.map((t) => html`<button key=${t} class=${`topic ${s.interests.includes(t) ? 'is-on' : ''}`} aria-pressed=${s.interests.includes(t)} onClick=${() => flip(t)}>
         ${s.interests.includes(t) ? html`<${Check} size=14 stroke-width=3 />` : html`<${Plus} size=14 />`}${t}</button>`)}
@@ -88,16 +87,15 @@ function NextUp({ s }) {
   const x = SESSIONS[0];
   if (s.emptyPlan && s.flow === 'arrive') {
     return html`<section class="w w-next glass is-empty">
-      <span class="eyebrow">Nothing booked yet</span>
-      <h2>Start with one session</h2>
-      <p>${x.title} begins at ${x.time} in ${x.where.split(' · ')[0]}. It matches ${x.why.toLowerCase()}.</p>
+      <h2>Nothing booked yet</h2>
+      <p>Start with one session. ${x.title} begins at ${x.time} in ${x.where.split(' · ')[0]} and matches ${x.why.toLowerCase()}.</p>
       <div class="w-actions"><button class="btn" onClick=${() => { set({ planAdded: ['s1'], emptyPlan: false }); toast('Added to your plan.'); }}><${Plus} size=18 />Add to my plan</button>
       <button class="btn-ghost" onClick=${() => go('recs')}>See more for you</button></div>
     </section>`;
   }
   return html`<section class="w w-next">
-    <div class="w-next-top"><span class="eyebrow">Next up · in 25 min</span><span class="live">Booked</span></div>
     <h2>${s.longText ? x.long : x.title}</h2>
+    <p class="meta"><b class="soon">Starts in 25 min</b><span class="live"><${Check} size=11 stroke-width=3 />Booked</span></p>
     <p class="meta"><${MapPin} size=14 />${x.where}<i></i><${Footprints} size=14 />6 min walk</p>
     <div class="w-actions">
       <button class="btn" onClick=${() => toast('Route opens on the floor plan.')}><${Map} size=18 />Take me there</button>
@@ -216,8 +214,8 @@ function Recs({ s }) {
     <section class="w w-spot"><span class="tag"><${Megaphone} size=11 />Promoted</span><strong>Northwind Robotics</strong><small>Paid placement by the exhibitor · Stand B-214</small></section>
     <h3 class="sec">Recommended</h3>
     ${items.map((x) => html`<article key=${x.id} class="rec glass">
-      <div class="rec-top"><span class="eyebrow">${x.kind}</span><span class="pct">${x.match}% match</span></div>
-      <strong>${x.title}</strong><small>${x.sub}</small>
+      <div class="rec-top"><strong>${x.title}</strong><span class="pct">${x.match}% match</span></div>
+      <small>${x.kind} · ${x.sub}</small>
       <p class="why"><${Sparkles} size=13 /><span>${x.why.startsWith('Similar') ? x.why : html`You picked <b>${x.why}</b> at registration`}</span></p>
       <div class="rec-act">
         <button class="btn-quiet" onClick=${() => toast(x.kind === 'Session' ? 'Added to your plan as a draft.' : 'Connection request sent.')}>${x.kind === 'Session' ? 'Add to plan' : 'Connect'}</button>
