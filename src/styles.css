@@ -564,3 +564,7 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .w-next:not(.is-empty) .btn { background: var(--bg); color: var(--ink); } .w-next:not(.is-empty) .btn-quiet { color: var(--bg); border: 0; backdrop-filter: none; } .w-next:not(.is-empty) .live { border: 0; backdrop-filter: none; }
 .tab-main { background: var(--brand); color: var(--on-brand); box-shadow: 0 0 0 5px var(--bg), 0 14px 22px -12px rgba(20,24,40,.5); }
 .mark, .mark-northwind, .rail .mark, .mark-engage { background-image: none; } .mark-northwind, .rail .mark, .mark-engage { background: #16181D; }
+/* ===== v8: no dot-matrix numerals. Numbers use Geist with tabular figures ===== */
+:root { --dot: 'Geist', system-ui, sans-serif; }
+.count, .pct, .hours-head span, .scan-count b, .tally b, .bar span, .sess time, .timeline time, .reading { font-family: 'Geist', system-ui, sans-serif; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.sess time { font-size: 13px; } .sess time small { font-weight: 400; } .count { font-size: 13px; } .pct { font-size: 12.500px; } .tally b { font-size: inherit; font-weight: 600; } .bar span { font-size: 10.500px; } .reading { letter-spacing: .01em; }
