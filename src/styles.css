@@ -678,3 +678,15 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .today { flex: none; }
 /* stray highlight line and shadow left over from the old glass cards */
 [data-scheme] .glass, [data-scheme] .list { box-shadow: none; }
+/* ===== day chart in deep green glass (replaces the multi-colour fields) ===== */
+.today.is-glass { background: #0C150E; border: 1px solid rgba(160,230,150,.22); box-shadow: inset 0 1px 0 rgba(200,255,190,.28), inset 0 0 50px rgba(120,220,110,.06), 0 0 0 6px #fff, 0 0 0 7px rgba(22,24,29,.08), 0 34px 50px -30px rgba(20,70,30,.65); margin: 6px 6px 0; }
+.today.is-glass::before { inset: -20%; filter: blur(30px);
+  background: radial-gradient(46% 60% at 6% 96%, #7FCF6A 0, transparent 72%), radial-gradient(40% 46% at 30% 34%, #3E8F3C 0, transparent 74%), radial-gradient(52% 50% at 96% 100%, #2C6E2B 0, transparent 72%), radial-gradient(40% 40% at 86% 8%, #17351B 0, transparent 70%); }
+@keyframes glassdrift { to { transform: translate(3%, -2%) rotate(4deg) scale(1.05); } }
+.today.is-glass::after { background: linear-gradient(118deg, rgba(8,16,10,0) 18%, rgba(8,16,10,.42) 46%, rgba(8,16,10,.7) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.today.is-glass .today-state, .today.is-glass .today-hours button { background: rgba(190,255,180,.10); box-shadow: inset 0 0 0 1px rgba(190,255,180,.20); }
+.today.is-glass .today-state i { background: #8BF07A; box-shadow: 0 0 8px #8BF07A; }
+.today.is-glass .today-hours button.is-on { background: #F2FFEE; color: #0E2412; } .today.is-glass .today-hours button.is-later { background: none; box-shadow: none; }
+.today.is-glass .curve-line { stroke: #F2FFEE; filter: drop-shadow(0 0 6px rgba(140,240,120,.55)); } .today.is-glass .curve-area { fill: rgba(160,240,140,.14); }
+.today.is-glass .curve-mark circle { fill: #F2FFEE; } .today.is-glass .curve-mark .halo { fill: rgba(150,240,130,.3); stroke: rgba(190,255,180,.7); }
+.today.is-glass .today-foot { border-top-color: rgba(190,255,180,.16); }
