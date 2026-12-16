@@ -1,10 +1,11 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
-  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus,
+  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box,
 } from 'lucide-preact';
 import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState } from 'preact/hooks';
+import { Viewer3D } from './viewer3d.js';
 import { set, toast } from './store.js';
 
 const ME = { name: 'Daniel Weber', role: 'Supply Chain Manager', company: 'Kessler Logistik', code: 'MTS-22904' };
@@ -312,6 +313,7 @@ function Floor({ s }) {
   return html`<div class="screen scroll">
     <header class="title"><h1>Floor plan</h1><span class="count">Level 0</span></header>
     <div class="floor glass">
+      <button class="view3d" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=15 />3D view</button>
       <svg viewBox="0 0 360 250" role="img" aria-label=${`Venue model. ${cur.name} selected.`}>
         <polygon class="fl-ground" points=${pts([iso(-0.6, -0.6), iso(10.6, -0.6), iso(10.6, 7.3), iso(-0.6, 7.3)])} />
         ${sel === 'rg' ? null : html`<polyline class="fl-route" points=${pts(route)} />`}
@@ -388,14 +390,16 @@ function Settings({ s }) {
   </div>`;
 }
 
+const Tour = ({ s }) => html`<${Viewer3D} key=${`${s.theme}-${s.tint}`} start=${s.tourStart || 'rg'} onClose=${() => go('floor')} />`;
+
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
-    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile, settings: Settings }[s.aScreen];
+    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile, settings: Settings, tour: Tour }[s.aScreen];
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />
-    ${first || desktop ? null : html`<${TabBar} items=${TABS} active=${s.aScreen} onGo=${go} />`}
+    ${first || desktop || s.aScreen === 'tour' ? null : html`<${TabBar} items=${TABS} active=${s.aScreen} onGo=${go} />`}
     ${s.route && !desktop ? html`<${Route} />` : null}
   `;
 }
