@@ -133,9 +133,12 @@ export function BadgeCard({ theme, person, role, company, code, kind = 'Attendee
 }
 
 // A picture that resolves out of a pixel mosaic, then stays.
+const SEEN = new Set();
 export function PixelImage({ src, className = '', delay = 500, preset = 'pixels-organic' }) {
-  const fx = useRef(null), [done, setDone] = useState(false);
-  useEffect(() => { setDone(false); const t = setTimeout(() => { try { fx.current?.triggerReveal?.({ hold: 'manual' }); } catch (e) { /* the still image is underneath */ } }, delay); return () => clearTimeout(t); }, [src]);
-  // Once the picture has resolved the shader stops, so it costs nothing while it sits there.
-  return html`<${ImageGeneration} ref=${fx} preset=${preset} images=${[src]} theme="dark" paused=${done} onCycle=${(p) => { if ((p?.phase || p) === 'visible') setTimeout(() => setDone(true), 400); }}><div class=${`pximg ${className}`} style=${{ backgroundImage: `url(${src})` }}></div><//>`;
+  const fx = useRef(null), [done, setDone] = useState(false), [plain, setPlain] = useState(SEEN.has(src));
+  useEffect(() => { if (plain) return; const t = setTimeout(() => { try { fx.current?.triggerReveal?.({ hold: 'manual' }); } catch (e) { setPlain(true); } }, delay); return () => clearTimeout(t); }, [src, plain]);
+  const still = html`<div class=${`pximg ${className}`} style=${{ backgroundImage: `url(${src})` }}></div>`;
+  // The reveal plays once per picture. After that the picture is simply there, and the shader is gone.
+  if (plain) return still;
+  return html`<${ImageGeneration} ref=${fx} preset=${preset} images=${[src]} theme="dark" paused=${done} onCycle=${(p) => { if ((p?.phase || p) === 'visible') { SEEN.add(src); setTimeout(() => setDone(true), 400); setTimeout(() => setPlain(true), 1200); } }}>${still}<//>`;
 }

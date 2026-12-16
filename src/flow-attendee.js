@@ -246,7 +246,7 @@ function Recs({ s }) {
     <section class="w w-spot"><span class="tag"><${Megaphone} size=11 />Promoted</span><strong>Northwind Robotics</strong><small>Paid placement by the exhibitor · Stand B-214</small></section>
     <h3 class="sec">Recommended</h3>
     ${items.map((x) => html`<article key=${x.id} class="rec glass">
-      ${x.kind === 'Session' ? html`<div class="rec-cover"><${PixelImage} src=${COVERS[x.id] || COVERS.s2} delay=${x.id === 's2' ? 500 : 1100} />
+      ${x.kind === 'Session' ? html`<div class="rec-cover"><img class="rec-img" src=${COVERS[x.id] || COVERS.s2} alt="" loading="lazy" />
         <span class="rec-when"><${Clock} size=13 /><b>${x.time}</b>–${x.end}</span><span class="rec-room"><${MapPin} size=12 />${x.where}</span></div>` : null}
       <div class=${`rec-head ${x.kind === 'Session' ? 'is-session' : ''}`}>${x.kind === 'Person' ? html`<${Avatar} name=${x.title} size=52 />` : null}
         <span class="rec-txt"><strong>${x.title}</strong><small>${x.kind === 'Person' ? x.sub : x.who}</small></span><span class="pct">${x.match}%</span></div>
