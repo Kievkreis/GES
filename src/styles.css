@@ -698,7 +698,7 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .daystrip .is-on { background: var(--ink); color: var(--bg); } .daystrip .is-on small, .daystrip .is-on span { color: color-mix(in srgb, var(--bg) 70%, transparent); } .daystrip button:active { transform: scale(.97); }
 .nextline { display: flex; gap: 8px; align-items: center; font-size: 13.500px; color: var(--ink2); padding: 16px 6px 0; flex: none; } .nextline b { color: var(--ink); font-weight: 600; }
 .nextline i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
-.rail { position: relative; margin: 22px 0 8px; flex: none; background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; display: block; border-radius: 0; backdrop-filter: none; }
+.timerail { position: relative; margin: 22px 0 8px; flex: none; }
 .rail-h { position: absolute; left: 4px; font-size: 11.500px; font-variant-numeric: tabular-nums; color: var(--ink3); transform: translateY(-50%); }
 .rail-h::after { content: ''; position: absolute; left: 44px; top: 50%; width: 300px; border-top: 1px dashed var(--hair); }
 .rail-now { position: absolute; left: 48px; right: 0; height: 0; border-top: 1.500px solid var(--accent); z-index: 3; }
@@ -778,3 +778,26 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
   kbd { display: none; }
 }
 .mbar button { white-space: nowrap; }
+
+/* ===== scanner: a badge on a person, hanging from a lanyard ===== */
+.feed-blur { background: #15171c; filter: none; animation: none; inset: 0; }
+.body-jacket, .body-shirt, .body-neck { position: absolute; display: block; filter: blur(26px); }
+.body-jacket { left: -12%; right: -12%; top: 60px; bottom: -40px; border-radius: 46% 46% 0 0 / 22% 22% 0 0; background: linear-gradient(180deg, #343a48, #20242d 60%, #171a20); opacity: .95; }
+.body-shirt { left: 30%; right: 30%; top: 40px; height: 330px; background: #C9CED8; opacity: .34; clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); }
+.body-neck { left: 36%; right: 36%; top: -70px; height: 150px; border-radius: 50%; background: #C79A80; opacity: .6; }
+.feed { animation: breathe2 6s ease-in-out infinite alternate; } @keyframes breathe2 { to { transform: translateY(-5px) scale(1.012); } }
+.lanyard { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; filter: blur(.6px) drop-shadow(0 6px 8px rgba(0,0,0,.4)); pointer-events: none; overflow: visible; }
+.lanyard path { stroke: #E5532F; stroke-width: 13; fill: none; stroke-linecap: butt; } .lanyard rect { fill: #B9BEC8; }
+.wave-view .finder { z-index: 2; }
+.aimed { width: 186px; padding: 22px 14px 14px; gap: 3px; border-radius: 16px; background: #FBFAF7; text-align: center; justify-items: center; transform-origin: 50% -8px; box-shadow: 0 34px 50px -22px rgba(0,0,0,.85), inset 0 0 0 1px rgba(0,0,0,.05); animation: sway 5s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-2.200deg); } to { transform: rotate(1.600deg); } }
+@keyframes settle { 0% { transform: rotate(-8deg) scale(.92); filter: blur(2.500px); } 45% { filter: blur(0); } 60%, 100% { transform: rotate(-1deg); } }
+.aimed-slot { position: absolute; top: 8px; left: 50%; width: 34px; height: 7px; margin-left: -17px; border-radius: 99px; background: #15171c; opacity: .85; }
+.aimed { position: relative; } .aimed-head { justify-content: center; align-self: center; font-size: 7.500px; margin-bottom: 6px; }
+.aimed strong { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
+.aimed-role { font-size: 10.500px; color: rgba(22,24,29,.62); }
+.aimed-co { display: flex; gap: 6px; align-items: center; margin: 5px 0 9px; font-size: 10.500px; font-weight: 600; color: #16181D; }
+.aimed-logo { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 8px; font-weight: 700; letter-spacing: .02em; color: rgba(22,24,29,.6); background: rgba(22,24,29,.06); box-shadow: inset 0 0 0 1px rgba(22,24,29,.18); }
+.aimed-qr { padding: 5px; }
+/* status line sits low, well clear of the frame */
+.scan-hint { top: auto !important; bottom: 92px; }

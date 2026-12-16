@@ -139,7 +139,7 @@ function Meet({ s }) {
         <small>${k === 0 ? 'Today' : d}</small><b>${n}</b><span>${c ? `${c} ${c === 1 ? 'meeting' : 'meetings'}` : 'Free'}</span></button>`; })}
     </div>
     ${next ? html`<p class="nextline"><i></i>Next in <b>${Math.floor(wait / 60) ? `${Math.floor(wait / 60)} h ` : ''}${wait % 60} min</b> · ${next.org}</p>` : null}
-    ${list.length ? html`<div class="rail" style=${{ height: `${Y(1050)}px` }}>
+    ${list.length ? html`<div class="timerail" style=${{ height: `${Y(1050)}px` }}>
       ${[10, 11, 12, 13, 14, 15, 16, 17].map((h) => html`<span key=${h} class="rail-h" style=${{ top: `${Y(h * 60)}px` }}>${h}:00</span>`)}
       ${now != null && now >= START ? html`<i class="rail-now" style=${{ top: `${Y(now)}px` }}><em>${hm(now)}</em></i>` : null}
       ${list.map((m) => html`<button key=${m.id} class=${`slot ${m.ok ? '' : 'is-pending'} ${now != null && m.at + m.len < now ? 'is-past' : ''} ${open === m.id ? 'is-open' : ''}`} style=${{ top: `${Y(m.at)}px`, minHeight: `${m.len * PX}px` }} aria-expanded=${open === m.id} onClick=${() => setOpen(open === m.id ? null : m.id)}>
@@ -235,12 +235,18 @@ function Lead({ s }) {
 
 // ---- scanner -------------------------------------------------------------
 
+// The printed badge the camera is looking at, hanging from a lanyard.
 function AimedBadge({ aim }) {
   const b = BADGES[aim];
+  const ok = b.kind === 'ok';
+  const co = ok ? b.company : b.kind === 'foreign' ? 'Orbital Freight' : 'Fabbrica Nove';
   return html`<div class=${`aimed aimed-${b.kind}`}>
+    <i class="aimed-slot"></i>
     <div class="aimed-head"><i></i><span>${b.kind === 'foreign' ? 'NEXA WORLD EXPO' : 'MERIDIAN TECH SUMMIT'}</span></div>
-    <div class="aimed-qr"><${Qr} text=${`visit:${b.badgeId || 'damaged'}`} size=96 /></div>
-    <strong>${b.kind === 'ok' ? b.name : b.kind === 'foreign' ? 'Visitor' : 'Elena M…'}</strong>
+    <strong>${ok ? b.name : b.kind === 'foreign' ? 'Lucas Brandt' : 'Elena Marchetti'}</strong>
+    <span class="aimed-role">${ok ? b.role : b.kind === 'foreign' ? 'Logistics Manager' : 'Head of Automation'}</span>
+    <div class="aimed-co"><b class="aimed-logo" aria-hidden="true">${co.split(' ').map((w) => w[0]).join('')}</b><span>${co}</span></div>
+    <div class="aimed-qr"><${Qr} text=${`visit:${b.badgeId || 'damaged'}`} size=78 /></div>
   </div>`;
 }
 
@@ -315,7 +321,8 @@ function Scan({ s }) {
   return html`<div class="screen scanner">
     <${DistortionWave} ref=${wave} source=${frame} type="center" palette="green" className="wave" style=${{ position: 'absolute', inset: 0 }}>
     <div class="wave-view">
-    <div class="feed"><div class="feed-blur"></div></div>
+    <div class="feed"><div class="feed-blur"></div><i class="body-jacket"></i><i class="body-shirt"></i><i class="body-neck"></i></div>
+    <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>
     <button ref=${frame} class=${`finder ${s.result ? 'is-locked' : ''} ${reading ? 'is-reading' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">
       <${AimedBadge} aim=${s.aim} />
       <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
