@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
+import { DistortionWave } from 'distortion-waves';
 import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Flag, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
@@ -307,19 +308,27 @@ function Scan({ s }) {
   const reading = s.armed && !s.result;
   // The camera finds the code on its own: lock on, read, then save.
   useEffect(() => { if (!reading) return; const t = setTimeout(scan, 1900); return () => clearTimeout(t); }, [reading, s.aim]);
+  // When a badge is saved, a wave opens from the frame and bends the camera view.
+  const wave = useRef(null), frame = useRef(null);
+  const saved = s.result && (s.result.kind === 'saved' || s.result.kind === 'repeat');
+  useEffect(() => { if (saved) { try { wave.current?.play?.(); } catch (e) { /* the scan result never depends on the effect */ } } }, [saved, s.result?.leadId]);
   return html`<div class="screen scanner">
+    <${DistortionWave} ref=${wave} source=${frame} type="center" palette="green" className="wave" style=${{ position: 'absolute', inset: 0 }}>
+    <div class="wave-view">
     <div class="feed"><div class="feed-blur"></div></div>
+    <button ref=${frame} class=${`finder ${s.result ? 'is-locked' : ''} ${reading ? 'is-reading' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">
+      <${AimedBadge} aim=${s.aim} />
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      ${s.result ? null : html`<span class="sweep"></span>`}
+    </button>
+    </div>
+    <//>
     <header class="scan-top">
       <button class="round dark" aria-label="Close scanner" onClick=${() => go('home')}><${X} size=20 /></button>
       <span>${s.net === 'offline' ? html`<${CloudOff} size=14 />Offline · saving to phone` : 'Scan a badge'}</span>
       <button class="round dark" aria-label="Torch"><${Zap} size=18 /></button>
     </header>
 
-    <button class=${`finder ${s.result ? 'is-locked' : ''} ${reading ? 'is-reading' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">
-      <${AimedBadge} aim=${s.aim} />
-      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-      ${s.result ? null : html`<span class="sweep"></span>`}
-    </button>
     <p class="scan-hint">${s.result ? ' ' : reading ? html`<span class="reading"><i></i>Reading badge</span>` : 'Tap the frame to scan the next badge'}</p>
 
     <div class="scan-foot">

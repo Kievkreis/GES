@@ -713,3 +713,9 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .slot.is-past { opacity: .5; } .slot.is-open { z-index: 5; background: var(--surface); box-shadow: 0 24px 40px -22px rgba(20,24,40,.55); transform: scale(1.015); } .slot.is-open.is-pending { box-shadow: inset 0 0 0 1.500px var(--ink), 0 24px 40px -22px rgba(20,24,40,.55); }
 .slot-more { grid-column: 1 / -1; display: grid; gap: 10px; padding: 8px 4px 4px; animation: rise .3s var(--ease) both; } .slot-more small { display: flex; gap: 6px; align-items: center; color: var(--ink2); }
 .slot-act { display: flex; gap: 8px; } .btn-quiet.is-solid { background: var(--ink); color: var(--bg); }
+
+/* scanner: the camera view lives inside the distortion wave; controls stay above it */
+.wave { z-index: 1; } .wave-view { position: absolute; inset: 0; background: #0a0b0d; padding-top: 164px; }
+.wave-view .finder { margin-top: 0; }
+.scan-top { position: absolute; top: 0; left: 0; right: 0; } .scan-hint { position: absolute; left: 0; right: 0; top: 432px; margin: 0; z-index: 3; }
+.scanner .sheet { animation-delay: .55s; animation-fill-mode: both; }

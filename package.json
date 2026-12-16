@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/Kievkreis/ges#readme",
   "dependencies": {
+    "distortion-waves": "^0.1.0",
     "htm": "^3.1.1",
     "lucide-preact": "^1.91.0",
     "preact": "^11.3.0",
