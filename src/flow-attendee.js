@@ -187,7 +187,7 @@ function Dashboard({ s }) {
       ${s.matchOff ? (s.reflow ? null : html`<section class="w w-hole"><${EyeOff} size=18 /><strong>People to meet</strong><span>Configured by the organiser, not included in this pass</span></section>`) : html`<section class="w glass w-meet">
         <header><h3>People to meet</h3><button class="link" onClick=${() => go('recs')}>See all</button></header>
         <div class="faces-row">${PEOPLE.map((p) => html`<button key=${p.id} class="face" onClick=${() => go('recs')}><${Avatar} name=${p.name} size=56 /><strong>${p.name.split(' ')[0]}</strong><small>${p.match}% match</small></button>`)}
-          <button class="face face-more" onClick=${() => go('recs')}><span class="stack">${['Elena Marchetti', 'Tomás Reyes', 'Priya Nair'].map((n) => html`<${Avatar} key=${n} name=${n} size=30 />`)}<b>+6</b></span><strong>6 more</strong><small>matched for you</small></button></div>
+          <button class="face face-more" onClick=${() => go('recs')}><span class="stack">${['Elena Marchetti', 'Tomás Rivera', 'Priya Nair'].map((n) => html`<${Avatar} key=${n} name=${n} size=27 />`)}<b>+6</b></span><strong>6 more</strong><small>matched for you</small></button></div>
       </section>`}
       <${Spotlight} s=${s} />
     </div>

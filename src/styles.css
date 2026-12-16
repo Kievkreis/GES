@@ -1119,3 +1119,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .logo { color: #fff; box-shadow: 0 8px 14px -8px rgba(12,14,18,.4); border-radius: 30%; } .logo svg { display: block; }
 .steps .is-done i { background: var(--green, #1E5A27); color: #fff; } .steps .is-on i { background: var(--green-hi, #2E9B45); color: #fff; box-shadow: 0 0 0 4px rgba(46,155,69,.2); } .steps .is-on button { background: rgba(46,155,69,.1); }
 .stage { --green: #1E5A27; --green-hi: #2E9B45; }
+.spot-img { height: 176px; } .spot-img img { object-position: 38% 40%; }
+
+/* "6 more": four small circles in the same footprint as one portrait */
+.faces-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .face-more .stack { width: 58px; height: 58px; display: grid; grid-template-columns: 27px 27px; gap: 4px; place-content: center; }
+.face-more .stack .avatar, .face-more .stack .avatar:first-child { margin: 0; box-shadow: none; } .face-more .stack b { margin: 0; width: 27px; height: 27px; font-size: 10.5px; box-shadow: none; }
