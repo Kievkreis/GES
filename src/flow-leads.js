@@ -94,7 +94,7 @@ function Today({ s, follow, n }) {
   return html`<section class=${`today ${s.homeVar === 'glass' ? 'is-glass' : ''}`} aria-label="Today at the stand">
     <header>
       <h2><b>${s.leads.length}</b> leads today</h2>
-      <button class="today-state" onClick=${() => go('leads')}><i class=${n ? 'is-wait' : ''}></i>${n ? `${n} on this phone` : 'All with your team'}</button>
+      <button class="today-state" onClick=${() => go('leads')}>View all</button>
     </header>
     <svg class="curve" viewBox="0 0 318 124" role="img" aria-label=${`Scans by hour, ${vals[i]} at ${hours[i]}:00`}>
       <path class="curve-base" d="M0 104H318" />
@@ -106,7 +106,7 @@ function Today({ s, follow, n }) {
     <div class="today-hours" role="group" aria-label="Hour">
       ${hours.map((h, k) => html`<button key=${h} class=${`${k === i ? 'is-on' : ''} ${k > nowI ? 'is-later' : ''}`} disabled=${k > nowI} aria-pressed=${k === i} onClick=${() => setSel(k)}>${String(h).padStart(2, '0')}</button>`)}
     </div>
-    <p class="today-foot"><span><b>${vals[i]}</b> ${vals[i] === 1 ? 'scan' : 'scans'} at ${String(hours[i]).padStart(2, '0')}:00${i === nowI ? ', so far' : ''}</span><button onClick=${() => go('leads')}><b>${follow}</b> to follow up<${ChevronRight} size=14 /></button></p>
+    <p class="today-foot"><span><b>${vals[i]}</b> ${vals[i] === 1 ? 'scan' : 'scans'} at ${String(hours[i]).padStart(2, '0')}:00${i === nowI ? ', so far' : ''}</span><button onClick=${() => go('leads')}>${n ? html`<b>${n}</b> on this phone` : html`<b>${follow}</b> to follow up`}<${ChevronRight} size=14 /></button></p>
   </section>`;
 }
 
