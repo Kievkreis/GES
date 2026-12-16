@@ -321,6 +321,7 @@ function Floor({ s }) {
   return html`<div class="screen scroll">
     <header class="title"><h1>Floor plan</h1><span class="count">Pavilion 3</span></header>
     <div class="floor glass is-clay">
+      <button class="view3d" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=15 />3D view</button>
       <${ClayMap} sel=${sel} onPick=${setSel} route=${sel === 'stage'} />
     </div>
     <div class="hallchips" role="group" aria-label="Areas">${ZONES.map((z) => html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}>${z.name}</button>`)}</div>
@@ -387,7 +388,7 @@ function Settings({ s }) {
   </div>`;
 }
 
-const Tour = ({ s }) => html`<${Viewer3D} key=${`${s.theme}-${s.tint}`} start=${s.tourStart || 'rg'} onClose=${() => go('floor')} />`;
+const Tour = ({ s }) => html`<${Viewer3D} key=${`${s.theme}-${s.tint}`} start=${s.tourStart || 'entry'} onClose=${() => go('floor')} />`;
 
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);

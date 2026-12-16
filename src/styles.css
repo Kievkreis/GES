@@ -1025,3 +1025,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .claymap { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .claymap::-webkit-scrollbar { display: none; }
 .cm-in { position: relative; width: 158%; } .mapsheet .cm-in { width: 128%; }
 .cm-pin.is-low span { bottom: auto; top: 30px; }
+
+/* 3D view, clay version */
+.screen.tour { background: #E7E4DE; } .tour-map { width: 170px; }
+.tm-floor { fill: #EFEDE8; stroke: rgba(22,24,29,.12); } .tm-line { fill: none; stroke: #FFB52B; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.tm-dot { cursor: pointer; } .tm-hit { fill: transparent; } .tm-pt { fill: #fff; stroke: #16181D; stroke-width: 1.6; transition: fill .25s; } .tm-dot text { font: 600 7.4px Geist, sans-serif; fill: rgba(22,24,29,.62); text-anchor: middle; pointer-events: none; }
+.tm-dot.is-on .tm-pt { fill: #16181D; } .tm-dot.is-on text { fill: #16181D; } .tm-me path { fill: rgba(255,181,43,.45); } .tm-me circle { fill: #FFB52B; stroke: #16181D; stroke-width: 1.2; }
