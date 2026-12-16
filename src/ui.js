@@ -1,6 +1,9 @@
 import { h } from 'preact';
 import htm from 'htm';
 import qrcode from 'qrcode-generator';
+import { useEffect, useRef } from 'preact/hooks';
+import { BorderBeam } from 'border-beam';
+import { DistortionWave } from 'distortion-waves';
 import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone } from 'lucide-preact';
 import { THEMES } from './themes.js';
 
@@ -40,9 +43,11 @@ export function TabBar({ items, active, onGo }) {
         </button>`)}
     </div>
     ${items.filter((it) => it.primary).map((it) => html`
-      <button key=${it.id} class="tab-main" aria-label=${it.label} onClick=${() => onGo(it.id)}>
-        <${it.icon} size=26 stroke-width=2.1 /><span>${it.label}</span>
-      </button>`)}
+      <${BorderBeam} key=${it.id} size="sm" colorVariant="colorful" theme="dark" strength=${1} brightness=${1.7} borderRadius=${35} className="tab-main-wrap">
+        <button class="tab-main" aria-label=${it.label} onClick=${() => onGo(it.id)}>
+          <${it.icon} size=26 stroke-width=2.1 /><span>${it.label}</span>
+        </button>
+      <//>`)}
   </nav>`;
 }
 
@@ -98,6 +103,13 @@ export function Avatar({ name, size = 40 }) {
   return html`<span class=${`avatar av-${hue}`} style=${style} role="img" aria-label=${name}>${ini}
     ${FACES[name] ? html`<img src=${`https://randomuser.me/api/portraits/${FACES[name]}.jpg`} alt="" loading="lazy" onError=${(e) => e.target.remove()} />` : null}
   </span>`;
+}
+
+// Plays one distortion wave across its content when it appears.
+export function WaveIn({ children, palette = 'green', radius = 36 }) {
+  const wave = useRef(null), core = useRef(null);
+  useEffect(() => { const t = setTimeout(() => { try { wave.current?.play?.(); } catch (e) { /* decoration only */ } }, 320); return () => clearTimeout(t); }, []);
+  return html`<${DistortionWave} ref=${wave} source=${core} type="center" palette=${palette} style=${{ borderRadius: `${radius}px`, overflow: 'hidden' }}><div ref=${core}>${children}</div><//>`;
 }
 
 export function BadgeCard({ theme, person, role, company, code, kind = 'Attendee' }) {

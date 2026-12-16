@@ -719,3 +719,9 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .wave-view .finder { margin-top: 0; }
 .scan-top { position: absolute; top: 0; left: 0; right: 0; } .scan-hint { position: absolute; left: 0; right: 0; top: 432px; margin: 0; z-index: 3; }
 .scanner .sheet { animation-delay: .55s; animation-fill-mode: both; }
+
+/* scan button rides a colour beam on its rim; badge opens with a wave */
+.tab-main-wrap { position: absolute !important; left: 50%; top: -14px; margin-left: -35px; width: 70px; height: 70px; border-radius: 50%; box-shadow: 0 0 0 6px var(--bg), 0 16px 24px -12px rgba(20,24,40,.6); transition: transform .18s var(--ease); z-index: 2; }
+.tab-main-wrap:active { transform: scale(.94); }
+.tab-main-wrap .tab-main { position: static; margin: 0; width: 70px; height: 70px; box-shadow: none; background: #16181D; color: #fff; }
+.screen.mid .badgecard { box-shadow: none; }

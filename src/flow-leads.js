@@ -4,7 +4,7 @@ import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Flag, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from 'lucide-preact';
-import { html, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark } from './ui.js';
+import { html, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
@@ -342,7 +342,7 @@ function Scan({ s }) {
 function Badge() {
   return html`<div class="screen scroll mid">
     <header class="title"><h1>Your badge</h1></header>
-    <${BadgeCard} theme="meridian" person="Maya Okafor" role="Solutions Engineer" company="Northwind Robotics" code="MTS-70391" kind="Exhibitor staff" />
+    <${WaveIn}><${BadgeCard} theme="meridian" person="Maya Okafor" role="Solutions Engineer" company="Northwind Robotics" code="MTS-70391" kind="Exhibitor staff" /><//>
   </div>`;
 }
 

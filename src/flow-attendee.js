@@ -2,7 +2,7 @@ import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock,
 } from 'lucide-preact';
-import { html, TabBar, Avatar, BadgeCard, EventMark } from './ui.js';
+import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn } from './ui.js';
 import { THEMES } from './themes.js';
 import { set, toast } from './store.js';
 
@@ -230,7 +230,7 @@ function Recs({ s }) {
 function Badge({ s }) {
   return html`<div class="screen scroll mid">
     <header class="title"><h1>Your badge</h1></header>
-    <${BadgeCard} theme=${key(s)} person=${ME.name} role=${ME.role} company=${ME.company} code=${ME.code} />
+    <${WaveIn} key=${key(s)}><${BadgeCard} theme=${key(s)} person=${ME.name} role=${ME.role} company=${ME.company} code=${ME.code} /><//>
   </div>`;
 }
 
