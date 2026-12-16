@@ -37,7 +37,7 @@ function Home({ s }) {
     <header class="top">
       <${EventMark} theme="meridian" glyph="northwind" size=38 />
       <div class="top-txt"><small>Stand B-214 · Robotics</small><strong>Northwind Robotics</strong></div>
-      <${Avatar} name="Maya Okafor" size=34 />
+      <button class="avatar-btn" aria-label="Your profile and more" onClick=${() => go('more')}><${Avatar} name="Maya Okafor" size=34 /></button>
     </header>
 
     ${s.homeVar === 'scan' ? html`<button class="hero" onClick=${() => go('scan')}>

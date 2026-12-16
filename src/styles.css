@@ -1066,3 +1066,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .tour-stopcard.is-on { opacity: 1; transform: none; } .tour-stopcard .row-ico { width: 44px; height: 44px; border-radius: 16px; background: #F1EFEA; display: grid; place-items: center; flex: none; } .tour-stopcard.is-on .row-ico { background: #16181D; color: #FFB52B; }
 .tour-stopcard .tour-txt { animation: none; } .tour-stopcard .walk { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink2); white-space: nowrap; } .tour-stopcard .walk b { color: #16181D; font-size: 15px; }
 .p2-zone.is-top { justify-content: flex-start; }
+
+/* floor plan as a drawing, with air between the blocks */
+.plan-card { padding: 14px 14px 12px; display: grid; gap: 10px; } .plan-card ~ .hallchips { margin-top: 14px; } .hallchips ~ .hallinfo { margin-top: 12px; } .hallinfo ~ .tourcard { margin-top: 12px; }
+.plan-head { display: flex; align-items: center; justify-content: space-between; } .plan-key { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink2); }
+.plan-key i { display: inline-block; } .k-here { width: 9px; height: 9px; border-radius: 50%; background: #1F6BFF; box-shadow: 0 0 0 3px rgba(31,107,255,.2); } .k-route { width: 18px; height: 4px; border-radius: 2px; background: #FFB52B; margin-left: 10px; }
+.plan-3d { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 11px; border-radius: 99px; background: #16181D; color: #fff; font-size: 13px; font-weight: 600; transition: transform .2s var(--ease); } .plan-3d:active { transform: scale(.95); } .plan-3d svg { color: #FFB52B; }
+.planart { display: block; width: 100%; height: auto; } .pa-ground { fill: #F3F1EC; } .pa-aisle { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pa-zone > rect { fill: #fff; stroke: rgba(22,24,29,.09); stroke-width: .3; transition: fill .35s var(--ease); } .pa-zone text { font: 600 2.75px Geist, sans-serif; fill: #16181D; transition: fill .3s; }
+.pa-art * { fill: none; stroke: rgba(22,24,29,.22); stroke-width: .45; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s, fill .3s; } .pa-art .a-solid { fill: rgba(22,24,29,.14); stroke: none; } .pa-art .a-solid-l { stroke: rgba(22,24,29,.3); stroke-width: .8; } .pa-art .a-door { stroke: #1F6BFF; stroke-width: .8; }
+.pa-zone.is-on > rect { fill: #16181D; stroke: none; } .pa-zone.is-on text { fill: #fff; } .pa-zone.is-on .pa-art * { stroke: rgba(255,255,255,.34); } .pa-zone.is-on .pa-art .a-solid { fill: #FFB52B; stroke: none; }
+.pa-route { fill: none; stroke: #FFB52B; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1.2px rgba(255,181,43,.9)); stroke-dasharray: 1; stroke-dashoffset: 1; animation: p2draw .9s .1s var(--ease) forwards; }
+.pa-here circle { fill: #1F6BFF; stroke: #fff; stroke-width: .7; } .pa-here .pa-halo { fill: rgba(31,107,255,.2); stroke: none; } .pa-here text { font: 600 2.4px Geist, sans-serif; fill: #1F6BFF; text-anchor: middle; }
+.pa-in { font: 500 2.3px Geist, sans-serif; fill: rgba(22,24,29,.5); text-anchor: middle; }
+.hallchips button { display: inline-flex; align-items: center; gap: 7px; } .hallchips button svg { opacity: .6; } .hallchips button.is-on svg { opacity: 1; color: #FFB52B; }
+.pa-here text { text-anchor: start; }
+.avatar-btn { display: grid; place-items: center; border-radius: 50%; position: relative; flex: none; transition: transform .2s var(--ease); } .avatar-btn::after { content: ''; position: absolute; inset: -6px; } .avatar-btn:active { transform: scale(.93); }

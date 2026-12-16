@@ -33,3 +33,29 @@ export function Plan({ sel, onPick, mini = false, route = true, meRef }) {
     ${meRef ? html`<span class="p2-me" ref=${meRef}><i></i></span>` : null}
   </div>`;
 }
+
+// The full floor plan is a drawing, not a control: areas are picked from the list under it.
+const ART = {
+  stage: html`<rect x="9" y="4.2" width="16" height="2.2" rx=".6" class="a-solid" />${[9.5, 12, 14.5, 17].map((y) => html`<path d=${`M8 ${y}h8M18 ${y}h8`} />`)}`,
+  forum: html`<path d="M36.6 11.4a4.4 4.4 0 0 1 8.8 0M46.6 11.4a4.4 4.4 0 0 1 8.8 0" transform="translate(-1.6 .8)" /><path d="M38 8.4h3M48 8.4h3" transform="translate(-.1 -1.6)" class="a-solid-l" />`,
+  robotics: html`<rect x="63.6" y="8.4" width="12" height="8.6" rx="1.4" class="a-solid" />${[4.6, 8.8, 13, 17.2].map((y) => html`<rect x="58" y=${y} width="2.6" height="3" rx=".5" /><rect x="78.6" y=${y} width="2.6" height="3" rx=".5" />`)}`,
+  lounge: html`<rect x="6.4" y="32" width="6.4" height="6.4" rx="1" /><circle cx="25" cy="35.2" r="3.9" /><circle cx="25" cy="35.2" r="1" class="a-solid" />`,
+  avenue: html`${[33, 36.4, 39.8, 43.2, 46.6, 50, 53.4].map((y) => html`<path d=${`M41.6 ${y}l2.4 -1.8l2.4 1.8`} />`)}`,
+  gallery: html`<path d="M5 49.6c5 -5.4 5 5.4 10 0s5 5.4 10 0s5 5.4 10 0" />`,
+  cafe: html`<rect x="72.6" y="31.4" width="7" height="1.8" rx=".6" class="a-solid" />${[[55, 35], [59.5, 38], [64, 35], [68.5, 38.5], [57, 40.6], [63.4, 40.8], [74, 39]].map(([x, y]) => html`<circle cx=${x} cy=${y} r=".9" />`)}`,
+  entry: html`<path d="M61.6 50.4a5.4 5.4 0 0 1 8.8 0" />`,
+};
+export function PlanArt({ sel }) {
+  const cur = zone(sel), pts = cur && cur.path ? cur.path.map(([x, z]) => `${x},${z}`).join(' ') : null;
+  return html`<svg class="planart" viewBox=${`-2 -2 ${W + 4} ${D + 6}`} role="img" aria-label=${`Floor plan, ${cur ? cur.name : 'show floor'} highlighted`}>
+    <rect class="pa-ground" x="-1" y="-1" width=${W + 2} height=${D + 2} rx="5" />
+    <path class="pa-aisle" d="M65 57V44.6H47.6V26.4H4M47.6 26.4H80M47.6 26.4V17" />
+    ${ZONES.map((z) => html`<g key=${z.id} class=${`pa-zone ${sel === z.id ? 'is-on' : ''}`}>
+      <rect x=${z.box[0]} y=${z.box[1]} width=${z.box[2]} height=${z.box[3]} rx="2.6" />
+      <g class="pa-art">${ART[z.id]}</g>
+      ${z.tall ? html`<text transform=${`translate(${z.box[0] + 2.6} ${z.box[1] + z.box[3] - 2}) rotate(-90)`}>${z.short}</text>` : html`<text x=${z.box[0] + 2} y=${z.box[1] + z.box[3] - 2}>${z.short}</text>`}
+    </g>`)}
+    ${pts ? html`<polyline key=${sel} class="pa-route" points=${pts} pathLength="1" />` : null}
+    <g class="pa-here" transform=${`translate(${HERE[0]} ${D + 1.2})`}><circle r="3.2" class="pa-halo" /><circle r="1.6" /><text x="4.4" y=".9">You are here</text></g>
+  </svg>`;
+}
