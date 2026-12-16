@@ -91,7 +91,7 @@ function Today({ s, follow, n }) {
   const pts = vals.slice(0, nowI + 1).map((v, k) => [X(k), Y(v)]);
   const line = pts.map(([x, y], k) => { if (!k) return `M${X(0) - 18} ${Y(0)}L${x} ${y}`; const [px, py] = pts[k - 1]; const m = (px + x) / 2; return `C${m} ${py} ${m} ${y} ${x} ${y}`; }).join('');
   const [mx, my] = pts[i];
-  return html`<section class="today" aria-label="Today at the stand">
+  return html`<section class=${`today ${s.homeVar === 'glass' ? 'is-glass' : ''}`} aria-label="Today at the stand">
     <header>
       <h2><b>${s.leads.length}</b> leads today</h2>
       <button class="today-state" onClick=${() => go('leads')}><i class=${n ? 'is-wait' : ''}></i>${n ? `${n} on this phone` : 'All with your team'}</button>
