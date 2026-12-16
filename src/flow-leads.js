@@ -4,7 +4,7 @@ import {
   CameraOff, RotateCw, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from 'lucide-preact';
 import { html, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark } from './ui.js';
-import { BADGES, set, scan, patchLead, retrySync, pending, now } from './store.js';
+import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
   { id: 'home', label: 'Home', icon: House },
@@ -110,14 +110,48 @@ function Today({ s, follow, n }) {
   </section>`;
 }
 
-function Meet() {
-  const rows = [['11:30', 'Haldane Group', 'Priya Nair · confirmed', true], ['14:15', 'Cargo Límite', 'Tomás Rivera · awaiting reply', false], ['16:00', 'Kessler Logistik', 'Daniel Weber · confirmed', true]];
+// Meetings as a day on a time rail: event-day switcher, blocks sized by duration,
+// a live "now" line, free gaps, and replies to pending requests in place.
+const DAYS = [['Tue', 9], ['Wed', 10], ['Thu', 11]];
+const MEETS = [
+  { id: 'm1', day: 0, at: 690, len: 30, org: 'Haldane Group', who: 'Priya Nair', ok: true },
+  { id: 'm2', day: 0, at: 855, len: 30, org: 'Cargo Límite', who: 'Tomás Rivera', ok: false },
+  { id: 'm3', day: 0, at: 960, len: 45, org: 'Kessler Logistik', who: 'Daniel Weber', ok: true },
+  { id: 'm4', day: 1, at: 630, len: 30, org: 'Fabbrica Nove', who: 'Elena Marchetti', ok: true },
+  { id: 'm5', day: 1, at: 900, len: 30, org: 'Kestrel Fleet', who: 'Kenji Arai', ok: false },
+];
+const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+function Meet({ s }) {
+  const [day, setDay] = useState(0);
+  const [open, setOpen] = useState(null);
+  const [done, setDone] = useState({});
+  const list = MEETS.filter((m) => m.day === day).map((m) => ({ ...m, ok: m.ok || done[m.id] === 'ok', moved: done[m.id] === 'moved' }));
+  const START = 600, PX = 1.9, Y = (m) => (m - START) * PX;
+  const now = day === 0 ? s.clock : null;
+  const next = now == null ? null : list.find((m) => m.at > now);
+  const wait = next ? next.at - now : 0;
+  const reply = (m, kind) => { setDone({ ...done, [m.id]: kind }); setOpen(null); toast(kind === 'ok' ? `Confirmed with ${m.who.split(' ')[0]}.` : `New time sent to ${m.who.split(' ')[0]}.`); };
   return html`<div class="screen scroll">
-    <header class="title"><h1>Meetings</h1><span class="count">Tue 9 Mar</span></header>
-    <div class="list glass">
-      ${rows.map(([t, who, sub, ok]) => html`<div key=${t} class="sess ${ok ? 'is-booked' : ''}"><time>${t}</time><span><strong>${who}</strong><small>${sub}</small></span>${ok ? html`<${Check} size=16 stroke-width=2.8 class="ok" />` : html`<${Clock} size=15 class="wait" />`}</div>`)}
+    <header class="title"><h1>Meetings</h1></header>
+    <div class="daystrip" role="group" aria-label="Event day">
+      ${DAYS.map(([d, n], k) => { const c = MEETS.filter((m) => m.day === k).length; return html`<button key=${d} class=${day === k ? 'is-on' : ''} aria-pressed=${day === k} onClick=${() => { setDay(k); setOpen(null); }}>
+        <small>${k === 0 ? 'Today' : d}</small><b>${n}</b><span>${c ? `${c} ${c === 1 ? 'meeting' : 'meetings'}` : 'Free'}</span></button>`; })}
     </div>
-    <p class="foot">All meetings take place at stand B-214.</p>
+    ${next ? html`<p class="nextline"><i></i>Next in <b>${Math.floor(wait / 60) ? `${Math.floor(wait / 60)} h ` : ''}${wait % 60} min</b> · ${next.org}</p>` : null}
+    ${list.length ? html`<div class="rail" style=${{ height: `${Y(1050)}px` }}>
+      ${[10, 11, 12, 13, 14, 15, 16, 17].map((h) => html`<span key=${h} class="rail-h" style=${{ top: `${Y(h * 60)}px` }}>${h}:00</span>`)}
+      ${now != null && now >= START ? html`<i class="rail-now" style=${{ top: `${Y(now)}px` }}><em>${hm(now)}</em></i>` : null}
+      ${list.map((m) => html`<button key=${m.id} class=${`slot ${m.ok ? '' : 'is-pending'} ${now != null && m.at + m.len < now ? 'is-past' : ''} ${open === m.id ? 'is-open' : ''}`} style=${{ top: `${Y(m.at)}px`, minHeight: `${m.len * PX}px` }} aria-expanded=${open === m.id} onClick=${() => setOpen(open === m.id ? null : m.id)}>
+        <${Avatar} name=${m.who} size=38 />
+        <span class="slot-txt"><strong>${m.org}</strong><small>${hm(m.at)}–${hm(m.at + m.len)} · ${m.who}</small></span>
+        <span class="slot-state">${m.moved ? 'New time sent' : m.ok ? 'Confirmed' : 'Awaiting you'}</span>
+        ${open === m.id ? html`<span class="slot-more" onClick=${(e) => e.stopPropagation()}>
+          <small><${Clock} size=13 />Stand B-214 · ${m.len} min</small>
+          ${m.ok || m.moved ? html`<span class="slot-act"><button class="btn-quiet" onClick=${() => { const l = s.leads.find((x) => x.name === m.who); l ? set({ lScreen: 'lead', openLead: l.id }) : toast('Not in your leads yet. Scan their badge when they arrive.', 'warn'); }}>Open lead</button></span>`
+            : html`<span class="slot-act"><button class="btn-quiet is-solid" onClick=${() => reply(m, 'ok')}>Accept</button><button class="btn-quiet" onClick=${() => reply(m, 'moved')}>Propose another time</button></span>`}
+        </span>` : null}
+      </button>`)}
+    </div>` : html`<div class="empty"><strong>Nothing on Thursday yet</strong><span>Requests from visitors appear here as soon as they come in.</span></div>`}
   </div>`;
 }
 
