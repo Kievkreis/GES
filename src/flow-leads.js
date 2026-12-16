@@ -56,10 +56,11 @@ function Home({ s }) {
     </div>
 
     <h3 class="sec">Next for you</h3>
-    <div class="row glass">
+    <button class="row glass" onClick=${() => go('meet')}>
       <span class="row-ico"><${Clock} size=18 /></span>
       <span class="row-txt"><strong>Meeting with Haldane Group</strong><small>11:30 · Stand B-214 · confirmed</small></span>
-    </div>
+      <${ChevronRight} size=18 class="row-go" />
+    </button>
   </div>`;
 }
 
@@ -138,7 +139,6 @@ function Meet({ s }) {
       ${DAYS.map(([d, n], k) => { const c = MEETS.filter((m) => m.day === k).length; return html`<button key=${d} class=${day === k ? 'is-on' : ''} aria-pressed=${day === k} onClick=${() => { setDay(k); setOpen(null); }}>
         <small>${k === 0 ? 'Today' : d}</small><b>${n}</b><span>${c ? `${c} ${c === 1 ? 'meeting' : 'meetings'}` : 'Free'}</span></button>`; })}
     </div>
-    ${next ? html`<p class="nextline"><i></i>Next in <b>${Math.floor(wait / 60) ? `${Math.floor(wait / 60)} h ` : ''}${wait % 60} min</b> · ${next.org}</p>` : null}
     ${list.length ? html`<div class="timerail" style=${{ height: `${Y(1050)}px` }}>
       ${[10, 11, 12, 13, 14, 15, 16, 17].map((h) => html`<span key=${h} class="rail-h" style=${{ top: `${Y(h * 60)}px` }}>${h}:00</span>`)}
       ${now != null && now >= START ? html`<i class="rail-now" style=${{ top: `${Y(now)}px` }}><em>${hm(now)}</em></i>` : null}

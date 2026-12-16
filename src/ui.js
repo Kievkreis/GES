@@ -4,7 +4,7 @@ import qrcode from 'qrcode-generator';
 import { useEffect, useRef } from 'preact/hooks';
 import { BorderBeam } from 'border-beam';
 import { DistortionWave } from 'distortion-waves';
-import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone } from 'lucide-preact';
+import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck } from 'lucide-preact';
 import { THEMES } from './themes.js';
 
 export const html = htm.bind(h);
@@ -54,14 +54,15 @@ export function TabBar({ items, active, onGo }) {
 
 // One chip per lead. The label always says where the record is, never just a colour.
 const SYNC = {
-  synced: { icon: Check, text: 'Synced', cls: 'ok' },
+  synced: { icon: CloudCheck, text: 'Synced', cls: 'ok' },
   syncing: { icon: RefreshCw, text: 'Syncing', cls: 'busy' },
   queued: { icon: Smartphone, text: 'On this phone', cls: 'wait' },
   error: { icon: TriangleAlert, text: 'Retry sync', cls: 'warn' },
 };
 export function SyncChip({ sync }) {
   const s = SYNC[sync];
-  return html`<span class=${`chip chip-${s.cls}`}><${s.icon} size=12 stroke-width=2.6 />${s.text}</span>`;
+  // Synced is the normal state, so it is a quiet icon. Only exceptions get words.
+  return html`<span class=${`chip chip-${s.cls}`} title=${s.text} aria-label=${s.text}><${s.icon} size=${s.cls === 'ok' ? 17 : 12} stroke-width=${s.cls === 'ok' ? 1.9 : 2.6} /><em>${s.text}</em></span>`;
 }
 
 export function Toast({ toast }) {

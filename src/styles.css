@@ -801,3 +801,17 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .aimed-qr { padding: 5px; }
 /* status line sits low, well clear of the frame */
 .scan-hint { top: auto !important; bottom: 92px; }
+
+/* ===== sync shown by exception; meetings in the home-page green ===== */
+:root { --green: #1E5A27; --green-hi: #2E9B45; }
+.chip em { font-style: normal; }
+.chip-ok { color: var(--ink3) !important; } .chip-ok::before { content: none; } .chip-ok svg { display: block; animation: none; } .chip-ok em { display: none; }
+.sheet .chip-ok em { display: inline; } .sheet .chip-ok { color: var(--ink2) !important; gap: 6px; }
+.chip-wait, .chip-warn, .chip-busy { height: 26px; padding: 0 10px; border-radius: 99px; background: var(--ink) !important; color: var(--bg) !important; font-size: 11.500px; }
+.chip-wait::before, .chip-warn::before, .chip-busy::before { content: none; } .chip-wait svg, .chip-warn svg { display: block; }
+.chip-warn { background: #FFE9C7 !important; color: #6B3D00 !important; } .chip-busy { background: var(--well) !important; color: var(--ink2) !important; } .chip-busy svg { display: block; animation: spin 1s linear infinite; }
+.row { width: 100%; } .row-txt { flex: 1; } .row-go { color: var(--ink3); }
+.rail-now { border-top-color: var(--green-hi); } .rail-now::before { background: var(--green-hi); } .rail-now em { background: var(--green); }
+.daystrip .is-on { background: #0F2414; } .slot::before { background: var(--green); }
+.btn-quiet.is-solid { background: var(--green); color: #fff; }
+.daystrip + .empty { margin-top: 28px; } .timerail { margin-top: 30px; }
