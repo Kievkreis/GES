@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { RotateCcw, Wifi, WifiOff, Smartphone, Monitor, Power, Globe, X } from 'lucide-preact';
-import { html, StatusBar, Toast, EventMark } from './ui.js';
+import { html, StatusBar, Toast, EventMark, Avatar } from './ui.js';
 import { useStore, set, setNet, relaunch, resetFlow, now, BADGES } from './store.js';
 import { THEMES, themeVars, resolveAction } from './themes.js';
 import { LeadsFlow } from './flow-leads.js';
@@ -10,25 +10,20 @@ import { NOTES } from './notes.js';
 import { Controls, BrandControls, nextMoment, STORY } from './controls.js';
 
 const FLOWS = [
-  { id: 'leads', n: '1', label: 'Lead capture onsite', who: 'A morning at the stand' },
-  { id: 'brand', n: '2', label: 'Branding and layout', who: 'White-label studio' },
+  { id: 'leads', n: '1', label: 'Lead capture onsite', who: 'Exhibitor staff at the stand' },
+  { id: 'brand', n: '2', label: 'Branding and layout', who: 'Organiser sets it, attendee sees it' },
 ];
 
 const pickFlow = (flow) => set({ flow, step: -1, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: flow === 'leads' ? 'home' : 'home', result: null, device: 'phone', toast: null, route: false, drawer: null });
 
+// Who is holding the phone in this journey.
+const ROLES = {
+  leads: ['Maya Okafor', 'Exhibitor staff', 'Works the Northwind Robotics stand. Scans visitors, never needs the map.'],
+  brand: ['Daniel Weber', 'Attendee', 'Walks the show. The organiser’s theme, set in the panel on the left, is what he sees.'],
+};
 function Shell({ s }) {
-  return null; // packaging options are out of the concept for now
-  const t = THEMES[s.theme];
-  const shells = {
-    platform: ['VE', 'Visit Engage', 'Platform app, event chosen after sign-in', '#16181D'],
-    client: ['H', 'Halden Events', 'Client-branded app, one organiser, many events', '#2B4BD8'],
-    event: ['', t.short, 'Event-branded app', s.tint || t.brand],
-    web: [null, `${t.short.toLowerCase()}.visit.events`, 'Web app, event-branded', null],
-  }[s.shell];
-  return html`<div class="shell">
-    ${shells[0] === '' ? html`<span style=${{ '--brand': shells[3], '--on-brand': resolveAction(s.theme, 'flip', s.tint).text }}><${EventMark} theme=${s.theme} size=34 /></span>` : shells[0] ? html`<span class="shell-ico" style=${{ background: shells[3] }}>${shells[0]}</span>` : html`<span class="shell-ico is-web"><${Globe} size=16 /></span>`}
-    <span><strong>${shells[1]}</strong><small>${shells[2]} · inside, always ${t.short}</small></span>
-  </div>`;
+  const r = ROLES[s.flow]; if (!r) return null;
+  return html`<div class="shell rolebar"><${Avatar} name=${r[0]} size=34 /><span><strong>${r[1]} · ${r[0]}</strong><small>${r[2]}</small></span></div>`;
 }
 
 function Device({ s }) {
@@ -94,7 +89,7 @@ function App() {
         return;
       }
       r.style.removeProperty('--ah');
-      const top = 0;
+      const top = 70;
       r.style.setProperty('--k', Math.min(1, (c.clientHeight - top) / 864, c.clientWidth / 410).toFixed(3));
       r.style.setProperty('--kd', Math.min(1, (c.clientHeight - top) / 690, c.clientWidth / 1080).toFixed(3));
     };
