@@ -640,3 +640,24 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .netstrip { height: 32px; font-size: 12.500px; }
 .list { grid-template-columns: minmax(0, 1fr); } .pct, .chip { white-space: nowrap; } .rec-top strong { min-width: 0; }
 .hero-txt small { max-width: 190px; }
+
+/* ===== exhibitor home, variation B: the day as a chart ===== */
+.today { background: var(--ink); color: var(--bg); border-radius: 38px; padding: 24px 18px 16px; display: grid; gap: 6px; box-shadow: 0 24px 40px -30px rgba(20,24,40,.55); }
+.today header { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px; margin: 0; }
+.today h2 { font-family: var(--display); font-size: 30px; font-weight: 300; letter-spacing: -.035em; color: var(--bg); line-height: 1; } .today h2 b { font-weight: 400; font-size: 46px; margin-right: 4px; }
+.today-state { display: inline-flex; gap: 7px; align-items: center; font-size: 12.500px; font-weight: 500; color: color-mix(in srgb, var(--bg) 78%, transparent); height: 30px; padding: 0 12px; border-radius: 99px; background: color-mix(in srgb, var(--bg) 12%, transparent); backdrop-filter: blur(12px); }
+.today-state i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; } .today-state i.is-wait { background: var(--bg); animation: blink 1.200s ease-in-out infinite; }
+.curve { width: 100%; height: auto; overflow: visible; margin-top: 8px; }
+.curve path { fill: none; } .curve-base { stroke: color-mix(in srgb, var(--bg) 14%, transparent); stroke-width: 1; }
+.curve-line { stroke: var(--bg); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 600; animation: draw 1.100s var(--ease) both; } @keyframes draw { from { stroke-dashoffset: 600; } }
+.curve .curve-area { fill: color-mix(in srgb, var(--bg) 9%, transparent); animation: rise .8s var(--ease) both; }
+.curve-later { stroke: color-mix(in srgb, var(--bg) 26%, transparent); stroke-width: 1.500; stroke-dasharray: 2 5; stroke-linecap: round; }
+.curve-mark { transition: transform .55s cubic-bezier(.16,1,.3,1); } .curve-mark path { stroke: color-mix(in srgb, var(--bg) 40%, transparent); stroke-width: 1; }
+.curve-mark circle { fill: var(--bg); } .curve-mark .halo { fill: color-mix(in srgb, var(--bg) 22%, transparent); stroke: color-mix(in srgb, var(--bg) 45%, transparent); stroke-width: 1; }
+.today-hours { display: grid; grid-template-columns: repeat(9, 1fr); justify-items: center; margin-top: 2px; }
+.today-hours button { width: 30px; height: 30px; border-radius: 50%; text-align: center; font-size: 11.500px; font-weight: 500; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--bg) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 16%, transparent); transition: background .3s var(--ease), color .3s, transform .3s var(--ease); }
+.today-hours button.is-on { background: var(--bg); color: var(--ink); box-shadow: none; transform: scale(1.1); } .today-hours button.is-later { color: color-mix(in srgb, var(--bg) 32%, transparent); box-shadow: none; }
+.today-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 6px 0; margin-top: 8px; border-top: 1px solid color-mix(in srgb, var(--bg) 12%, transparent); font-size: 13.500px; color: color-mix(in srgb, var(--bg) 72%, transparent); }
+.today-foot b { color: var(--bg); font-weight: 600; } .today-foot button { display: inline-flex; gap: 4px; align-items: center; color: inherit; }
+.today header { align-items: center; gap: 10px; } .today h2 { white-space: nowrap; font-size: 24px; } .today h2 b { font-size: 44px; }
+.today-state { white-space: nowrap; flex: none; }

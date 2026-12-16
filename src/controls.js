@@ -46,6 +46,7 @@ function LeadsControls({ s }) {
     <button class="ctl-next" disabled=${s.step >= STORY.length - 1} onClick=${() => go(Math.min(STORY.length - 1, s.step + 1))}>${s.step < 0 ? 'Start the morning' : 'Next moment'}<${ChevronRight} size=16 /><kbd>→</kbd></button>
     <details class="manual">
       <summary>Manual controls</summary>
+      <${Seg} label="Home screen" value=${s.homeVar} onPick=${(homeVar) => set({ homeVar, lScreen: 'home', result: null })} options=${[['chart', 'Day chart'], ['scan', 'Scan card']]} />
       <${Seg} label="Connection" value=${s.net} onPick=${setNet} options=${[['online', 'Online', Wifi], ['offline', 'Offline', WifiOff]]} />
       <${Seg} label="Badge in front of the camera" value=${s.aim} onPick=${(aim) => set({ aim })} options=${[['elena', 'New'], ['tomas', 'Met before'], ['damaged', 'Creased'], ['foreign', 'Other event']]} />
       <${Check} on=${s.failSync} onFlip=${() => set({ failSync: !s.failSync })} hint="Record survives, upload fails once">Next sync fails<//>

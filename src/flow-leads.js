@@ -39,17 +39,15 @@ function Home({ s }) {
       <${Avatar} name="Maya Okafor" size=34 />
     </header>
 
-    <button class="hero" onClick=${() => go('scan')}>
+    ${s.homeVar === 'scan' ? html`<button class="hero" onClick=${() => go('scan')}>
       <span class="hero-txt"><strong>Scan a badge</strong><small>${s.net === 'offline' ? 'Works offline. Saved on this phone first.' : 'Ready. Camera opens straight away.'}</small></span>
       <span class="hero-ico"><${ScanLine} size=24 stroke-width=2.2 /></span>
     </button>
-
     <button class=${`tally ${n ? 'is-wait' : ''}`} onClick=${() => go('leads')}>
       <span><b>${s.leads.length}</b> leads today, <b>${follow.length}</b> to follow up</span>
-      <em>${n ? html`<${Smartphone} size=13 />${n} on this phone` : html`<${Check} size=13 stroke-width=2.8 />All with your team`}</em>
+      <em>${n ? `${n} on this phone` : 'All with your team'}</em>
     </button>
-
-    <${Hours} s=${s} />
+    <${Hours} s=${s} />` : html`<${Today} s=${s} follow=${follow.length} n=${n} />`}
 
     <h3 class="sec">Latest</h3>
     <div class="list glass">
@@ -78,6 +76,38 @@ function Hours({ s }) {
         <i style=${{ height: h > nowH ? '3px' : `${Math.max(3, (vals[i] / max) * 44)}px` }}></i><span>${String(h).padStart(2, '0')}</span></div>`)}
     </div>
   </div>`;
+}
+
+// The stand's day as one chart. Scan lives in the navigation, so Home shows
+// what the scanning has produced instead of repeating the button.
+function Today({ s, follow, n }) {
+  const [sel, setSel] = useState(null);
+  const hours = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+  const nowI = Math.min(8, Math.max(0, Math.floor(s.clock / 60) - 9));
+  const vals = hours.map((h) => s.leads.reduce((k, l) => k + l.interactions.filter((i) => i.by === 'You' && Number(i.at.slice(0, 2)) === h).length, 0));
+  const i = Math.min(sel ?? nowI, nowI);
+  const max = Math.max(3, ...vals);
+  const X = (k) => 18 + k * 35.25, Y = (v) => 104 - (v / max) * 78;
+  const pts = vals.slice(0, nowI + 1).map((v, k) => [X(k), Y(v)]);
+  const line = pts.map(([x, y], k) => { if (!k) return `M${X(0) - 18} ${Y(0)}L${x} ${y}`; const [px, py] = pts[k - 1]; const m = (px + x) / 2; return `C${m} ${py} ${m} ${y} ${x} ${y}`; }).join('');
+  const [mx, my] = pts[i];
+  return html`<section class="today" aria-label="Today at the stand">
+    <header>
+      <h2><b>${s.leads.length}</b> leads today</h2>
+      <button class="today-state" onClick=${() => go('leads')}><i class=${n ? 'is-wait' : ''}></i>${n ? `${n} on this phone` : 'All with your team'}</button>
+    </header>
+    <svg class="curve" viewBox="0 0 318 124" role="img" aria-label=${`Scans by hour, ${vals[i]} at ${hours[i]}:00`}>
+      <path class="curve-base" d="M0 104H318" />
+      <path class="curve-area" d=${`${line}L${pts[pts.length - 1][0]} 104L0 104Z`} />
+      <path class="curve-line" d=${line} />
+      <path class="curve-later" d=${`M${pts[pts.length - 1][0]} ${pts[pts.length - 1][1]}C${pts[pts.length - 1][0] + 30} ${pts[pts.length - 1][1]} ${pts[pts.length - 1][0] + 40} 104 318 104`} />
+      <g class="curve-mark" style=${{ transform: `translate(${mx}px, ${my}px)` }}><path d=${`M0 0V${104 - my}`} /><circle r="11" class="halo" /><circle r="5.500" /></g>
+    </svg>
+    <div class="today-hours" role="group" aria-label="Hour">
+      ${hours.map((h, k) => html`<button key=${h} class=${`${k === i ? 'is-on' : ''} ${k > nowI ? 'is-later' : ''}`} disabled=${k > nowI} aria-pressed=${k === i} onClick=${() => setSel(k)}>${String(h).padStart(2, '0')}</button>`)}
+    </div>
+    <p class="today-foot"><span><b>${vals[i]}</b> ${vals[i] === 1 ? 'scan' : 'scans'} at ${String(hours[i]).padStart(2, '0')}:00${i === nowI ? ', so far' : ''}</span><button onClick=${() => go('leads')}><b>${follow}</b> to follow up<${ChevronRight} size=14 /></button></p>
+  </section>`;
 }
 
 function Meet() {
