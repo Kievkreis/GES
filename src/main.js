@@ -105,8 +105,8 @@ function App() {
           <kbd>${f.n}</kbd><span><strong>${f.label}</strong><small>${f.who}</small></span></button>`)}
       </nav>
       <div class="controls"><${Controls} s=${s} /></div>
-      <div class="rail-opt"><span>Icon set</span><div class="ctl-seg" role="group" aria-label="Icon set">
-        ${[['line', 'Lucide'], ['phosphor', 'Phosphor'], ['phosphor-light', 'Light'], ['glass', 'Glass']].map(([id, x]) => html`<button key=${id} class=${s.navIcons === id ? 'is-on' : ''} aria-pressed=${s.navIcons === id} onClick=${() => set({ navIcons: id })}>${x}</button>`)}</div></div>
+      <div class="rail-opt"><span>Icon weight</span><div class="ctl-seg" role="group" aria-label="Icon set">
+        ${[['light', 'Light'], ['regular', 'Regular']].map(([id, x]) => html`<button key=${id} class=${s.navIcons === id ? 'is-on' : ''} aria-pressed=${s.navIcons === id} onClick=${() => set({ navIcons: id })}>${x}</button>`)}</div></div>
       <button class="reset" onClick=${resetFlow}><${RotateCcw} size=14 />Reset this journey<kbd>R</kbd></button>
     </aside>
     <div class="mbar" role="toolbar" aria-label="Presenter">

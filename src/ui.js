@@ -1,3 +1,4 @@
+import { Robot as PhRobot, Truck as PhTruck, ChartDonut as PhDonut, Cube as PhCube, TrendUp as PhTrend, Package as PhPackage } from '@phosphor-icons/react';
 import { h } from 'preact';
 import htm from 'htm';
 import qrcode from 'qrcode-generator';
@@ -33,7 +34,7 @@ export function StatusBar({ time, offline }) {
 }
 
 export function TabBar({ items, active, onGo, icons = 'line' }) {
-  const glass = icons === 'glass', ph = icons === 'phosphor' || icons === 'phosphor-light', thin = icons === 'phosphor-light' ? 'light' : 'regular';
+  const glass = false, ph = true, thin = icons === 'regular' ? 'regular' : 'light';
   return html`<nav class=${`tabbar ${glass ? 'is-glassicons' : ''}`} aria-label="Focus menu">
     <div class="tabbar-pill glass-strong">
       ${(() => { const i = items.findIndex((it) => it.id === active); return i < 0 || items[i].primary ? null : html`<i class="tab-ind" style=${{ left: `${6 + (i < 2 ? i * 68.5 : 213 + (i - 3) * 68.5)}px` }}></i>`; })()}
@@ -144,9 +145,9 @@ export function PixelImage({ src, className = '', delay = 500, preset = 'pixels-
   return html`<${ImageGeneration} ref=${fx} preset=${preset} images=${[src]} theme="dark" paused=${done} onCycle=${(p) => { if ((p?.phase || p) === 'visible') { SEEN.add(src); setTimeout(() => setDone(true), 400); setTimeout(() => setPlain(true), 1200); } }}>${still}<//>`;
 }
 
-// Company logos and social marks supplied as SVG files.
-export const LOGOS = { 'Northwind Robotics': 'bot', 'Kestrel Fleet': 'rover', 'Haldane Group': 'donut', 'Fabbrica Nove': 'cubes', 'Kessler Logistik': 'growth', 'Meridian': 'pin' };
+// Company logos: a filled glyph on the company's colour.
+const LOGOS = { 'Northwind Robotics': [PhRobot, '#FF5A36'], 'Kestrel Fleet': [PhTruck, '#1F6BFF'], 'Haldane Group': [PhDonut, '#1E5A27'], 'Fabbrica Nove': [PhCube, '#16181D'], 'Kessler Logistik': [PhTrend, '#8B5CF6'], 'Cargo Limite': [PhPackage, '#F2A23A'] };
 export function Logo({ company, size = 38 }) {
-  const f = LOGOS[company]; const px = `${Number(size)}px`;
-  return html`<span class="logo" style=${{ width: px, height: px }} aria-hidden="true">${f ? html`<img src=${`/icons/logo-${f}.svg`} alt="" />` : (company || '?').slice(0, 1)}</span>`;
+  const f = LOGOS[company], px = `${Number(size)}px`;
+  return html`<span class="logo" style=${{ width: px, height: px, background: f ? f[1] : '#16181D' }} aria-hidden="true">${f ? html`<${f[0]} size=${Math.round(Number(size) * 0.58)} weight="fill" color="#fff" />` : (company || '?').slice(0, 1)}</span>`;
 }
