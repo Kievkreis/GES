@@ -1,7 +1,7 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box,
-} from 'lucide-preact';
+} from './icons.js';
 import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';

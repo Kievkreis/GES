@@ -4,7 +4,7 @@ import { DistortionWave } from 'distortion-waves';
 import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Bell, BellRing, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
-} from 'lucide-preact';
+} from './icons.js';
 import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 

@@ -2,7 +2,7 @@
 //   leads  -> a story you step through (the stand, minute by minute)
 //   brand  -> a white-label studio: brand, colour, theme, type, layout cards
 //   arrive -> a timeline of the attendee's first minutes
-import { Wifi, WifiOff, Smartphone, Monitor, Power, Check as Tick, ChevronRight, Globe } from 'lucide-preact';
+import { Wifi, WifiOff, Smartphone, Monitor, Power, Check as Tick, ChevronRight, Globe } from './icons.js';
 import { html, EventMark } from './ui.js';
 import { useRef } from 'preact/hooks';
 import { set, get, setNet, relaunch } from './store.js';

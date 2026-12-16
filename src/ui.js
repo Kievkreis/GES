@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { BorderBeam } from 'border-beam';
 import { DistortionWave } from 'distortion-waves';
 import { ImageGeneration } from 'img-fx';
-import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck } from 'lucide-preact';
+import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck } from './icons.js';
 import { THEMES } from './themes.js';
 
 export const html = htm.bind(h);
@@ -33,13 +33,13 @@ export function StatusBar({ time, offline }) {
 }
 
 export function TabBar({ items, active, onGo, icons = 'line' }) {
-  const glass = icons === 'glass', ph = icons === 'phosphor';
+  const glass = icons === 'glass', ph = icons === 'phosphor' || icons === 'phosphor-light', thin = icons === 'phosphor-light' ? 'light' : 'regular';
   return html`<nav class=${`tabbar ${glass ? 'is-glassicons' : ''}`} aria-label="Focus menu">
     <div class="tabbar-pill glass-strong">
       ${(() => { const i = items.findIndex((it) => it.id === active); return i < 0 || items[i].primary ? null : html`<i class="tab-ind" style=${{ left: `${6 + (i < 2 ? i * 68.5 : 213 + (i - 3) * 68.5)}px` }}></i>`; })()}
       ${items.map((it) => it.primary ? html`<span key=${it.id} class="tab-gap"></span>` : html`
         <button key=${it.id} class=${`tab ${active === it.id ? 'is-on' : ''}`} aria-current=${active === it.id ? 'page' : null} onClick=${() => onGo(it.id)}>
-          ${glass && it.glass ? html`<img class="tab-glass" src=${`/icons/glass/${it.glass}.svg`} alt="" />` : ph && it.ph ? html`<${it.ph} size=23 weight=${active === it.id ? 'fill' : 'regular'} />` : html`<${it.icon} size=21 stroke-width=${active === it.id ? 2.2 : 1.8} />`}
+          ${glass && it.glass ? html`<img class="tab-glass" src=${`/icons/glass/${it.glass}.svg`} alt="" />` : ph && it.ph ? html`<${it.ph} size=23 weight=${active === it.id ? 'fill' : thin} />` : html`<${it.icon} size=21 stroke-width=${active === it.id ? 2.2 : 1.8} />`}
           <span>${it.label}</span>
           ${it.dot ? html`<em class="tab-dot">${it.dot}</em>` : null}
         </button>`)}
@@ -48,7 +48,7 @@ export function TabBar({ items, active, onGo, icons = 'line' }) {
       <${BorderBeam} key=${it.id} size="md" colorVariant="colorful" theme="dark" strength=${1} brightness=${2} saturation=${1.6} borderRadius=${38} className="tab-main-wrap">
         <i class="tab-arc" aria-hidden="true"></i>
         <button class="tab-main" aria-label=${it.label} onClick=${() => onGo(it.id)}>
-          ${ph && it.ph ? html`<${it.ph} size=28 weight="regular" />` : html`<${it.icon} size=26 stroke-width=2.1 />`}<span>${it.label}</span>
+          ${ph && it.ph ? html`<${it.ph} size=28 weight=${thin} />` : html`<${it.icon} size=26 stroke-width=2.1 />`}<span>${it.label}</span>
         </button>
       <//>`)}
   </nav>`;

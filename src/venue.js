@@ -1,5 +1,5 @@
 // One description of the show floor, shared by the schematic plan, the minimap and the 3D view.
-import { Presentation, MessagesSquare, Bot, Lightbulb, Armchair, Frame, Coffee, Ticket } from 'lucide-preact';
+import { Presentation, MessagesSquare, Bot, Lightbulb, Armchair, Frame, Coffee, Ticket } from './icons.js';
 import { html } from './ui.js';
 
 export const W = 84, D = 58;            // plan size in metres: x runs east, z runs south

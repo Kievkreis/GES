@@ -5,7 +5,7 @@ import {
   Scene, PerspectiveCamera, WebGLRenderer, Color, Fog, Mesh, SphereGeometry, ConeGeometry, RingGeometry, CircleGeometry, PlaneGeometry,
   MeshBasicMaterial, Vector3, CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace, Group, DoubleSide, Raycaster, Vector2, BufferGeometry, BufferAttribute, TextureLoader, LinearFilter,
 } from 'three';
-import { X, Footprints, Maximize2, LocateFixed, Play, Pause, Layers, Hand } from 'lucide-preact';
+import { X, Footprints, Maximize2, LocateFixed, Play, Pause, Layers, Hand } from './icons.js';
 import { Plan, zone, W, D } from './venue.js';
 import { html } from './ui.js';
 
