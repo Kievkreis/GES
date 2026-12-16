@@ -97,12 +97,12 @@ export function EventMark({ theme, size = 30, glyph }) {
 // Portrait photos for people, loaded from randomuser.me (stock portraits meant for mockups).
 // If a photo cannot load, or the name is an organisation, a tinted monogram is shown instead.
 const FACES = { 'Maya Okafor': 'women/44', 'Tomás Rivera': 'men/32', 'Priya Nair': 'women/68', 'Elena Marchetti': 'women/65', 'Daniel Weber': 'men/75', 'Sofia Lindgren': 'women/17', 'Kenji Arai': 'men/52', 'Jonas Lindqvist': 'men/11' };
-export function Avatar({ name, size = 40 }) {
+export function Avatar({ name, size = 40, ring }) {
   size = Number(size);
   const ini = name.split(' ').map((w) => w[0]).slice(0, 2).join('');
   const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), name.length * 3) % 5;
   const style = { width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.36}px` };
-  return html`<span class=${`avatar av-${hue}`} style=${style} role="img" aria-label=${name}>${ini}
+  return html`<span class=${`avatar av-${hue} ${ring ? `ring-${ring}` : ''}`} style=${style} role="img" aria-label=${ring ? `${name}, rated ${ring}` : name}>${ini}
     ${FACES[name] ? html`<img src=${`https://randomuser.me/api/portraits/${FACES[name]}.jpg`} alt="" loading="lazy" onError=${(e) => e.target.remove()} />` : null}
   </span>`;
 }

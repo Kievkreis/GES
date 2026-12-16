@@ -817,3 +817,20 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .daystrip + .empty { margin-top: 28px; } .timerail { margin-top: 30px; }
 /* touch targets: small text links get a 40px hit area without changing how they look */
 .link, .today-foot button { position: relative; } .link::after, .today-foot button::after { content: ''; position: absolute; inset: -11px -8px; }
+
+/* ===== scan the whole badge; rating colours on buttons and avatar rings ===== */
+.finder.is-reading .aimed-qr::before { content: none; }
+.finder.is-reading .aimed::after { content: ''; position: absolute; inset: -8px; border-radius: 23px; border: 2px solid #7CFFB2; box-shadow: 0 0 0 4px rgba(124,255,178,.16), 0 0 26px rgba(124,255,178,.55); animation: seekall 1.900s var(--ease) both; pointer-events: none; }
+@keyframes seekall { 0% { inset: -46px; opacity: 0; border-radius: 40px; } 35% { opacity: 1; } 55%, 100% { inset: -8px; opacity: 1; } }
+.finder.is-reading .aimed::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 34%; border-radius: 16px; background: linear-gradient(180deg, transparent, rgba(124,255,178,.30)); border-bottom: 1.500px solid #7CFFB2; animation: passdown 1.150s ease-in-out .5s 1 both; pointer-events: none; z-index: 2; }
+@keyframes passdown { from { transform: translateY(-20%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(195%); opacity: 0; } }
+.sweep { display: none !important; }
+:root { --hot: #FF5A36; --warm: #F0A04B; --cold: #5B8DEF; }
+.rate button.is-on, .sheet .rate button.is-on { color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 18px -10px var(--rc); transform: scale(1.03); }
+.rate .rate-hot.is-on, .sheet .rate .rate-hot.is-on { --rc: var(--hot); background: linear-gradient(135deg, #FF9A4A, #FF4D2E); }
+.rate .rate-warm.is-on, .sheet .rate .rate-warm.is-on { --rc: var(--warm); background: linear-gradient(135deg, #F8D58A, #F0A04B); color: #3B2A0A; }
+.rate .rate-cold.is-on, .sheet .rate .rate-cold.is-on { --rc: var(--cold); background: linear-gradient(135deg, #9FD0FF, #5B8DEF); }
+.avatar.ring-hot { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--hot); } .avatar.ring-warm { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--warm); } .avatar.ring-cold { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--cold); }
+.sheet .avatar[class*=ring-] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rc2); } .sheet .ring-hot { --rc2: var(--hot); } .sheet .ring-warm { --rc2: var(--warm); } .sheet .ring-cold { --rc2: var(--cold); }
+.avatar { transition: box-shadow .35s var(--ease); }
+.sheet .person small { line-height: 1.35; }

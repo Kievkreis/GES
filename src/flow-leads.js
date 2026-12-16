@@ -158,7 +158,7 @@ function Meet({ s }) {
 
 function LeadRow({ l }) {
   return html`<button class="lead" onClick=${() => set({ lScreen: 'lead', openLead: l.id })}>
-    <${Avatar} name=${l.name} />
+    <${Avatar} name=${l.name} ring=${l.rating} />
     <span class="lead-txt">
       <strong>${l.name}${l.followUp ? html`<${Flag} size=12 class="flag" />` : null}</strong>
       <small>${l.details === 'pending' ? 'Contact details arrive after sync' : `${l.role} · ${l.company}`}</small>
@@ -217,7 +217,7 @@ function Lead({ s }) {
   return html`<div class="screen scroll">
     <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('leads')}><${ChevronLeft} size=20 /></button><${SyncChip} sync=${l.sync} /></header>
     <div class="who">
-      <${Avatar} name=${l.name} size=64 />
+      <${Avatar} name=${l.name} size=64 ring=${l.rating} />
       <h1>${l.name}</h1>
       <span class="mono">${l.badgeId}</span>
     </div>
@@ -284,8 +284,8 @@ function ResultSheet({ s }) {
     </div>
 
     <div class="person">
-      <${Avatar} name=${l.name} size=44 />
-      <span><strong>${l.name}</strong><small>${l.details === 'pending' ? html`<span class="mono">${l.badgeId}</span> · details after sync` : `${l.role} · ${l.company}`}</small></span>
+      <${Avatar} name=${l.name} size=44 ring=${l.rating} />
+      <span><strong>${l.name}</strong>${l.details === 'pending' ? html`<small><span class="mono">${l.badgeId}</span></small><small>Details after sync</small>` : html`<small>${l.role}</small><small>${l.company}</small>`}</span>
       <${SyncChip} sync=${l.sync} />
     </div>
 
