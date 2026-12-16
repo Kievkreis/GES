@@ -44,6 +44,7 @@ export function TabBar({ items, active, onGo }) {
     </div>
     ${items.filter((it) => it.primary).map((it) => html`
       <${BorderBeam} key=${it.id} size="md" colorVariant="colorful" theme="dark" strength=${1} brightness=${2} saturation=${1.6} borderRadius=${38} className="tab-main-wrap">
+        <i class="tab-arc" aria-hidden="true"></i>
         <button class="tab-main" aria-label=${it.label} onClick=${() => onGo(it.id)}>
           <${it.icon} size=26 stroke-width=2.1 /><span>${it.label}</span>
         </button>
