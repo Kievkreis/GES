@@ -725,3 +725,7 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .tab-main-wrap:active { transform: scale(.94); }
 .tab-main-wrap .tab-main { position: static; margin: 0; width: 70px; height: 70px; box-shadow: none; background: #16181D; color: #fff; }
 .screen.mid .badgecard { box-shadow: none; }
+
+.seg button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; }
+.seg button b { font-weight: 600; font-size: 12px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--well); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.seg button.is-on b { background: var(--ink); color: var(--bg); }

@@ -172,10 +172,10 @@ function Leads({ s }) {
   const list = s.leads.filter((l) => f === 'all' || (f === 'follow' ? l.followUp : l.sync !== 'synced'));
   const n = pending(s);
   return html`<div class="screen scroll">
-    <header class="title"><h1>Leads</h1><span class="count">${s.leads.length}</span></header>
+    <header class="title"><h1>Leads</h1></header>
     <div class="seg">
-      ${[['all', 'All'], ['follow', 'Follow up'], ['wait', `Not synced${n ? ` · ${n}` : ''}`]].map(([id, label]) => html`
-        <button key=${id} class=${f === id ? 'is-on' : ''} onClick=${() => setF(id)}>${label}</button>`)}
+      ${[['all', 'All', s.leads.length], ['follow', 'Follow up', s.leads.filter((l) => l.followUp).length], ['wait', 'Not synced', n]].map(([id, label, k]) => html`
+        <button key=${id} class=${f === id ? 'is-on' : ''} aria-pressed=${f === id} onClick=${() => setF(id)}>${label}<b>${k}</b></button>`)}
     </div>
     ${list.length ? html`<div class="list glass">${list.map((l) => html`<${LeadRow} key=${l.id} l=${l} />`)}</div>`
       : html`<div class="empty">
