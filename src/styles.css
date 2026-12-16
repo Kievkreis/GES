@@ -983,3 +983,4 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .w-next:not(.is-empty)::before { background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 92%, #fff), var(--brand) 55%, color-mix(in srgb, var(--brand) 60%, #0B0C10)); mix-blend-mode: multiply; }
 .rec-cover::after { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--brand); mix-blend-mode: multiply; opacity: .9; } .rec-cover::before { content: ''; position: absolute; inset: 0; z-index: 1; background: color-mix(in srgb, var(--brand) 40%, #0B0C10); mix-blend-mode: lighten; opacity: .55; }
 .rolebar small { max-width: 340px; }
+.screen.mid > .nav { align-self: stretch; }

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { DistortionWave } from 'distortion-waves';
 import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Bell, BellRing, Flame, ThermometerSun, Snowflake,
-  CameraOff, RotateCw, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
+  CameraOff, RotateCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from 'lucide-preact';
 import { html, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
@@ -12,7 +12,7 @@ const TABS = (s) => [
   { id: 'leads', label: 'Leads', icon: Users, dot: pending(s) || null },
   { id: 'scan', label: 'Scan', icon: ScanLine, primary: true },
   { id: 'meet', label: 'Meetings', icon: CalendarClock },
-  { id: 'badge', label: 'Badge', icon: IdCard },
+  { id: 'more', label: 'More', icon: LayoutGrid },
 ];
 const go = (lScreen) => set({ lScreen, result: null, openLead: null, armed: lScreen === 'scan' });
 
@@ -373,18 +373,42 @@ function Scan({ s }) {
 
 function Badge() {
   return html`<div class="screen scroll mid">
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('more')}><${ChevronLeft} size=20 /></button><i></i></header>
     <header class="title"><h1>Your badge</h1></header>
     <${WaveIn}><${BadgeCard} theme="meridian" person="Maya Okafor" role="Solutions Engineer" company="Northwind Robotics" code="MTS-70391" kind="Exhibitor staff" /><//>
   </div>`;
 }
 
+// Everything a stand worker needs only now and then: her own badge, and what attendees have.
+function More() {
+  const soon = () => toast('Same screen attendees get. See it in the second journey.');
+  const Row = ({ icon: I, title, sub, onClick }) => html`<button class="lead" onClick=${onClick}>
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${ChevronRight} size=18 /></button>`;
+  return html`<div class="screen scroll">
+    <header class="title"><h1>More</h1></header>
+    <div class="who"><${Avatar} name="Maya Okafor" size=84 /><h1>Maya Okafor</h1><span>Solutions Engineer · Northwind Robotics</span></div>
+    <h3 class="sec">Your pass</h3>
+    <div class="list glass"><${Row} icon=${IdCard} title="My badge" sub="Exhibitor staff · MTS-70391 · works offline" onClick=${() => go('badge')} /></div>
+    <h3 class="sec">Around the show</h3>
+    <div class="list glass">
+      <${Row} icon=${CalendarCheck} title="Schedule" sub="Sessions and your own bookings" onClick=${soon} />
+      <${Row} icon=${Map} title="Floor plan" sub="You are at stand B-214, Hall 3" onClick=${soon} />
+    </div>
+    <h3 class="sec">Stand</h3>
+    <div class="list glass">
+      <${Row} icon=${Users} title="Team at this stand" sub="Maya, Jonas and 2 others scanning today" onClick=${() => toast('Not wired in this concept.', 'warn')} />
+      <${Row} icon=${Settings2} title="Settings" sub="Notifications, language, sign out" onClick=${() => toast('Not wired in this concept.', 'warn')} />
+    </div>
+  </div>`;
+}
+
 export function LeadsFlow({ s }) {
-  const scr = { home: Home, scan: Scan, leads: Leads, lead: Lead, badge: Badge, meet: Meet }[s.lScreen];
+  const scr = { home: Home, scan: Scan, leads: Leads, lead: Lead, badge: Badge, meet: Meet, more: More }[s.lScreen];
   const bare = s.lScreen === 'scan';
   return html`
     ${bare ? null : html`<${NetStrip} s=${s} />`}
     <${scr} s=${s} />
-    ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : s.lScreen} onGo=${go} />`}
+    ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : s.lScreen === 'badge' ? 'more' : s.lScreen} onGo=${go} />`}
     ${s.booting ? html`<div class="boot"><${EventMark} theme="meridian" glyph="engage" size=56 /><span>Visit Engage</span></div>` : null}
   `;
 }

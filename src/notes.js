@@ -82,6 +82,7 @@ export const NOTES = {
       ],
       ask: 'Could you show us what happens when two staff scan one badge offline and then reconnect?',
     },
+    more: { title: 'Occasional things move out of the way', why: 'Stand staff work in four tabs. Their own badge and the attendee features sit one tap further.', points: [['brief', 'Exhibitor staff get attendee features plus lead capture when they hold the right.'], ['assume', 'Staff open their own badge once a day at the door, so it does not need a tab.']], ask: 'Which attendee features do stand staff actually use during show hours?' },
     badge: { title: 'Staff badge', why: 'Same component as the attendee badge. Available offline.', points: [['brief', 'Digital badge and QR scan are available offline.']] },
   },
   brand: {
