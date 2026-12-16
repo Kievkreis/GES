@@ -676,3 +676,5 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .today.is-glass .today-foot { border-top-color: rgba(255,255,255,.18); color: rgba(255,255,255,.8); }
 @media (prefers-reduced-motion: reduce) { .today.is-glass::before { animation: none; } }
 .today { flex: none; }
+/* stray highlight line and shadow left over from the old glass cards */
+[data-scheme] .glass, [data-scheme] .list { box-shadow: none; }
