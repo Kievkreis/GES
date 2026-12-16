@@ -729,3 +729,7 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .seg button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; }
 .seg button b { font-weight: 600; font-size: 12px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--well); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .seg button.is-on b { background: var(--ink); color: var(--bg); }
+/* give the beam a dark rim to ride on: the button sits 4px inside its wrapper */
+.tab-main-wrap { width: 76px; height: 76px; margin-left: -38px; top: -17px; background: #0B0C0F; display: grid; place-items: center; box-shadow: 0 0 0 5px var(--bg), 0 16px 24px -12px rgba(20,24,40,.6); }
+.tab-main-wrap .tab-main { width: 68px; height: 68px; border-radius: 50%; position: relative; z-index: 0; }
+.tab-main-wrap { display: block; } .tab-main-wrap .tab-main { position: absolute; inset: 4px; width: auto; height: auto; margin: 0; left: 4px; top: 4px; }
