@@ -1,9 +1,10 @@
 import { h } from 'preact';
 import htm from 'htm';
 import qrcode from 'qrcode-generator';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { BorderBeam } from 'border-beam';
 import { DistortionWave } from 'distortion-waves';
+import { ImageGeneration } from 'img-fx';
 import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck } from 'lucide-preact';
 import { THEMES } from './themes.js';
 
@@ -129,4 +130,12 @@ export function BadgeCard({ theme, person, role, company, code, kind = 'Attendee
     </div>
     <div class="bc-foot"><span class="mono">${code}</span><span>Works without a connection</span></div>
   </div>`;
+}
+
+// A picture that resolves out of a pixel mosaic, then stays.
+export function PixelImage({ src, className = '', delay = 500, preset = 'pixels-organic' }) {
+  const fx = useRef(null), [done, setDone] = useState(false);
+  useEffect(() => { setDone(false); const t = setTimeout(() => { try { fx.current?.triggerReveal?.({ hold: 'manual' }); } catch (e) { /* the still image is underneath */ } }, delay); return () => clearTimeout(t); }, [src]);
+  // Once the picture has resolved the shader stops, so it costs nothing while it sits there.
+  return html`<${ImageGeneration} ref=${fx} preset=${preset} images=${[src]} theme="dark" paused=${done} onCycle=${(p) => { if ((p?.phase || p) === 'visible') setTimeout(() => setDone(true), 400); }}><div class=${`pximg ${className}`} style=${{ backgroundImage: `url(${src})` }}></div><//>`;
 }

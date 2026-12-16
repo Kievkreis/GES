@@ -346,7 +346,7 @@ function Scan({ s }) {
   return html`<div class="screen scanner">
     <${DistortionWave} ref=${wave} source=${frame} type="center" palette="green" className="wave" style=${{ position: 'absolute', inset: 0 }}>
     <div class="wave-view">
-    <div class="feed"><div class="feed-blur"></div><i class="body-jacket"></i><i class="body-shirt"></i><i class="body-neck"></i></div>
+    <div class="feed"><img class="feed-photo" src="/img/torso.jpg" alt="" /></div>
     <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>
     <button ref=${frame} class=${`finder ${s.result ? 'is-locked' : ''} ${reading ? 'is-reading' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">
       <${AimedBadge} aim=${s.aim} />

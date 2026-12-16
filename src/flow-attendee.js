@@ -2,7 +2,7 @@ import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus,
 } from 'lucide-preact';
-import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn } from './ui.js';
+import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState } from 'preact/hooks';
 import { set, toast } from './store.js';
@@ -98,12 +98,7 @@ function NextUp({ s }) {
     </section>`;
   }
   return html`<section class="w w-next">
-    <svg class="stage-art" viewBox="0 0 354 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="354" height="240" fill="#101216" />
-      <g opacity=".9"><path d="M60 -10 20 240H150Z" fill="#fff" opacity=".07" /><path d="M177 -10 110 240H250Z" fill="#fff" opacity=".10" /><path d="M300 -10 220 240H354V120Z" fill="#fff" opacity=".06" /></g>
-      <rect x="112" y="58" width="130" height="70" rx="6" fill="#fff" opacity=".16" /><rect x="60" y="136" width="234" height="8" rx="4" fill="#fff" opacity=".14" />
-      <g fill="#07080A">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => html`<circle key=${i} cx=${10 + i * 37} cy=${206 + (i % 2) * 8} r="17" /><rect key=${`b${i}`} x=${-10 + i * 37} y=${218 + (i % 2) * 8} width="40" height="40" rx="14" />`)}</g>
-    </svg>
+    <div class="next-art"><${PixelImage} src="/img/stage.jpg" delay=${700} /></div>
     <div class="next-glass">
     <h2>${s.longText ? x.long : x.title}</h2>
     <p class="meta"><b class="soon">Starts in 25 min</b><span class="live"><${Check} size=11 stroke-width=3 />Booked</span></p>
@@ -238,11 +233,7 @@ function Plan({ s }) {
   </div>`;
 }
 
-// Small drawn covers for sessions: a signal trace, and stacked temperature bands.
-const COVER = {
-  s2: html`<path class="fillp" d="M0 92V60C30 60 40 30 70 34s34 30 62 24 30-40 62-36 34 34 60 30 36-22 66-20V92Z" /><path d="M0 60C30 60 40 30 70 34s34 30 62 24 30-40 62-36 34 34 60 30 36-22 66-20" /><path d="M0 72C40 70 60 54 96 58s50 18 84 12 44-26 80-22 40 10 60 8" opacity=".45" />`,
-  s3: html`<path class="fillp" d="M0 92V40C60 26 110 52 160 44S260 20 320 34V92Z" /><path d="M0 40C60 26 110 52 160 44S260 20 320 34" /><path d="M0 56C60 44 110 66 160 60S260 40 320 52" opacity=".6" /><path d="M0 72C60 62 110 80 160 75S260 60 320 70" opacity=".35" />`,
-};
+const COVERS = { s2: '/img/telemetry.jpg', s3: '/img/coldchain.jpg' };
 
 // ---- recommendations --------------------------------------------------------
 
@@ -255,7 +246,7 @@ function Recs({ s }) {
     <section class="w w-spot"><span class="tag"><${Megaphone} size=11 />Promoted</span><strong>Northwind Robotics</strong><small>Paid placement by the exhibitor · Stand B-214</small></section>
     <h3 class="sec">Recommended</h3>
     ${items.map((x) => html`<article key=${x.id} class="rec glass">
-      ${x.kind === 'Session' ? html`<div class="rec-cover"><svg viewBox="0 0 320 92" preserveAspectRatio="none" aria-hidden="true">${COVER[x.id] || COVER.s2}</svg>
+      ${x.kind === 'Session' ? html`<div class="rec-cover"><${PixelImage} src=${COVERS[x.id] || COVERS.s2} delay=${x.id === 's2' ? 500 : 1100} />
         <span class="rec-when"><${Clock} size=13 /><b>${x.time}</b>–${x.end}</span><span class="rec-room"><${MapPin} size=12 />${x.where}</span></div>` : null}
       <div class=${`rec-head ${x.kind === 'Session' ? 'is-session' : ''}`}>${x.kind === 'Person' ? html`<${Avatar} name=${x.title} size=52 />` : null}
         <span class="rec-txt"><strong>${x.title}</strong><small>${x.kind === 'Person' ? x.sub : x.who}</small></span><span class="pct">${x.match}%</span></div>

@@ -21,9 +21,11 @@
     "border-beam": "^1.4.1",
     "distortion-waves": "^0.1.0",
     "htm": "^3.1.1",
+    "img-fx": "^0.5.1",
     "lucide-preact": "^1.91.0",
     "preact": "^11.3.0",
-    "qrcode-generator": "^2.0.4"
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
