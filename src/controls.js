@@ -60,10 +60,39 @@ const hsl = (h, sat, l) => { const a = sat * Math.min(l, 1 - l); const f = (n) =
 const setHue = (hue) => set({ hue, tint: hsl(hue, 0.78, 0.55) });
 const spin = (e) => { const r = e.currentTarget.getBoundingClientRect(); const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); setHue((Math.round((ang * 180) / Math.PI) + 90 + 360) % 360); };
 const FACES = [['Geist', 'Geist'], ['Outfit', 'Outfit'], ['Fraunces', 'Fraunces']];
-function BrandControls({ s }) {
+const HUES = [12, 38, 150, 205, 262, 330];
+// Themes as a fan of small phones in perspective: the chosen one faces you.
+function ThemeDeck({ s }) {
+  const ids = Object.keys(THEMES), at = ids.indexOf(s.theme);
+  return html`<div class="deck" role="group" aria-label="Event theme">
+    ${ids.map((id, i) => { const th = THEMES[id], d = i - at; return html`<button key=${id} class=${`deck-card ${d === 0 ? 'is-on' : ''}`} aria-pressed=${d === 0} aria-label=${`${th.name} theme`}
+      style=${{ '--d': d, '--ad': Math.abs(d), zIndex: 5 - Math.abs(d) }} onClick=${() => set({ theme: id, tint: null, hue: null })}>
+      <span class="dk" style=${{ background: th.bg, color: th.scheme === 'dark' ? '#fff' : '#16181D', '--brand': th.brand, '--on-brand': '#fff', '--a': th.action }}>
+        <span class="dk-top"><${EventMark} theme=${id} size=20 /><i></i></span>
+        <span class="dk-hero"><i></i><i></i><b></b></span>
+        <span class="dk-row"></span><span class="dk-row"></span>
+        <span class="dk-nav"><i></i><i></i><b></b><i></i><i></i></span>
+      </span>
+      <em>${th.short}</em></button>`; })}
+  </div>`;
+}
+export function BrandControls({ s, compact }) {
   const t = THEMES[s.theme];
   const a = resolveAction(s.theme, s.fix, s.tint);
   const colour = s.tint || t.brand;
+  if (compact) return html`
+    <${ThemeDeck} s=${s} />
+    <div class="swatches" role="group" aria-label="Primary colour">
+      <button class=${s.tint ? '' : 'is-on'} aria-pressed=${!s.tint} aria-label="Theme colour" style=${{ background: t.brand }} onClick=${() => set({ tint: null, hue: null })}></button>
+      ${HUES.map((h) => html`<button key=${h} class=${s.hue === h ? 'is-on' : ''} aria-pressed=${s.hue === h} aria-label=${`Hue ${h}`} style=${{ background: hsl(h, 0.78, 0.55) }} onClick=${() => setHue(h)}></button>`)}
+      <span class=${`verdict-line ${a.pass ? 'is-pass' : 'is-fail'}`}><b>${a.ratio.toFixed(1)} : 1</b>${a.pass ? 'readable' : 'fails'}</span>
+    </div>
+    ${a.pass && s.fix === 'configured' ? null : html`<div class="ctl-seg" role="group" aria-label="How a failing colour is resolved">
+      ${[['configured', 'As set'], ['flip', 'Flip label'], ['neutral', 'Neutral button']].map(([id, x]) => html`<button key=${id} class=${s.fix === id ? 'is-on' : ''} aria-pressed=${s.fix === id} onClick=${() => set({ fix: id })}>${x}</button>`)}
+    </div>`}
+    <div class="faces">${FACES.map(([id, label]) => html`<button key=${id} class=${s.face === id ? 'is-on' : ''} aria-pressed=${s.face === id} style=${{ fontFamily: `'${id}', sans-serif` }} onClick=${() => set({ face: id })}><b>Aa</b>${label}</button>`)}</div>
+    <div class="shapes">${[['rounded', '14px'], ['pill', '99px'], ['square', '5px']].map(([id, r]) => html`<button key=${id} class=${s.shape === id ? 'is-on' : ''} aria-pressed=${s.shape === id} aria-label=${`${id} buttons`} onClick=${() => set({ shape: id })}><i style=${{ borderRadius: r, background: a.fill }}></i></button>`)}</div>
+    <${Seg} label="Shipped as" value=${s.shell} onPick=${(shell) => set({ shell })} options=${[['platform', 'Platform'], ['client', 'Client'], ['event', 'Event'], ['web', 'Web']]} />`;
   return html`
     <section class="studio-card brandcard">
       <span class="brand-tile" style=${{ '--brand': colour, '--on-brand': a.fill === colour ? a.text : '#fff' }}><${EventMark} theme=${s.theme} size=54 /></span>
@@ -73,10 +102,7 @@ function BrandControls({ s }) {
 
     <section class="studio-card">
       <h3>Theme</h3>
-      <div class="previews">
-        ${Object.entries(THEMES).map(([id, th]) => html`<button key=${id} class=${`preview ${s.theme === id && !s.tint ? 'is-on' : ''}`} aria-pressed=${s.theme === id} style=${{ background: th.bg, color: th.scheme === 'dark' ? '#fff' : '#16181D' }} onClick=${() => set({ theme: id, tint: null, hue: null })}>
-          <i></i><i></i><i></i><b style=${{ background: th.action }}></b><span>${th.short}</span></button>`)}
-      </div>
+      <${ThemeDeck} s=${s} />
     </section>
 
     <section class="studio-card">
@@ -125,8 +151,8 @@ const ARRIVE = [
 function ArriveControls({ s }) {
   const at = Math.max(0, ARRIVE.findIndex((x) => x.id === s.aScreen));
   return html`
-    <${Steps} items=${ARRIVE} at=${at} onPick=${(i) => set({ aScreen: ARRIVE[i].id, route: false })} />
-    <button class="ctl-next" disabled=${at >= ARRIVE.length - 1} onClick=${() => set({ aScreen: ARRIVE[Math.min(ARRIVE.length - 1, at + 1)].id })}>Next moment<${ChevronRight} size=16 /><kbd>→</kbd></button>
+    <${Steps} items=${ARRIVE} at=${at} onPick=${(i) => set({ aScreen: ARRIVE[i].id, route: false, drawer: null })} />
+    <button class="ctl-next" disabled=${at >= ARRIVE.length - 1} onClick=${() => set({ aScreen: ARRIVE[Math.min(ARRIVE.length - 1, at + 1)].id, drawer: null })}>Next moment<${ChevronRight} size=16 /><kbd>→</kbd></button>
     <div class="ctl"><${Check} on=${s.emptyPlan} onFlip=${() => set({ emptyPlan: !s.emptyPlan, planAdded: [] })} hint="Registered, booked nothing in advance">Arrives with an empty plan<//></div>`;
 }
 

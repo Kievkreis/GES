@@ -1,6 +1,6 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
-  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical,
+  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus,
 } from 'lucide-preact';
 import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn } from './ui.js';
 import { THEMES } from './themes.js';
@@ -93,7 +93,7 @@ function NextUp({ s }) {
     return html`<section class="w w-next glass is-empty">
       <h2>Nothing booked yet</h2>
       <p>Start with one session. ${x.title} begins at ${x.time} in ${x.where.split(' · ')[0]} and matches ${x.why.toLowerCase()}.</p>
-      <div class="w-actions"><button class="btn" onClick=${() => { set({ planAdded: ['s1'], emptyPlan: false }); toast('Added to your plan.'); }}><${Plus} size=18 />Add to my plan</button>
+      <div class="w-actions"><button class="btn" onClick=${() => { set({ planAdded: ['s1'], emptyPlan: false }); toast('Added to your plan.'); }}><${CalendarPlus} size=18 />Add to my plan</button>
       <button class="btn-ghost" onClick=${() => go('recs')}>See more for you</button></div>
     </section>`;
   }
@@ -254,7 +254,7 @@ function Recs({ s }) {
         <span class="rec-txt"><strong>${x.title}</strong><small>${x.kind === 'Person' ? x.sub : `${x.where} · ${x.who}`}</small></span><span class="pct">${x.match}%</span></div>
       <p class="why"><${Sparkles} size=13 /><span>${x.why.startsWith('Similar') ? x.why : html`You picked <b>${x.why}</b> at registration`}</span></p>
       <div class="rec-act">
-        <button class="btn-quiet" onClick=${() => toast(x.kind === 'Session' ? 'Added to your plan as a draft.' : 'Connection request sent.')}>${x.kind === 'Session' ? 'Add to plan' : 'Connect'}</button>
+        <button class="btn-quiet" onClick=${() => toast(x.kind === 'Session' ? 'Added to your plan as a draft.' : 'Connection request sent.')}>${x.kind === 'Session' ? html`<${CalendarPlus} size=16 />Add to plan` : html`<${Users} size=16 />Connect`}</button>
         <button class="link" onClick=${() => hide(x.id, x.why)}>Not interested</button>
       </div>
     </article>`)}
@@ -322,7 +322,7 @@ function Floor({ s }) {
           <polygon class="fl-right" points=${pts([iso(h.x + h.w, h.y, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x + h.w, h.y + h.d), iso(h.x + h.w, h.y)])} />
           <polygon class="fl-top" points=${pts([iso(h.x, h.y, h.h), iso(h.x + h.w, h.y, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x, h.y + h.d, h.h)])} />
           <text x=${iso(h.x + h.w / 2, h.y + h.d / 2, h.h)[0]} y=${iso(h.x + h.w / 2, h.y + h.d / 2, h.h)[1] + 3}>${h.name}</text></g>`; })}
-        <g class="fl-here" transform=${`translate(${here[0]} ${here[1]})`}><circle r="9" /><circle r="4" /></g>
+        <g class="fl-here" transform=${`translate(${here[0]} ${here[1]})`}><circle r="12" /><circle r="5.500" /><path d="M-5 -15h10l-5 6z" /><rect x="-36" y="-34" width="72" height="20" rx="10" /><text y="-20.500">You are here</text></g>
         ${sel === 'rg' ? null : html`<g class="fl-pin" style=${{ transform: `translate(${pin[0]}px, ${pin[1] - 30}px)` }}><path d="M0 14C-8 4-10 0-10-5a10 10 0 0 1 20 0c0 5-2 9-10 19z" /><circle r="3.500" cy="-5" /></g>`}
       </svg>
     </div>
