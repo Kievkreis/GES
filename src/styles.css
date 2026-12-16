@@ -1031,3 +1031,38 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .tm-floor { fill: #EFEDE8; stroke: rgba(22,24,29,.12); } .tm-line { fill: none; stroke: #FFB52B; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 .tm-dot { cursor: pointer; } .tm-hit { fill: transparent; } .tm-pt { fill: #fff; stroke: #16181D; stroke-width: 1.6; transition: fill .25s; } .tm-dot text { font: 600 7.4px Geist, sans-serif; fill: rgba(22,24,29,.62); text-anchor: middle; pointer-events: none; }
 .tm-dot.is-on .tm-pt { fill: #16181D; } .tm-dot.is-on text { fill: #16181D; } .tm-me path { fill: rgba(255,181,43,.45); } .tm-me circle { fill: #FFB52B; stroke: #16181D; stroke-width: 1.2; }
+
+/* ===== schematic floor plan (shared by the floor plan, route sheet and 3D minimap) ===== */
+.plan-card { padding: 12px; border-radius: 28px; background: var(--surface); flex: none; } .mapsheet .plan-card { background: #fff; }
+.plan2 { position: relative; width: 100%; aspect-ratio: 84 / 58; border-radius: 18px; background: #F1EFEA; overflow: hidden; }
+.p2-lines { position: absolute; inset: 0; width: 100%; height: 100%; } .p2-aisle { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.p2-route { fill: none; stroke: #FFB52B; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1.4px rgba(255,181,43,.9)); stroke-dasharray: 200; stroke-dashoffset: 200; animation: p2draw .9s .1s var(--ease) forwards; }
+@keyframes p2draw { to { stroke-dashoffset: 0; } }
+.p2-zone { position: absolute; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgba(22,24,29,.08); color: #16181D; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 3px; padding: 8px; font-size: 11px; font-weight: 600; line-height: 1.1; text-align: left; transition: background .3s var(--ease), color .3s, transform .2s var(--ease), box-shadow .3s; }
+.p2-zone svg { color: rgba(22,24,29,.55); flex: none; transition: color .3s; } .p2-zone:active { transform: scale(.97); }
+.p2-zone.is-on { background: #16181D; color: #fff; box-shadow: 0 10px 18px -10px rgba(12,14,18,.6); } .p2-zone.is-on svg { color: #FFB52B; }
+.p2-zone.is-tall { align-items: center; justify-content: center; padding: 6px 2px; } .p2-zone.is-tall span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.p2-here { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; } .p2-here i { display: block; width: 12px; height: 12px; border-radius: 50%; background: #1F6BFF; box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(31,107,255,.22); }
+.plan2.is-mini { border-radius: 12px; } .is-mini .p2-zone { border-radius: 5px; padding: 0; } .is-mini .p2-aisle { stroke-width: 2.4; } .is-mini .p2-here i { width: 7px; height: 7px; box-shadow: 0 0 0 2px #fff; }
+.p2-me { position: absolute; z-index: 3; width: 0; height: 0; pointer-events: none; } .p2-me::before { content: ''; position: absolute; left: -13px; top: -24px; width: 26px; height: 24px; background: linear-gradient(0deg, rgba(255,181,43,.7), rgba(255,181,43,0)); clip-path: polygon(50% 100%, 0 0, 100% 0); }
+.p2-me i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #FFB52B; box-shadow: 0 0 0 2px #16181D; }
+.walk.is-here { display: inline-flex; align-items: center; gap: 4px; color: #1F6BFF; font-weight: 600; font-size: 12.5px; } .hallinfo .walk { display: inline-flex; align-items: center; gap: 5px; } .hallinfo { animation: rise .35s var(--ease) both; }
+/* entry to the 3D view: the clay model is the preview */
+.tourcard { position: relative; flex: none; height: 128px; border-radius: 28px; overflow: hidden; background: #E7E4DE; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 14px; text-align: left; margin-top: 10px; transition: transform .25s var(--ease); }
+.tourcard:active { transform: scale(.985); } .tourcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; transform: scale(1.5); }
+.tourcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.92), rgba(255,255,255,.55) 45%, rgba(255,255,255,0) 75%); }
+.tc-txt, .tc-go { position: relative; z-index: 1; } .tc-txt { display: grid; gap: 2px; max-width: 58%; } .tc-txt small { font-size: 12px; color: var(--ink2); } .tc-txt strong { font-family: var(--display); font-size: 19px; font-weight: 400; letter-spacing: -.02em; line-height: 1.12; color: #16181D; }
+.tc-go { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px 0 13px; border-radius: 99px; background: #16181D; color: #fff; font-size: 13.5px; font-weight: 600; flex: none; }
+/* ===== 3D view chrome ===== */
+.tour-top { display: grid; grid-template-columns: 44px 1fr auto; align-items: start; gap: 10px; }
+.tour-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #16181D; background: color-mix(in srgb, #fff 86%, transparent); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 10px 20px -14px rgba(12,14,18,.5), inset 0 0 0 1px rgba(22,24,29,.05); transition: background .25s, color .25s, transform .2s var(--ease); }
+.tour-btn:active { transform: scale(.94); } .tour-btn.is-on { background: #16181D; color: #fff; }
+.tour-count { justify-self: start; align-self: center; height: 32px; padding: 0 13px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 12.5px; color: #16181D; background: color-mix(in srgb, #fff 86%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-variant-numeric: tabular-nums; } .tour-count b { font-weight: 600; }
+.tour-map { width: 150px; padding: 6px; border-radius: 18px; gap: 0; display: block; }
+.tour-tools { position: absolute; z-index: 2; right: 16px; top: 190px; display: grid; gap: 8px; }
+.tour-tip { position: absolute; z-index: 2; left: 50%; bottom: 128px; transform: translateX(-50%); white-space: nowrap; height: 32px; padding: 0 14px; border-radius: 99px; background: rgba(22,24,29,.82); color: #fff; font-size: 12px; display: inline-flex; align-items: center; gap: 7px; margin: 0; animation: in .5s 1.2s var(--ease) both; pointer-events: none; }
+.tour-rail { position: absolute; z-index: 2; left: 0; right: 0; bottom: 20px; display: flex; gap: 8px; padding: 0 40px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .tour-rail::-webkit-scrollbar { display: none; }
+.tour-stopcard { flex: none; width: 100%; scroll-snap-align: center; display: flex; align-items: center; gap: 12px; height: 76px; padding: 0 16px 0 12px; border-radius: 26px; text-align: left; background: color-mix(in srgb, #fff 88%, transparent); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 18px 36px -22px rgba(12,14,18,.55); opacity: .7; transform: scale(.96); transition: opacity .35s, transform .35s var(--ease); }
+.tour-stopcard.is-on { opacity: 1; transform: none; } .tour-stopcard .row-ico { width: 44px; height: 44px; border-radius: 16px; background: #F1EFEA; display: grid; place-items: center; flex: none; } .tour-stopcard.is-on .row-ico { background: #16181D; color: #FFB52B; }
+.tour-stopcard .tour-txt { animation: none; } .tour-stopcard .walk { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink2); white-space: nowrap; } .tour-stopcard .walk b { color: #16181D; font-size: 15px; }
+.p2-zone.is-top { justify-content: flex-start; }

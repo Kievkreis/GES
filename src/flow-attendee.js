@@ -6,6 +6,7 @@ import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from '
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
+import { Plan as FloorMap, zone } from './venue.js';
 import { set, toast } from './store.js';
 
 const ME = { name: 'Daniel Weber', role: 'Supply Chain Manager', company: 'Kessler Logistik', code: 'MTS-22904' };
@@ -281,55 +282,32 @@ function Inbox() {
 
 // Route preview. The floor plan itself stays the existing map engine; this only
 // shows where the next booked thing is and how long the walk takes.
-// One clay model of the show floor, rendered once; zones are tappable points on it.
-const ZONES = [
-  { id: 'stage', name: 'Main Stage', sub: 'Robots on the warehouse floor · 11:00', walk: 6, at: [46.3, 9.7] },
-  { id: 'forum', name: 'Forum', sub: 'Telemetry without the noise · 11:30, Pod A', walk: 5, at: [64.7, 34] },
-  { id: 'robotics', name: 'Northwind Robotics', sub: 'Stand B-214 · your 13:30 meeting', walk: 4, at: [79.8, 47.7] },
-  { id: 'avenue', name: 'Innovation Avenue', sub: 'Twelve launches under the arches', walk: 2, at: [44.1, 52.8] },
-  { id: 'lounge', name: 'Meeting Lounge', sub: 'Pods you can book with an exhibitor', walk: 6, at: [28.5, 34] },
-  { id: 'gallery', name: 'Gallery', sub: 'Poster sessions along the curved wall', walk: 5, at: [23.9, 45.8] },
-  { id: 'cafe', name: 'Lounge & Café', sub: 'Open until 18:00', walk: 2, at: [61.4, 62.5] },
-  { id: 'entry', name: 'Registration', sub: 'You are here', walk: 0, at: [53.9, 76.7] },
-];
-const HERE = [50.7, 82], ROUTE = '50.74,82.15 56.81,75.22 44.42,64.71 55.58,51.96 33.79,33.48 35.87,31.1';
-function ClayMap({ sel, onPick, route }) {
-  const box = useRef(null);
-  // keep the chosen area in view: the map is wider than the card
-  useEffect(() => { const el = box.current, z = ZONES.find((q) => q.id === sel); if (!el) return; const x = ((z ? z.at[0] : 50) / 100) * el.scrollWidth - el.clientWidth / 2; el.scrollTo({ left: Math.max(0, Math.min(el.scrollWidth - el.clientWidth, x)), behavior: 'smooth' }); }, [sel]);
-  return html`<div class="claymap" ref=${box}><div class="cm-in">
-    <img src="/img/expo-map.jpg" alt="Model of the show floor" draggable="false" />
-    ${route ? html`<svg class="cm-route" viewBox="0 0 100 64.47" preserveAspectRatio="none" aria-hidden="true"><polyline points=${ROUTE.split(' ').map((p) => { const [x, y] = p.split(','); return `${x},${(y * 0.6447).toFixed(2)}`; }).join(' ')} /></svg>` : null}
-    ${ZONES.filter((z) => z.id !== 'entry').map((z) => html`<button key=${z.id} class=${`cm-pin ${sel === z.id ? 'is-on' : ''} ${z.at[1] < 22 ? 'is-low' : ''}`} style=${{ left: `${z.at[0]}%`, top: `${z.at[1]}%` }} aria-pressed=${sel === z.id} aria-label=${z.name} onClick=${() => onPick?.(z.id)}><i></i><span>${z.name}</span></button>`)}
-    <span class="cm-here" style=${{ left: `${HERE[0]}%`, top: `${HERE[1]}%` }}><i></i><em>You are here</em></span>
-  </div></div>`;
-}
-
 function Route() {
   return html`<div class="sheet glass-strong mapsheet" role="dialog" aria-label="Route to the Main Stage">
     <span class="grab"></span>
     <div class="sheet-head"><div class="sheet-title"><h2>Main Stage</h2><p>6 min walk from registration, along the lit line. Starts in 25 min.</p></div>
       <button class="round" aria-label="Close" onClick=${() => set({ route: false })}><${X} size=18 /></button></div>
-    <${ClayMap} sel="stage" route />
+    <div class="plan-card"><${FloorMap} sel="stage" /></div>
     <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ route: false })}>Close</button><button class="btn" onClick=${() => { set({ route: false }); go('floor'); }}><${Map} size=18 />Open floor plan</button></div>
   </div>`;
 }
 
 function Floor({ s }) {
   const [sel, setSel] = useState('stage');
-  const cur = ZONES.find((z) => z.id === sel);
+  const cur = zone(sel), I = cur.icon;
   return html`<div class="screen scroll">
     <header class="title"><h1>Floor plan</h1><span class="count">Pavilion 3</span></header>
-    <div class="floor glass is-clay">
-      <button class="view3d" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=15 />3D view</button>
-      <${ClayMap} sel=${sel} onPick=${setSel} route=${sel === 'stage'} />
-    </div>
-    <div class="hallchips" role="group" aria-label="Areas">${ZONES.map((z) => html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}>${z.name}</button>`)}</div>
-    <div class="row glass hallinfo">
-      <span class="row-ico"><${cur.walk ? Footprints : MapPin} size=18 /></span>
+    <div class="plan-card glass"><${FloorMap} sel=${sel} onPick=${setSel} /></div>
+    <div class="row glass hallinfo" key=${sel}>
+      <span class="row-ico"><${I} size=18 /></span>
       <span class="row-txt"><strong>${cur.name}</strong><small>${cur.sub}</small></span>
-      ${cur.walk ? html`<span class="walk"><b>${cur.walk}</b> min</span>` : null}
+      ${cur.walk ? html`<span class="walk"><${Footprints} size=13 /><b>${cur.walk}</b> min</span>` : html`<span class="walk is-here"><${MapPin} size=13 />Here</span>`}
     </div>
+    <button class="tourcard" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}>
+      <img src="/img/expo-map.jpg" alt="" />
+      <span class="tc-txt"><small>3D view</small><strong>Walk through ${cur.id === 'entry' ? 'the show floor' : cur.name}</strong></span>
+      <span class="tc-go"><${Box} size=17 />Open</span>
+    </button>
     <p class="foot">A concept view on top of the existing map. The map engine itself is not being redesigned.</p>
   </div>`;
 }

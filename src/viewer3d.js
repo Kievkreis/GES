@@ -3,22 +3,18 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Color, Fog, Mesh, SphereGeometry, ConeGeometry, RingGeometry, CircleGeometry, PlaneGeometry,
-  MeshBasicMaterial, Vector3, CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace, Group, DoubleSide, BufferGeometry, BufferAttribute, TextureLoader, LinearFilter,
+  MeshBasicMaterial, Vector3, CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace, Group, DoubleSide, Raycaster, Vector2, BufferGeometry, BufferAttribute, TextureLoader, LinearFilter,
 } from 'three';
-import { ChevronLeft, ChevronRight, X, Footprints, Move3d } from 'lucide-preact';
+import { X, Footprints, Maximize2, LocateFixed, Play, Pause, Layers, Hand } from 'lucide-preact';
+import { Plan, zone, W, D } from './venue.js';
 import { html } from './ui.js';
 
-export const STOPS = [
-  { id: 'all', name: 'Whole show floor', sub: 'Fiera Milano · Pavilion 3', pos: [118, 78, 104], at: [42, 0, 32] },
-  { id: 'entry', name: 'Registration', sub: 'You are here', pos: [60, 5.5, 42.5], at: [66.5, 1.5, 52], walk: 0 },
-  { id: 'avenue', name: 'Innovation Avenue', sub: 'Twelve launches under the arches', pos: [44, 2.6, 60], at: [44, 3, 30], walk: 2 },
-  { id: 'cafe', name: 'Lounge & Café', sub: 'Open until 18:00', pos: [52, 6.5, 45.5], at: [66, 1.5, 35], walk: 2 },
-  { id: 'robotics', name: 'Northwind Robotics', sub: 'Stand B-214 · your 13:30 meeting', pos: [62, 6, 25.5], at: [69.6, 2.4, 12.5], walk: 4 },
-  { id: 'forum', name: 'Forum', sub: 'Telemetry without the noise · 11:30, Pod A', pos: [45, 9.5, 24.5], at: [45, 1, 7.5], walk: 5 },
-  { id: 'stage', name: 'Main Stage', sub: 'Robots on the warehouse floor · 11:00', pos: [17, 9, 33.5], at: [17, 3.6, 4], walk: 6 },
-  { id: 'lounge', name: 'Meeting Lounge', sub: 'Pods you can book with an exhibitor', pos: [17, 11, 26.5], at: [17, 1, 37], walk: 6 },
-  { id: 'gallery', name: 'Gallery', sub: 'Poster sessions along the curved wall', pos: [38.5, 6, 49.5], at: [18, 1.2, 46], walk: 5 },
-];
+const CAMS = {
+  all: [[126, 86, 112], [45, 0, 31]], entry: [[60, 5.5, 42.5], [66.5, 1.5, 52]], avenue: [[44, 2.6, 60], [44, 3, 30]], cafe: [[52, 6.5, 45.5], [66, 1.5, 35]], robotics: [[62, 6, 25.5], [69.6, 2.4, 12.5]],
+  forum: [[45, 9.5, 24.5], [45, 1, 7.5]], stage: [[17, 9, 33.5], [17, 3.6, 4]], lounge: [[17, 11, 26.5], [17, 1, 37]], gallery: [[38.5, 6, 49.5], [18, 1.2, 46]],
+};
+export const STOPS = [{ id: 'all', name: 'Whole show floor', sub: 'Fiera Milano · Pavilion 3', icon: Layers }, ...['entry', 'avenue', 'cafe', 'robotics', 'forum', 'stage', 'lounge', 'gallery'].map((id) => zone(id))]
+  .map((s) => ({ ...s, pos: CAMS[s.id][0], at: CAMS[s.id][1] }));
 
 const rnd = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -35,7 +31,7 @@ function label(text, bg, fg, size = 5) {
   return s;
 }
 
-function build(el, look, onReady, onCam) {
+function build(el, look, onReady, onCam, onPick) {
   let alive = true;
   const scene = new Scene(); scene.background = new Color(look.bg); scene.fog = new Fog(look.bg, 200, 460);
   const camera = new PerspectiveCamera(42, 1, 0.5, 500);
@@ -64,8 +60,9 @@ function build(el, look, onReady, onCam) {
   { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const gr = x.createRadialGradient(128, 128, 60, 128, 128, 128); gr.addColorStop(0, 'rgba(60,52,40,.30)'); gr.addColorStop(1, 'rgba(60,52,40,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
     const sh = new Mesh(new PlaneGeometry(150, 118), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(42, -0.4, 29); scene.add(sh); }
 
-  const nwTag = label('Northwind Robotics · B-214', '#16181D', '#ffffff', 3.0); nwTag.position.set(69.6, 8.2, 12.5); scene.add(nwTag);
-  for (const [t, x, z, y] of [['Main Stage', 17, 5, 10.2], ['Forum', 45, 8.5, 5], ['Innovation Avenue', 44, 41, 8], ['Meeting Lounge', 17, 35, 6.4], ['Gallery', 20, 46, 4.2], ['Lounge & Café', 64, 36.6, 6.6], ['Registration', 66, 53, 5.4]]) { const sp = label(t, '#FFFFFF', '#16181D', 3.0); sp.position.set(x, y, z); scene.add(sp); }
+  const tags = [];
+  for (const [id, t, x, z, y] of [['stage', 'Main Stage', 17, 5, 10.2], ['forum', 'Forum', 45, 8.5, 5], ['avenue', 'Innovation Avenue', 44, 41, 8], ['lounge', 'Meeting Lounge', 17, 35, 6.4], ['gallery', 'Gallery', 20, 46, 4.2], ['cafe', 'Lounge & Café', 64, 36.6, 6.6], ['entry', 'Registration', 66, 53, 5.4], ['robotics', 'Northwind Robotics · B-214', 69.6, 12.5, 8.2]]) {
+    const sp = label(t, id === 'robotics' ? '#16181D' : '#FFFFFF', id === 'robotics' ? '#FFFFFF' : '#16181D', 3.0); sp.position.set(x, y, z); sp.userData.id = id; scene.add(sp); tags.push(sp); }
 
   // you are here
   const here = new Group(); here.position.set(65, 0.08, 54.5); scene.add(here);
@@ -102,49 +99,56 @@ function build(el, look, onReady, onCam) {
   };
   let drag = null;
   const dom = renderer.domElement; dom.style.touchAction = 'none';
-  const down = (e) => { drag = [e.clientX, e.clientY]; dom.setPointerCapture?.(e.pointerId); };
-  const move = (e) => { if (!drag) return; yaw = Math.max(-1.1, Math.min(1.1, yaw - (e.clientX - drag[0]) * 0.006)); pitch = Math.max(-0.45, Math.min(0.6, pitch + (e.clientY - drag[1]) * 0.004)); drag = [e.clientX, e.clientY]; };
-  const up = () => { drag = null; };
+  let moved = 0; const ray = new Raycaster(), ndc = new Vector2();
+  const down = (e) => { drag = [e.clientX, e.clientY]; moved = 0; dom.setPointerCapture?.(e.pointerId); onPick?.(null); };
+  const move = (e) => { if (!drag) return; moved += Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1]); yaw = Math.max(-1.1, Math.min(1.1, yaw - (e.clientX - drag[0]) * 0.006)); pitch = Math.max(-0.45, Math.min(0.6, pitch + (e.clientY - drag[1]) * 0.004)); drag = [e.clientX, e.clientY]; };
+  const up = (e) => { const was = drag; drag = null; if (!was || moved > 8 || !e) return;
+    const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(tags, false)[0]; if (hit) onPick?.(hit.object.userData.id); };
   const wheel = (e) => { e.preventDefault(); zoom = Math.max(0.55, Math.min(1.5, zoom * (e.deltaY > 0 ? 1.07 : 0.93))); };
   dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up); dom.addEventListener('wheel', wheel, { passive: false });
   const ro = new ResizeObserver(size); ro.observe(el); size(); raf = requestAnimationFrame(frame);
   return { goTo, destroy: () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); scene.traverse((n) => { n.geometry?.dispose?.(); if (n.material) { n.material.map?.dispose?.(); n.material.dispose?.(); } }); renderer.dispose(); renderer.forceContextLoss?.(); dom.remove(); } };
 }
 
-const MX = (x) => 5 + x * 1.62, MZ = (z) => 5 + z * 1.62;
-const MAP = { stage: [17, 12, 'Stage'], forum: [45, 9, 'Forum'], robotics: [69.6, 12.5, 'B-214'], avenue: [44, 41, 'Avenue'], lounge: [17, 35, 'Lounge'], gallery: [20, 47, 'Gallery'], cafe: [65, 36.5, 'Café'], entry: [66, 51.5, 'Entry'] };
 export function Viewer3D({ start = 'entry', onClose }) {
-  const host = useRef(null), api = useRef(null), me = useRef(null), [at, setAt] = useState(0), [state, setState] = useState('loading');
+  const host = useRef(null), api = useRef(null), me = useRef(null), rail = useRef(null), lock = useRef(0), timer = useRef(0), atRef = useRef(0);
+  const [at, setAt] = useState(0), [state, setState] = useState('loading'), [tour, setTour] = useState(false), [hint, setHint] = useState(true);
+  const go = (i, ms) => { const n = (i + STOPS.length) % STOPS.length; atRef.current = n; setAt(n); api.current?.goTo(STOPS[n], ms); };
   useEffect(() => {
-    const look = { bg: '#E7E4DE' };
     const i = Math.max(1, STOPS.findIndex((s) => s.id === start)); let t = 0;
-    const cam = (x, z, a) => { if (me.current) me.current.setAttribute('transform', `translate(${MX(Math.max(-2, Math.min(86, x))).toFixed(1)} ${MZ(Math.max(-2, Math.min(62, z))).toFixed(1)}) rotate(${(-a * 180 / Math.PI + 180).toFixed(1)})`); };
-    try { api.current = build(host.current, look, (err) => { setState(err ? 'failed' : 'ready'); if (!err) t = setTimeout(() => { api.current?.goTo(STOPS[i], 2800); setAt(i); }, 500); }, cam); } catch (e) { setState('failed'); return undefined; }
+    const cam = (x, z, a) => { const el = me.current; if (!el) return; el.style.left = `${(Math.max(-3, Math.min(W + 3, x)) / W) * 100}%`; el.style.top = `${(Math.max(-3, Math.min(D + 6, z)) / D) * 100}%`; el.style.transform = `translate(-50%, -50%) rotate(${(-a * 180 / Math.PI + 180).toFixed(1)}deg)`; };
+    const pick = (id) => { setTour(false); setHint(false); if (id) go(STOPS.findIndex((s) => s.id === id)); };
+    try { api.current = build(host.current, { bg: '#E7E4DE' }, (err) => { setState(err ? 'failed' : 'ready'); if (!err) t = setTimeout(() => go(i, 2800), 500); }, cam, pick); } catch (e) { setState('failed'); return undefined; }
     return () => { clearTimeout(t); api.current?.destroy(); api.current = null; };
   }, []);
-  const go = (i) => { const n = (i + STOPS.length) % STOPS.length; setAt(n); api.current?.goTo(STOPS[n]); };
+  // the card rail follows the current stop, and scrolling the rail changes the stop
+  useEffect(() => { const r = rail.current, el = r?.children[at]; if (!el) return; lock.current = Date.now(); r.scrollTo({ left: el.offsetLeft - (r.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' }); }, [at]);
+  const onScroll = () => { if (Date.now() - lock.current < 800) return; clearTimeout(timer.current); timer.current = setTimeout(() => { const r = rail.current; if (!r) return; const c = r.scrollLeft + r.clientWidth / 2; let best = 0, bd = 1e9;
+    [...r.children].forEach((ch, i) => { const d = Math.abs(ch.offsetLeft + ch.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); if (best !== atRef.current) { setTour(false); go(best); } }, 130); };
+  // guided tour: move on every few seconds until the visitor takes over
+  useEffect(() => { if (!tour) return undefined; const t = setInterval(() => go(atRef.current + 1 >= STOPS.length ? 1 : atRef.current + 1), 6500); return () => clearInterval(t); }, [tour]);
   const s = STOPS[at];
   return html`<div class="screen tour">
     <div class="tour-gl" ref=${host}></div>
     ${state === 'loading' ? html`<p class="tour-fail"><span class="tour-spin"></span>Loading the show floor…</p>` : null}
     ${state === 'failed' ? html`<p class="tour-fail">The 3D view could not start in this browser.</p>` : null}
-    <header class="tour-top"><button class="round glass" aria-label="Close 3D view" onClick=${onClose}><${X} size=18 /></button>
-      <div class="tour-map" role="group" aria-label="Jump to an area">
-        <svg viewBox="0 0 146 104">
-          <rect class="tm-floor" x=${MX(0)} y=${MZ(0)} width=${84 * 1.62} height=${58 * 1.62} rx="6" />
-          <path class="tm-line" d=${`M${MX(65)} ${MZ(56)}V${MZ(44.6)}H${MX(47.6)}V${MZ(26.4)}H${MX(17)}M${MX(47.6)} ${MZ(26.4)}H${MX(69.6)}`} />
-          ${Object.entries(MAP).map(([id, [x, z, name]]) => { const i = STOPS.findIndex((p) => p.id === id); return html`<g key=${id} class=${`tm-dot ${s.id === id ? 'is-on' : ''}`} role="button" tabindex="0" aria-label=${STOPS[i].name} onClick=${() => go(i)} onKeyDown=${(e) => e.key === 'Enter' && go(i)}>
-            <circle class="tm-hit" cx=${MX(x)} cy=${MZ(z)} r="11" /><circle class="tm-pt" cx=${MX(x)} cy=${MZ(z)} r="4.2" /><text x=${MX(x)} y=${MZ(z) + 12.5}>${name}</text></g>`; })}
-          <g ref=${me} class="tm-me"><path d="M0 0 L-9 -17 A19 19 0 0 1 9 -17 Z" /><circle r="3.4" /></g>
-        </svg>
-        <button class="tm-all" onClick=${() => go(0)}>Whole show floor</button>
-      </div></header>
-    <div class="tour-card glass-strong">
-      <div class="tour-stop"><button class="round" aria-label="Previous stop" onClick=${() => go(at - 1)}><${ChevronLeft} size=18 /></button>
-        <span key=${s.id} class="tour-txt"><strong>${s.name}</strong><small>${s.sub}</small></span>
-        ${s.walk ? html`<span class="walk"><${Footprints} size=13 /><b>${s.walk}</b> min</span>` : null}
-        <button class="round" aria-label="Next stop" onClick=${() => go(at + 1)}><${ChevronRight} size=18 /></button></div>
-      <p class="tour-tip"><${Move3d} size=13 />Tap a point on the map to fly there. Drag to look around.</p>
+    <header class="tour-top">
+      <button class="tour-btn" aria-label="Close 3D view" onClick=${onClose}><${X} size=18 /></button>
+      <span class="tour-count"><b>${at === 0 ? 'Overview' : `${at} of ${STOPS.length - 1}`}</b></span>
+      <div class="tour-map"><${Plan} mini sel=${s.id} route=${false} meRef=${me} onPick=${(id) => { setTour(false); go(STOPS.findIndex((p) => p.id === id)); }} /></div>
+    </header>
+    <div class="tour-tools" role="toolbar" aria-label="View">
+      <button class=${`tour-btn ${at === 0 ? 'is-on' : ''}`} aria-label="Whole show floor" onClick=${() => { setTour(false); go(0); }}><${Maximize2} size=17 /></button>
+      <button class="tour-btn" aria-label="Back to where you are" onClick=${() => { setTour(false); go(1); }}><${LocateFixed} size=18 /></button>
+      <button class=${`tour-btn ${tour ? 'is-on' : ''}`} aria-label=${tour ? 'Pause the guided tour' : 'Play a guided tour'} aria-pressed=${tour} onClick=${() => { setHint(false); setTour(!tour); if (!tour && at === 0) go(1); }}><${tour ? Pause : Play} size=17 /></button>
+    </div>
+    ${hint && state === 'ready' ? html`<p class="tour-tip"><${Hand} size=13 />Drag to look around. Tap a label to fly there.</p>` : null}
+    <div class="tour-rail" ref=${rail} onScroll=${onScroll}>
+      ${STOPS.map((x, i) => { const I = x.icon; return html`<button key=${x.id} class=${`tour-stopcard ${i === at ? 'is-on' : ''}`} aria-pressed=${i === at} onClick=${() => { setTour(false); go(i); }}>
+        <span class="row-ico"><${I} size=18 /></span>
+        <span class="tour-txt"><strong>${x.name}</strong><small>${x.sub}</small></span>
+        ${x.walk ? html`<span class="walk"><${Footprints} size=12 /><b>${x.walk}</b> min</span>` : null}</button>`; })}
     </div>
   </div>`;
 }
