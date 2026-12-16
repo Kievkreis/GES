@@ -871,3 +871,16 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .aimed-co { font-size: 12.500px; font-weight: 700; letter-spacing: -.01em; margin: 6px 0 9px; } .aimed-logo { width: 22px; height: 22px; }
 .sheet .person small:last-of-type { font-weight: 600; color: var(--ink); } .lead-txt small b { font-weight: 600; color: var(--ink); }
 .slot.is-clash { background: var(--surface); z-index: 3; } .fl-hall text { font-size: 9.500px; }
+
+/* rating wash: colour blooms from the pressed button across the sheet, then clears */
+.card { position: relative; overflow: hidden; } .sheet { overflow: hidden; }
+.sheet > *:not(.ratewash), .card > *:not(.ratewash) { position: relative; z-index: 1; }
+.ratewash { position: absolute; z-index: 0; left: var(--wx); top: var(--wy); width: 20px; height: 20px; margin: -10px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, var(--w2) 0, var(--w1) 45%, transparent 70%); filter: blur(18px); animation: wash 1.150s cubic-bezier(.16,1,.3,1) both; }
+@keyframes wash { 0% { transform: scale(1); opacity: 0; } 18% { opacity: .85; } 100% { transform: scale(64); opacity: 0; } }
+/* close button steps back from the status circle */
+.sheet .round { width: 32px; height: 32px; background: rgba(22,24,29,.06); } .sheet .round svg { width: 15px; height: 15px; }
+.sheet { position: absolute; } .card { position: relative; }
+/* the wash passes over the sheet's content so the colour is clearly seen */
+.ratewash { z-index: 3; mix-blend-mode: multiply; animation: ratewash 1.500s cubic-bezier(.2,.7,.2,1) both; filter: blur(14px); }
+@keyframes ratewash { 0% { transform: scale(1); opacity: 0; } 22% { opacity: .9; } 60% { opacity: .55; } 100% { transform: scale(70); opacity: 0; } }
+button, a { -webkit-tap-highlight-color: transparent; }

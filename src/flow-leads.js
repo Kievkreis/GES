@@ -187,6 +187,21 @@ function Leads({ s }) {
   </div>`;
 }
 
+// A wash of the rating's colour spreads across the card from the button that was pressed.
+const WASH = { hot: ['#FF9A4A', '#FF4D2E'], warm: ['#F8D58A', '#F0A04B'], cold: ['#9FD0FF', '#5B8DEF'] };
+function wash(e, id) {
+  const host = e.currentTarget.closest('.sheet, .card');
+  if (!host || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h = host.getBoundingClientRect(), b = e.currentTarget.getBoundingClientRect(), k = h.width / host.offsetWidth || 1;
+  const el = document.createElement('i');
+  el.className = 'ratewash';
+  el.style.setProperty('--wx', `${(b.left + b.width / 2 - h.left) / k}px`);
+  el.style.setProperty('--wy', `${(b.top + b.height / 2 - h.top) / k}px`);
+  el.style.setProperty('--w1', WASH[id][0]); el.style.setProperty('--w2', WASH[id][1]);
+  el.addEventListener('animationend', () => el.remove());
+  host.appendChild(el);
+}
+
 function Fields({ l }) {
   const rows = [['Role', l.role], ['Company', l.company], ['Email', l.email], ['Interested in', l.interest]];
   return html`<dl class="fields">
@@ -198,7 +213,7 @@ function Enrich({ l, compact }) {
   return html`<div class="enrich">
     <div class="rate" role="group" aria-label="Lead rating">
       ${RATING.map((r) => html`<button key=${r.id} class=${`rate-${r.id} ${l.rating === r.id ? 'is-on' : ''}`} aria-pressed=${l.rating === r.id}
-        onClick=${() => patchLead(l.id, { rating: l.rating === r.id ? null : r.id })}><${r.icon} size=15 />${r.label}</button>`)}
+        onClick=${(e) => { if (l.rating !== r.id) wash(e, r.id); patchLead(l.id, { rating: l.rating === r.id ? null : r.id }); }}><${r.icon} size=15 />${r.label}</button>`)}
     </div>
     <button class=${`toggle ${l.followUp ? 'is-on' : ''}`} aria-pressed=${l.followUp} onClick=${() => patchLead(l.id, { followUp: !l.followUp })}>
       <${Flag} size=16 /><span>Follow up<small>${l.followUp ? 'You own the next step' : 'Flag it so it isn’t lost in the list'}</small></span><i class="sw"></i>
