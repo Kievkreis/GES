@@ -50,6 +50,7 @@ const initial = () => ({
   matchOff: false,          // matchmaking widget not in this attendee's package
   reflow: true,             // close the gap left by an unavailable widget
   longText: false,
+  drawer: null,
   step: -1, hue: null, armed: true, homeVar: 'glass',
   face: 'Geist', shape: 'rounded',
   tint: null,               // organiser tries a custom primary colour

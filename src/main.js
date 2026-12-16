@@ -61,7 +61,7 @@ function Device({ s }) {
 function Notes({ s }) {
   const k = s.flow === 'leads' ? (s.result ? `result-${s.result.kind}` : s.lScreen) : s.flow === 'brand' ? (s.device === 'desktop' ? 'desktop' : s.aScreen) : s.aScreen;
   const n = NOTES[s.flow][k] || NOTES[s.flow].default;
-  return html`<aside class="rail rail-r">
+  return html`<aside class=${`rail rail-r ${s.drawer === 'r' ? 'is-open' : ''}`}>
     <h2>${n.title}</h2>
     <p class="why-text">${n.why}</p>
     ${(n.points || []).map(([kind, text]) => html`<div key=${text} class=${`pt pt-${kind}`}><span>${{ brief: 'From the brief', assume: 'Assumption', decide: 'Decision needed' }[kind]}</span><p>${text}</p></div>`)}
@@ -88,6 +88,14 @@ function App() {
     const fit = () => {
       const r = document.documentElement, c = document.querySelector('.center');
       if (!c) return;
+      if (window.innerWidth <= 820) {
+        const k = window.innerWidth / 390;
+        r.style.setProperty('--k', k.toFixed(4));
+        r.style.setProperty('--ah', `${(window.innerHeight / k).toFixed(1)}px`);
+        r.style.setProperty('--kd', (window.innerWidth / 1080).toFixed(4));
+        return;
+      }
+      r.style.removeProperty('--ah');
       const top = s.flow === 'brand' ? 70 : 0;
       r.style.setProperty('--k', Math.min(1, (c.clientHeight - top) / 864, c.clientWidth / 410).toFixed(3));
       r.style.setProperty('--kd', Math.min(1, (c.clientHeight - top) / 690, c.clientWidth / 1080).toFixed(3));
@@ -97,7 +105,7 @@ function App() {
     return () => window.removeEventListener('resize', fit);
   }, [s.flow]);
   return html`<div class="stage">
-    <aside class=${`rail rail-l ${s.flow === 'brand' ? 'is-studio' : ''}`}>
+    <aside class=${`rail rail-l ${s.flow === 'brand' ? 'is-studio' : ''} ${s.drawer === 'l' ? 'is-open' : ''}`}>
       <div class="brandline"><${EventMark} theme="meridian" glyph="engage" size=34 /><div><strong>Visit Engage</strong><small>Working concept · assumptions to validate</small></div></div>
       <nav class="flows" aria-label="Journeys">
         ${FLOWS.map((f) => html`<button key=${f.id} class=${s.flow === f.id ? 'is-on' : ''} aria-current=${s.flow === f.id ? 'true' : null} onClick=${() => pickFlow(f.id)}>
@@ -106,6 +114,12 @@ function App() {
       <div class="controls"><${Controls} s=${s} /></div>
       <button class="reset" onClick=${resetFlow}><${RotateCcw} size=14 />Reset this journey<kbd>R</kbd></button>
     </aside>
+    <div class="mbar" role="toolbar" aria-label="Presenter">
+      <button class=${s.drawer === 'l' ? 'is-on' : ''} onClick=${() => set({ drawer: s.drawer === 'l' ? null : 'l' })}>Journey</button>
+      <button class=${s.drawer === 'r' ? 'is-on' : ''} onClick=${() => set({ drawer: s.drawer === 'r' ? null : 'r' })}>Notes</button>
+      ${s.flow === 'brand' ? null : html`<button class="mbar-next" onClick=${() => { set({ drawer: null }); nextMoment(); }}>Next ›</button>`}
+    </div>
+    ${s.drawer ? html`<button class="scrim" aria-label="Close panel" onClick=${() => set({ drawer: null })}></button>` : null}
     <main class="center">
       <${Shell} s=${s} />
       <${Device} s=${s} />
