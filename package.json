@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/Kievkreis/ges#readme",
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "border-beam": "^1.4.1",
     "distortion-waves": "^0.1.0",
     "htm": "^3.1.1",

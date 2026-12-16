@@ -1103,3 +1103,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .vmap-in svg { position: static; width: auto; height: auto; } .vmap-in > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .vm-flag svg { width: 12px; height: 12px; }
 .logo { display: grid; place-items: center; flex: none; border-radius: 30%; background: #fff; box-shadow: inset 0 0 0 1px rgba(22,24,29,.07); font-weight: 600; overflow: hidden; } .logo img { width: 68%; height: 68%; display: block; }
 .spot-who { display: flex; align-items: center; gap: 12px; padding: 0 8px; } .spot-who span { display: grid; gap: 2px; min-width: 0; } .spot-who strong { font-family: var(--display); font-size: 19px; font-weight: 400; letter-spacing: -.02em; line-height: 1.15; } .spot-who small { color: var(--ink2); font-size: 12.5px; }
+
+/* glass icon set for the bottom navigation (an option) */
+.tab-glass { width: 26px; height: 26px; display: block; filter: grayscale(1) contrast(1.05); opacity: .62; transition: filter .3s, opacity .3s, transform .3s var(--ease); } .tab.is-on .tab-glass { filter: none; opacity: 1; transform: scale(1.08); }
+.is-glassicons .tab span { margin-top: -1px; }
+.rail-opt { display: grid; gap: 8px; margin: 14px 0 10px; } .rail-opt > span { font-size: 12px; color: rgba(22,24,29,.6); }
+/* shipped as */
+.ship { display: grid; gap: 12px; } .ship-prev { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: #F4F4F6; animation: rise .35s var(--ease) both; } .ship-prev > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.ship-prev strong { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; } .ship-prev small { font-size: 12px; line-height: 1.35; color: rgba(22,24,29,.62); }
+.ship-ico { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; flex: none; overflow: hidden; box-shadow: 0 8px 14px -8px rgba(12,14,18,.45); } .ship-ico.is-web { background: #fff; color: #16181D; box-shadow: inset 0 0 0 1px rgba(22,24,29,.1); border-radius: 50%; }
+.ship-note { margin: 0; font-size: 11.5px; line-height: 1.4; color: rgba(22,24,29,.55); }
+.tab-glass { opacity: .8; } .tab.is-on .tab-glass { opacity: 1; }

@@ -6,6 +6,7 @@ import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } 
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
+import { House as PhHouse, CalendarCheck as PhCal, IdentificationBadge as PhBadge, MapTrifold as PhMap, Sparkle as PhSpark } from '@phosphor-icons/react';
 import { VenueMap, zone, ZONES } from './venue.js';
 import { set, toast } from './store.js';
 
@@ -16,11 +17,11 @@ const PHOTOS = ['men/75', 'men/46', 'men/22'];
 const Me = ({ s, size }) => html`<${Avatar} name=${ME.name} size=${size} face=${PHOTOS[s.photo || 0]} />`;
 
 const TABS = [
-  { id: 'home', label: 'Home', icon: House },
-  { id: 'plan', label: 'Schedule', icon: CalendarCheck },
-  { id: 'badge', label: 'Badge', icon: IdCard, primary: true },
-  { id: 'floor', label: 'Floor plan', icon: Map },
-  { id: 'recs', label: 'For you', icon: Compass },
+  { id: 'home', label: 'Home', icon: House, glass: 'atomic-orbits', ph: PhHouse },
+  { id: 'plan', label: 'Schedule', icon: CalendarCheck, glass: 'calendar-2', ph: PhCal },
+  { id: 'badge', label: 'Badge', icon: IdCard, ph: PhBadge, primary: true },
+  { id: 'floor', label: 'Floor plan', icon: Map, glass: 'location', ph: PhMap },
+  { id: 'recs', label: 'For you', icon: Compass, glass: 'sparkle-3', ph: PhSpark },
 ];
 
 const SESSIONS = [
@@ -380,7 +381,7 @@ export function AttendeeFlow({ s }) {
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />
-    ${first || desktop || s.aScreen === 'tour' ? null : html`<${TabBar} items=${TABS} active=${s.aScreen} onGo=${go} />`}
+    ${first || desktop || s.aScreen === 'tour' ? null : html`<${TabBar} items=${TABS} active=${s.aScreen} onGo=${go} icons=${s.navIcons} />`}
     ${s.route && !desktop ? html`<${Route} />` : null}
   `;
 }

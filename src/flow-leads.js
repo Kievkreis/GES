@@ -1,3 +1,4 @@
+import { House as PhHouse, Users as PhUsers, Scan as PhScan, CalendarDots as PhCal, SquaresFour as PhGrid } from '@phosphor-icons/react';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { DistortionWave } from 'distortion-waves';
 import {
@@ -8,11 +9,11 @@ import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn 
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
-  { id: 'home', label: 'Home', icon: House },
-  { id: 'leads', label: 'Leads', icon: Users, dot: pending(s) || null },
-  { id: 'scan', label: 'Scan', icon: ScanLine, primary: true },
-  { id: 'meet', label: 'Meetings', icon: CalendarClock },
-  { id: 'more', label: 'More', icon: LayoutGrid },
+  { id: 'home', label: 'Home', icon: House, glass: 'atomic-orbits', ph: PhHouse },
+  { id: 'leads', label: 'Leads', icon: Users, glass: 'users-1', ph: PhUsers, dot: pending(s) || null },
+  { id: 'scan', label: 'Scan', icon: ScanLine, ph: PhScan, primary: true },
+  { id: 'meet', label: 'Meetings', icon: CalendarClock, glass: 'calendar-2', ph: PhCal },
+  { id: 'more', label: 'More', icon: LayoutGrid, glass: 'circle-dots', ph: PhGrid },
 ];
 const go = (lScreen) => set({ lScreen, result: null, openLead: null, armed: lScreen === 'scan' });
 
@@ -408,7 +409,7 @@ export function LeadsFlow({ s }) {
   return html`
     ${bare ? null : html`<${NetStrip} s=${s} />`}
     <${scr} s=${s} />
-    ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : s.lScreen === 'badge' ? 'more' : s.lScreen} onGo=${go} />`}
+    ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : s.lScreen === 'badge' ? 'more' : s.lScreen} onGo=${go} icons=${s.navIcons} />`}
     ${s.booting ? html`<div class="boot"><${EventMark} theme="meridian" glyph="engage" size=56 /><span>Visit Engage</span></div>` : null}
   `;
 }

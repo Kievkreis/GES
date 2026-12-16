@@ -2,7 +2,7 @@
 //   leads  -> a story you step through (the stand, minute by minute)
 //   brand  -> a white-label studio: brand, colour, theme, type, layout cards
 //   arrive -> a timeline of the attendee's first minutes
-import { Wifi, WifiOff, Smartphone, Monitor, Power, Check as Tick, ChevronRight } from 'lucide-preact';
+import { Wifi, WifiOff, Smartphone, Monitor, Power, Check as Tick, ChevronRight, Globe } from 'lucide-preact';
 import { html, EventMark } from './ui.js';
 import { useRef } from 'preact/hooks';
 import { set, get, setNet, relaunch } from './store.js';
@@ -62,6 +62,25 @@ const setHue = (hue) => set({ hue, tint: hsl(hue, 0.78, 0.55) });
 const spin = (e) => { const r = e.currentTarget.getBoundingClientRect(); const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); setHue((Math.round((ang * 180) / Math.PI) + 90 + 360) % 360); };
 const FACES = [['Geist', 'Geist'], ['Outfit', 'Outfit'], ['Fraunces', 'Fraunces']];
 const HUES = [12, 38, 150, 205, 262, 330];
+// The same event experience can reach people in four packages. Inside, it always looks like the event.
+function ShippedAs({ s, t }) {
+  const org = `${t.short} Events`;
+  const SH = {
+    platform: ['Platform', 'Visit Engage', 'One GES app in the stores. People open it and pick their event.', 'engage'],
+    client: ['Client', org, 'The organiser’s own app. It holds all of their events.', null],
+    event: ['Event', t.short, 'An app for this one event, with its own name and icon.', null],
+    web: ['Web', `${t.short.toLowerCase()}.visit.events`, 'Nothing to install. The same app opens in a browser.', null],
+  };
+  const cur = SH[s.shell] || SH.event;
+  return html`<div class="ship">
+    <div class="ctl-seg" role="group" aria-label="How the app is shipped">${Object.entries(SH).map(([id, v]) => html`<button key=${id} class=${s.shell === id ? 'is-on' : ''} aria-pressed=${s.shell === id} onClick=${() => set({ shell: id })}>${v[0]}</button>`)}</div>
+    <div class="ship-prev" key=${s.shell}>
+      ${s.shell === 'web' ? html`<span class="ship-ico is-web"><${Globe} size=20 /></span>` : html`<span class="ship-ico"><${EventMark} theme=${s.theme} glyph=${cur[3] || undefined} size=44 /></span>`}
+      <span><strong>${cur[1]}</strong><small>${cur[2]}</small></span>
+    </div>
+    <p class="ship-note">Whichever one ships, the screens inside carry the event’s colours and logo.</p>
+  </div>`;
+}
 // Themes as a fan of small phones in perspective: the chosen one faces you.
 function ThemeDeck({ s }) {
   const ids = Object.keys(THEMES), at = ids.indexOf(s.theme);
@@ -100,11 +119,17 @@ export function BrandControls({ s, compact }) {
       ${[['configured', 'As set'], ['flip', 'Flip label'], ['neutral', 'Neutral button']].map(([id, x]) => html`<button key=${id} class=${s.fix === id ? 'is-on' : ''} aria-pressed=${s.fix === id} onClick=${() => set({ fix: id })}>${x}</button>`)}
     </div>`}
     <div class="faces">${FACES.map(([id, label]) => html`<button key=${id} class=${s.face === id ? 'is-on' : ''} aria-pressed=${s.face === id} style=${{ fontFamily: `'${id}', sans-serif` }} onClick=${() => set({ face: id })}><b>Aa</b>${label}</button>`)}</div>
-    <div class="shapes">${[['rounded', '14px'], ['pill', '99px'], ['square', '5px']].map(([id, r]) => html`<button key=${id} class=${s.shape === id ? 'is-on' : ''} aria-pressed=${s.shape === id} aria-label=${`${id} buttons`} onClick=${() => set({ shape: id })}><i style=${{ borderRadius: r, background: a.fill }}></i></button>`)}</div>`;
+    <div class="shapes">${[['rounded', '14px'], ['pill', '99px'], ['square', '5px']].map(([id, r]) => html`<button key=${id} class=${s.shape === id ? 'is-on' : ''} aria-pressed=${s.shape === id} aria-label=${`${id} buttons`} onClick=${() => set({ shape: id })}><i style=${{ borderRadius: r, background: a.fill }}></i></button>`)}</div>
+    <${ShippedAs} s=${s} t=${t} />`;
   return html`
     <section class="studio-card brandcard">
       <span class="brand-tile" style=${{ '--brand': colour, '--on-brand': a.fill === colour ? a.text : '#fff' }}><${EventMark} theme=${s.theme} size=54 /></span>
       <div><strong>${t.name}</strong><small>${t.where}</small></div>
+    </section>
+
+    <section class="studio-card">
+      <h3>Shipped as</h3>
+      <${ShippedAs} s=${s} t=${t} />
     </section>
 
     <section class="studio-card">
