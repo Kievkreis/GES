@@ -1,9 +1,10 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
-  Sparkles, Megaphone, Info, Plus, Check, X, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock,
+  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock,
 } from 'lucide-preact';
 import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn } from './ui.js';
 import { THEMES } from './themes.js';
+import { useState } from 'preact/hooks';
 import { set, toast } from './store.js';
 
 const ME = { name: 'Daniel Weber', role: 'Supply Chain Manager', company: 'Kessler Logistik', code: 'MTS-22904' };
@@ -14,8 +15,8 @@ const TABS = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'plan', label: 'My plan', icon: CalendarCheck },
   { id: 'badge', label: 'Badge', icon: IdCard, primary: true },
+  { id: 'floor', label: 'Floor plan', icon: Map },
   { id: 'recs', label: 'For you', icon: Compass },
-  { id: 'inbox', label: 'Messages', icon: MessageCircle },
 ];
 
 const SESSIONS = [
@@ -95,6 +96,12 @@ function NextUp({ s }) {
     </section>`;
   }
   return html`<section class="w w-next">
+    <svg class="stage-art" viewBox="0 0 354 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="354" height="240" fill="#101216" />
+      <g opacity=".9"><path d="M60 -10 20 240H150Z" fill="#fff" opacity=".07" /><path d="M177 -10 110 240H250Z" fill="#fff" opacity=".10" /><path d="M300 -10 220 240H354V120Z" fill="#fff" opacity=".06" /></g>
+      <rect x="112" y="58" width="130" height="70" rx="6" fill="#fff" opacity=".16" /><rect x="60" y="136" width="234" height="8" rx="4" fill="#fff" opacity=".14" />
+      <g fill="#07080A">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => html`<circle key=${i} cx=${10 + i * 37} cy=${206 + (i % 2) * 8} r="17" /><rect key=${`b${i}`} x=${-10 + i * 37} y=${218 + (i % 2) * 8} width="40" height="40" rx="14" />`)}</g>
+    </svg>
     <h2>${s.longText ? x.long : x.title}</h2>
     <p class="meta"><b class="soon">Starts in 25 min</b><span class="live"><${Check} size=11 stroke-width=3 />Booked</span></p>
     <p class="meta"><${MapPin} size=14 />${x.where}<i></i><${Footprints} size=14 />6 min walk</p>
@@ -161,46 +168,60 @@ function Dashboard({ s }) {
       </main>
     </div>`;
   }
+  const later = [['13:30', 'Meeting · Northwind Robotics', 'Stand B-214', 'Sofia Lindgren'], ['14:00', 'Cold chain, warm margins', 'Room 2A · suggested', null]];
   return html`<div class="screen scroll">
     <header class="top">
       <${EventMark} theme=${key(s)} />
       <div class="top-txt"><small>Tuesday 9 March · Day 1</small><strong>${name}</strong></div>
-      <${Avatar} name=${ME.name} size=34 />
+      <button class="bell" aria-label="2 notifications" onClick=${() => go('profile')}><${Bell} size=19 /><i></i></button>
+      <button class="me" aria-label="Your profile" onClick=${() => go('profile')}><${Avatar} name=${ME.name} size=38 /></button>
     </header>
-    <div class="stack">${widgets}</div>
+    <div class="stack">
+      <${NextUp} s=${s} />
+      <section class="w glass w-later">
+        <header><h3>Later today</h3><button class="link" onClick=${() => go('plan')}>My plan</button></header>
+        ${(s.emptyPlan && s.flow === 'arrive' ? later.slice(1) : later).map(([t, title, where, who]) => html`<button key=${t} class="later" onClick=${() => go('plan')}>
+          <time>${t}</time><span><strong>${title}</strong><small>${where}</small></span>${who ? html`<${Avatar} name=${who} size=34 />` : html`<span class="tag is-soft">Draft</span>`}</button>`)}
+      </section>
+      ${s.matchOff ? (s.reflow ? null : html`<section class="w w-hole"><${EyeOff} size=18 /><strong>People to meet</strong><span>Configured by the organiser, not included in this pass</span></section>`) : html`<section class="w glass w-meet">
+        <header><h3>People to meet</h3><button class="link" onClick=${() => go('recs')}>See all</button></header>
+        <div class="faces-row">${PEOPLE.map((p) => html`<button key=${p.id} class="face" onClick=${() => go('recs')}><${Avatar} name=${p.name} size=56 /><strong>${p.name.split(' ')[0]}</strong><small>${p.match}% match</small></button>`)}
+          <button class="face face-more" onClick=${() => go('recs')}><span>+6</span><strong>More</strong><small>for you</small></button></div>
+      </section>`}
+      <${Spotlight} s=${s} />
+    </div>
   </div>`;
 }
 
 // ---- my event plan ---------------------------------------------------------
 
+const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 function Plan({ s }) {
   const booked = s.emptyPlan ? [] : [SESSIONS[0]];
   const added = SESSIONS.filter((x) => s.planAdded.includes(x.id) && !booked.includes(x));
   const confirmed = [...booked, ...added];
   const draft = SESSIONS.filter((x) => !confirmed.includes(x) && !s.dismissed.includes(x.id));
   const add = (x) => { set({ planAdded: [...s.planAdded, x.id] }); toast(`${x.title} is now in your plan.`); };
+  const START = 630, PX = 2.3, Y = (m) => (m - START) * PX;
+  const items = [...confirmed.map((x) => ({ ...x, ok: true })), ...(s.emptyPlan ? [] : [{ id: 'mt', time: '13:30', end: '14:00', title: 'Northwind Robotics', where: 'Stand B-214 · meeting', who: 'Sofia Lindgren', ok: true }]), ...draft.map((x) => ({ ...x, ok: false }))];
+  const clash = (x) => !x.ok && confirmed.some((c) => mins(c.time) < mins(x.end) && mins(x.time) < mins(c.end));
   return html`<div class="screen scroll">
-    <header class="title"><h1>My plan</h1><span class="count">Tue 9 Mar</span></header>
-    <h3 class="sec">Booked</h3>
-    ${confirmed.length ? html`<div class="list glass">
-      ${confirmed.map((x) => html`<div key=${x.id} class="sess is-booked"><time>${x.time}<small>${x.end}</small></time><span><strong>${x.title}</strong><small>${x.where}</small></span><${Check} size=16 stroke-width=2.8 class="ok" /></div>`)}
-      ${s.emptyPlan ? null : html`<div class="sess is-booked"><time>13:30<small>14:00</small></time><span><strong>Meeting · Northwind Robotics</strong><small>Stand B-214 · accepted by Sofia Lindgren</small></span><${Check} size=16 stroke-width=2.8 class="ok" /></div>`}
-    </div>` : html`<div class="empty"><strong>Nothing booked yet</strong><span>Pick one session below. You can change your mind right up to the start.</span></div>`}
-
-    <h3 class="sec">Suggested <span class="tag is-soft">Draft, not booked</span></h3>
-    <div class="list glass">
-      ${draft.map((x) => {
-        const clash = x.id === 's2' && confirmed.some((c) => c.id === 's1');
-        return html`<div key=${x.id} class="sess is-draft">
-          <time>${x.time}<small>${x.end}</small></time>
-          <span><strong>${x.title}</strong><small>${x.where}</small>
-            ${clash ? html`<em class="clash"><${TriangleAlert} size=12 />Overlaps your 11:00 by 15 min</em>` : null}</span>
-          <button class="round add" aria-label=${`Add ${x.title} to plan`} onClick=${() => add(x)}><${Plus} size=18 /></button>
-        </div>`;
-      })}
-      ${draft.length ? null : html`<div class="empty in"><span>No more suggestions for today.</span></div>`}
+    <header class="title"><h1>My plan</h1></header>
+    <div class="daystrip" role="group" aria-label="Event day">
+      ${[['Today', 9, `${confirmed.length + (s.emptyPlan ? 0 : 1)} booked`], ['Wed', 10, 'Nothing yet'], ['Thu', 11, 'Nothing yet']].map(([d, n, c], k) => html`<button key=${d} class=${k === 0 ? 'is-on' : ''} aria-pressed=${k === 0} onClick=${() => k && toast('Only today is filled in for this concept.', 'warn')}><small>${d}</small><b>${n}</b><span>${c}</span></button>`)}
     </div>
-    <p class="foot">Suggestions never hold a seat for you. Only “Booked” items are confirmed.</p>
+    <p class="legend"><span><i class="lg-ok"></i>Booked</span><span><i class="lg-draft"></i>Suggested, not booked</span></p>
+    <div class="timerail" style=${{ height: `${Y(900)}px` }}>
+      ${[11, 12, 13, 14, 15].map((h) => html`<span key=${h} class="rail-h" style=${{ top: `${Y(h * 60)}px` }}>${h}:00</span>`)}
+      <i class="rail-now" style=${{ top: `${Y(635)}px` }}><em>10:35</em></i>
+      ${items.map((x) => html`<div key=${x.id} class=${`slot ${x.ok ? '' : 'is-pending'} ${clash(x) ? 'is-clash' : ''}`} style=${{ top: `${Y(mins(x.time))}px`, minHeight: `${(mins(x.end) - mins(x.time)) * PX}px`, ...(clash(x) ? { left: '96px' } : {}) }}>
+        ${x.who ? html`<${Avatar} name=${x.who.split(',')[0]} size=34 />` : html`<span class="slot-ico"><${x.ok ? Check : Sparkles} size=15 stroke-width=${x.ok ? 2.8 : 2} /></span>`}
+        <span class="slot-txt"><strong>${x.title}</strong><small>${x.time}–${x.end} · ${x.where}</small>${clash(x) ? html`<em class="clash"><${TriangleAlert} size=12 />Overlaps your booking</em>` : null}</span>
+        ${x.ok ? null : html`<button class="round add" aria-label=${`Add ${x.title} to plan`} onClick=${() => add(x)}><${Plus} size=17 /></button>`}
+      </div>`)}
+    </div>
+    ${confirmed.length || !s.emptyPlan ? null : html`<p class="foot">Nothing booked yet. Tap + on a suggestion to add it.</p>`}
+    <p class="foot">Suggestions never hold a seat for you. Only booked items are confirmed.</p>
   </div>`;
 }
 
@@ -215,8 +236,8 @@ function Recs({ s }) {
     <section class="w w-spot"><span class="tag"><${Megaphone} size=11 />Promoted</span><strong>Northwind Robotics</strong><small>Paid placement by the exhibitor · Stand B-214</small></section>
     <h3 class="sec">Recommended</h3>
     ${items.map((x) => html`<article key=${x.id} class="rec glass">
-      <div class="rec-top"><strong>${x.title}</strong><span class="pct">${x.match}% match</span></div>
-      <small>${x.kind} · ${x.sub}</small>
+      <div class="rec-head">${x.kind === 'Person' ? html`<${Avatar} name=${x.title} size=52 />` : html`<span class="rec-time"><b>${x.time}</b><small>${x.end}</small></span>`}
+        <span class="rec-txt"><strong>${x.title}</strong><small>${x.kind === 'Person' ? x.sub : `${x.where} · ${x.who}`}</small></span><span class="pct">${x.match}%</span></div>
       <p class="why"><${Sparkles} size=13 /><span>${x.why.startsWith('Similar') ? x.why : html`You picked <b>${x.why}</b> at registration`}</span></p>
       <div class="rec-act">
         <button class="btn-quiet" onClick=${() => toast(x.kind === 'Session' ? 'Added to your plan as a draft.' : 'Connection request sent.')}>${x.kind === 'Session' ? 'Add to plan' : 'Connect'}</button>
@@ -257,14 +278,72 @@ function Route() {
       <g class="labels"><text x="20" y="34">Hall 1</text><text x="152" y="34">Hall 2</text><text x="252" y="34">Hall 3</text><text x="20" y="134">Hall 4</text><text x="182" y="134">Registration</text></g>
       <path class="route" d="M286 70V100H68V62" /><circle class="here" cx="286" cy="70" r="6" /><g class="pin" transform="translate(68 50)"><path d="M0 12C-7 3-9-1-9-5a9 9 0 0 1 18 0c0 4-2 8-9 17z" /><circle r="3" cy="-5" /></g>
     </svg>
-    <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ route: false })}>Close</button><button class="btn" onClick=${() => { set({ route: false }); toast('Opens the full floor plan.'); }}><${Map} size=18 />Open floor plan</button></div>
+    <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ route: false })}>Close</button><button class="btn" onClick=${() => { set({ route: false }); go('floor'); }}><${Map} size=18 />Open floor plan</button></div>
+  </div>`;
+}
+
+// ---- floor plan: an isometric model you can tap -----------------------------
+const HALLS = [
+  { id: 'h1', name: 'Hall 1', sub: 'Main stage', x: 0, y: 0, w: 4, d: 3, h: 22, on: 'Factories that fix themselves · 11:00', walk: 6 },
+  { id: 'h2', name: 'Hall 2', sub: 'Rooms 2A, 4B', x: 4.4, y: 0, w: 2.6, d: 3, h: 14, on: 'Telemetry without the noise · 11:30', walk: 4 },
+  { id: 'h3', name: 'Hall 3', sub: 'Exhibitors B', x: 7.4, y: 0, w: 2.6, d: 3, h: 14, on: 'Northwind Robotics · stand B-214', walk: 2 },
+  { id: 'h4', name: 'Hall 4', sub: 'Exhibitors A', x: 0, y: 3.7, w: 5, d: 3, h: 12, on: '86 exhibitors', walk: 5 },
+  { id: 'rg', name: 'Registration', sub: 'Entrance, coats', x: 5.4, y: 3.7, w: 4.6, d: 3, h: 7, on: 'You are here', walk: 0 },
+];
+const U = 19.5, iso = (x, y, z = 0) => [174 + (x - y) * 0.87 * U, 62 + (x + y) * 0.5 * U - z];
+const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+function Floor({ s }) {
+  const [sel, setSel] = useState('h1');
+  const cur = HALLS.find((h) => h.id === sel);
+  const here = iso(7.6, 3.35), route = [iso(7.6, 3.35), iso(cur.x + cur.w / 2, 3.35), iso(cur.x + cur.w / 2, cur.y + cur.d)];
+  const pin = iso(cur.x + cur.w / 2, cur.y + cur.d / 2, cur.h);
+  return html`<div class="screen scroll">
+    <header class="title"><h1>Floor plan</h1><span class="count">Level 0</span></header>
+    <div class="floor glass">
+      <svg viewBox="0 0 360 250" role="img" aria-label=${`Venue model. ${cur.name} selected.`}>
+        <polygon class="fl-ground" points=${pts([iso(-0.6, -0.6), iso(10.6, -0.6), iso(10.6, 7.3), iso(-0.6, 7.3)])} />
+        ${sel === 'rg' ? null : html`<polyline class="fl-route" points=${pts(route)} />`}
+        ${[...HALLS].sort((a, b) => a.x + a.y - (b.x + b.y)).map((h) => { const on = h.id === sel; return html`<g key=${h.id} class=${`fl-hall ${on ? 'is-on' : ''}`} onClick=${() => setSel(h.id)}>
+          <polygon class="fl-left" points=${pts([iso(h.x, h.y + h.d, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x + h.w, h.y + h.d), iso(h.x, h.y + h.d)])} />
+          <polygon class="fl-right" points=${pts([iso(h.x + h.w, h.y, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x + h.w, h.y + h.d), iso(h.x + h.w, h.y)])} />
+          <polygon class="fl-top" points=${pts([iso(h.x, h.y, h.h), iso(h.x + h.w, h.y, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x, h.y + h.d, h.h)])} />
+          <text x=${iso(h.x + h.w / 2, h.y + h.d / 2, h.h)[0]} y=${iso(h.x + h.w / 2, h.y + h.d / 2, h.h)[1] + 3}>${h.name}</text></g>`; })}
+        <g class="fl-here" transform=${`translate(${here[0]} ${here[1]})`}><circle r="9" /><circle r="4" /></g>
+        ${sel === 'rg' ? null : html`<g class="fl-pin" style=${{ transform: `translate(${pin[0]}px, ${pin[1] - 30}px)` }}><path d="M0 14C-8 4-10 0-10-5a10 10 0 0 1 20 0c0 5-2 9-10 19z" /><circle r="3.500" cy="-5" /></g>`}
+      </svg>
+    </div>
+    <div class="hallchips" role="group" aria-label="Halls">${HALLS.map((h) => html`<button key=${h.id} class=${h.id === sel ? 'is-on' : ''} aria-pressed=${h.id === sel} onClick=${() => setSel(h.id)}>${h.name}</button>`)}</div>
+    <div class="row glass hallinfo">
+      <span class="row-ico"><${cur.walk ? Footprints : MapPin} size=18 /></span>
+      <span class="row-txt"><strong>${cur.name} · ${cur.sub}</strong><small>${cur.on}</small></span>
+      ${cur.walk ? html`<span class="walk"><b>${cur.walk}</b> min</span>` : null}
+    </div>
+    <p class="foot">A concept view on top of the existing map. The map engine itself is not being redesigned.</p>
+  </div>`;
+}
+
+function Profile({ s }) {
+  const notes = [[AtSign, 'Sofia Lindgren mentioned you', '“Daniel, bring the pallet specs to 13:30.”', '09:58', 'Sofia Lindgren'], [CalendarClock, 'Meeting accepted', 'Northwind Robotics · 13:30 at stand B-214', '09:41', null], [Megaphone, 'From the organiser', 'Doors are open. Coat check is by Hall 1.', '08:40', null]];
+  return html`<div class="screen scroll">
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('home')}><${ChevronLeft} size=20 /></button><button class="round glass" aria-label="Settings" onClick=${() => toast('Settings are outside this concept.', 'warn')}><${Settings2} size=18 /></button></header>
+    <div class="who"><${Avatar} name=${ME.name} size=84 /><h1>${ME.name}</h1><span>${ME.role} · ${ME.company}</span></div>
+    <h3 class="sec">Notifications <span class="tag">2 new</span></h3>
+    <div class="list glass">${notes.map(([I, t, d, at, who], k) => html`<button key=${t} class="lead" onClick=${() => go(k === 1 ? 'plan' : 'inbox')}>
+      ${who ? html`<${Avatar} name=${who} />` : html`<span class="row-ico"><${I} size=18 /></span>`}
+      <span class="lead-txt"><strong>${t}${k < 2 ? html`<i class="unread"></i>` : null}</strong><small>${d}</small></span><span class="pct">${at}</span></button>`)}</div>
+    <h3 class="sec">You</h3>
+    <div class="list glass">
+      <button class="lead" onClick=${() => go('inbox')}><span class="row-ico"><${MessageCircle} size=18 /></span><span class="lead-txt"><strong>Messages</strong><small>1 unread</small></span><${ChevronRight} size=18 /></button>
+      <button class="lead" onClick=${() => go('interests')}><span class="row-ico"><${Sparkles} size=18 /></span><span class="lead-txt"><strong>Interests</strong><small>${s.interests.join(', ') || 'None chosen'}</small></span><${ChevronRight} size=18 /></button>
+      <button class="lead" onClick=${() => go('badge')}><span class="row-ico"><${IdCard} size=18 /></span><span class="lead-txt"><strong>Badge</strong><small>${ME.code}</small></span><${ChevronRight} size=18 /></button>
+    </div>
   </div>`;
 }
 
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
-    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox }[s.aScreen];
+    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile }[s.aScreen];
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />

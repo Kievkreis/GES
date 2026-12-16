@@ -161,7 +161,7 @@ function LeadRow({ l }) {
     <${Avatar} name=${l.name} ring=${l.rating} />
     <span class="lead-txt">
       <strong>${l.name}${l.followUp ? html`<${Flag} size=12 class="flag" />` : null}</strong>
-      <small>${l.details === 'pending' ? 'Contact details arrive after sync' : `${l.role} · ${l.company}`}</small>
+      <small>${l.details === 'pending' ? 'Contact details arrive after sync' : html`${l.role} · <b>${l.company}</b>`}</small>
     </span>
     <${SyncChip} sync=${l.sync} />
   </button>`;
