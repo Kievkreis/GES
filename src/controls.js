@@ -4,6 +4,7 @@
 //   arrive -> a timeline of the attendee's first minutes
 import { Wifi, WifiOff, Smartphone, Monitor, Power, Check as Tick, ChevronRight } from 'lucide-preact';
 import { html, EventMark } from './ui.js';
+import { useRef } from 'preact/hooks';
 import { set, get, setNet, relaunch } from './store.js';
 import { THEMES, resolveAction } from './themes.js';
 
@@ -64,9 +65,17 @@ const HUES = [12, 38, 150, 205, 262, 330];
 // Themes as a fan of small phones in perspective: the chosen one faces you.
 function ThemeDeck({ s }) {
   const ids = Object.keys(THEMES), at = ids.indexOf(s.theme);
-  return html`<div class="deck" role="group" aria-label="Event theme">
+  const pick = (id) => set({ theme: id, tint: null, hue: null });
+  const step = (n) => { const j = Math.max(0, Math.min(ids.length - 1, at + n)); if (j !== at) pick(ids[j]); };
+  // Drag sideways or scroll over the deck to turn it.
+  const drag = useRef(null), moved = useRef(false), wheelAt = useRef(0);
+  const down = (e) => { drag.current = e.clientX; moved.current = false; };
+  const move = (e) => { if (drag.current == null) return; const dx = e.clientX - drag.current; if (Math.abs(dx) > 34) { step(dx < 0 ? 1 : -1); drag.current = e.clientX; moved.current = true; } };
+  const wheel = (e) => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) < 6) return; e.preventDefault(); if (Date.now() - wheelAt.current > 320) { step(d > 0 ? 1 : -1); wheelAt.current = Date.now(); } };
+  return html`<div class="deck" role="group" aria-label="Event theme" tabindex="0" onPointerDown=${down} onPointerMove=${move} onPointerUp=${() => { drag.current = null; }} onPointerLeave=${() => { drag.current = null; }} onWheel=${wheel}
+    onKeyDown=${(e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.stopPropagation(); step(d); } }}>
     ${ids.map((id, i) => { const th = THEMES[id], d = i - at; return html`<button key=${id} class=${`deck-card ${d === 0 ? 'is-on' : ''}`} aria-pressed=${d === 0} aria-label=${`${th.name} theme`}
-      style=${{ '--d': d, '--ad': Math.abs(d), zIndex: 5 - Math.abs(d) }} onClick=${() => set({ theme: id, tint: null, hue: null })}>
+      style=${{ '--d': d, '--ad': Math.abs(d), zIndex: 5 - Math.abs(d) }} onClick=${() => { if (!moved.current) pick(id); }}>
       <span class="dk" style=${{ background: th.bg, color: th.scheme === 'dark' ? '#fff' : '#16181D', '--brand': th.brand, '--on-brand': '#fff', '--a': th.action }}>
         <span class="dk-top"><${EventMark} theme=${id} size=20 /><i></i></span>
         <span class="dk-hero"><i></i><i></i><b></b></span>
@@ -91,13 +100,11 @@ export function BrandControls({ s, compact }) {
       ${[['configured', 'As set'], ['flip', 'Flip label'], ['neutral', 'Neutral button']].map(([id, x]) => html`<button key=${id} class=${s.fix === id ? 'is-on' : ''} aria-pressed=${s.fix === id} onClick=${() => set({ fix: id })}>${x}</button>`)}
     </div>`}
     <div class="faces">${FACES.map(([id, label]) => html`<button key=${id} class=${s.face === id ? 'is-on' : ''} aria-pressed=${s.face === id} style=${{ fontFamily: `'${id}', sans-serif` }} onClick=${() => set({ face: id })}><b>Aa</b>${label}</button>`)}</div>
-    <div class="shapes">${[['rounded', '14px'], ['pill', '99px'], ['square', '5px']].map(([id, r]) => html`<button key=${id} class=${s.shape === id ? 'is-on' : ''} aria-pressed=${s.shape === id} aria-label=${`${id} buttons`} onClick=${() => set({ shape: id })}><i style=${{ borderRadius: r, background: a.fill }}></i></button>`)}</div>
-    <${Seg} label="Shipped as" value=${s.shell} onPick=${(shell) => set({ shell })} options=${[['platform', 'Platform'], ['client', 'Client'], ['event', 'Event'], ['web', 'Web']]} />`;
+    <div class="shapes">${[['rounded', '14px'], ['pill', '99px'], ['square', '5px']].map(([id, r]) => html`<button key=${id} class=${s.shape === id ? 'is-on' : ''} aria-pressed=${s.shape === id} aria-label=${`${id} buttons`} onClick=${() => set({ shape: id })}><i style=${{ borderRadius: r, background: a.fill }}></i></button>`)}</div>`;
   return html`
     <section class="studio-card brandcard">
       <span class="brand-tile" style=${{ '--brand': colour, '--on-brand': a.fill === colour ? a.text : '#fff' }}><${EventMark} theme=${s.theme} size=54 /></span>
       <div><strong>${t.name}</strong><small>${t.where}</small></div>
-      <${Seg} label="Shipped as" value=${s.shell} onPick=${(shell) => set({ shell })} options=${[['platform', 'Platform'], ['client', 'Client'], ['event', 'Event'], ['web', 'Web']]} />
     </section>
 
     <section class="studio-card">
@@ -128,14 +135,6 @@ export function BrandControls({ s, compact }) {
       <h3>Typography and buttons</h3>
       <div class="faces">${FACES.map(([id, label]) => html`<button key=${id} class=${s.face === id ? 'is-on' : ''} aria-pressed=${s.face === id} style=${{ fontFamily: `'${id}', sans-serif` }} onClick=${() => set({ face: id })}><b>Aa</b>${label}</button>`)}</div>
       <div class="shapes">${[['rounded', '14px'], ['pill', '99px'], ['square', '5px']].map(([id, r]) => html`<button key=${id} class=${s.shape === id ? 'is-on' : ''} aria-pressed=${s.shape === id} aria-label=${`${id} buttons`} onClick=${() => set({ shape: id })}><i style=${{ borderRadius: r, background: a.fill }}></i></button>`)}</div>
-    </section>
-
-    <section class="studio-card">
-      <h3>Layout</h3>
-      <${Seg} value=${s.device} onPick=${(device) => set({ device, aScreen: 'home', route: false })} options=${[['phone', 'Phone', Smartphone], ['desktop', 'Desktop', Monitor]]} />
-      <${Check} on=${s.matchOff} onFlip=${() => set({ matchOff: !s.matchOff })} hint="Configured, but not in this pass">Hide matchmaking<//>
-      <${Check} on=${s.reflow} onFlip=${() => set({ reflow: !s.reflow })}>Close the gap automatically<//>
-      <${Check} on=${s.longText} onFlip=${() => set({ longText: !s.longText })}>Long names<//>
     </section>`;
 }
 

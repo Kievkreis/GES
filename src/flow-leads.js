@@ -214,7 +214,7 @@ function Enrich({ l, compact, onRate }) {
   return html`<div class="enrich">
     <div class="rate" role="group" aria-label="Lead rating">
       ${RATING.map((r) => html`<button key=${r.id} class=${`rate-${r.id} ${l.rating === r.id ? 'is-on' : ''}`} aria-pressed=${l.rating === r.id}
-        onClick=${(e) => { if (l.rating !== r.id) { wash(e, r.id); onRate?.(r.id, e.currentTarget); } patchLead(l.id, { rating: l.rating === r.id ? null : r.id }); }}><${r.icon} size=15 />${r.label}</button>`)}
+        onClick=${(e) => { if (l.rating !== r.id) onRate?.(r.id, e.currentTarget); patchLead(l.id, { rating: l.rating === r.id ? null : r.id }); }}><${r.icon} size=15 />${r.label}</button>`)}
     </div>
     <button class=${`toggle ${l.followUp ? 'is-on' : ''}`} aria-pressed=${l.followUp} onClick=${() => patchLead(l.id, { followUp: !l.followUp })}>
       <${l.followUp ? BellRing : Bell} size=16 /><span>Follow up<small>${l.followUp ? 'Reminder set. You own the next step' : 'Remind me so it isn’t lost in the list'}</small></span><i class="sw"></i>
@@ -225,6 +225,12 @@ function Enrich({ l, compact, onRate }) {
       ${compact ? null : html`<span class="note-more"><${Mic} size=16 /><${Camera} size=16 /></span>`}
     </label>
   </div>`;
+}
+
+function RateCard({ l }) {
+  const wave = useRef(null), [tone, setTone] = useState('hot');
+  const rate = (id, el) => { setTone(id); setTimeout(() => { try { wave.current?.play?.({ source: el }); } catch (e) { /* decoration only */ } }, 60); };
+  return html`<${DistortionWave} ref=${wave} type="center" palette=${TONE[tone]} cornerRadius=${26} className="card glass card-wave"><div class="card-in"><${Enrich} l=${l} onRate=${rate} /></div><//>`;
 }
 
 function Lead({ s }) {
@@ -240,7 +246,7 @@ function Lead({ s }) {
     ${l.details === 'pending' ? html`<div class="callout"><${Smartphone} size=16 /><span><strong>Saved on this phone.</strong> The badge only carries a name and ID. Role, company and email fill in once you’re back online.</span></div>` : null}
     ${l.sync === 'error' ? html`<button class="callout is-warn" onClick=${retrySync}><${CircleAlert} size=16 /><span><strong>Not synced yet.</strong> Nothing is lost. Tap to try again.</span></button>` : null}
     <div class="card glass"><${Fields} l=${l} /></div>
-    <div class="card glass"><${Enrich} l=${l} /></div>
+    <${RateCard} l=${l} />
     <h3 class="sec">Interactions <span class="count">${l.interactions.length}</span></h3>
     <ol class="timeline glass">
       ${l.interactions.map((i, k) => html`<li key=${k}><time>${i.at}</time><span><strong>${i.by}</strong>${i.what}</span></li>`)}
@@ -288,7 +294,7 @@ function ResultSheet({ s }) {
   // Rating a lead sends a wave of that colour from the pressed button across the sheet.
   const wave = useRef(null), [tone, setTone] = useState('hot');
   const rate = (id, el) => { setTone(id); setTimeout(() => { try { wave.current?.play?.({ source: el }); } catch (e) { /* decoration only */ } }, 60); };
-  return html`<${DistortionWave} ref=${wave} type="center" palette=${TONE[tone]} cornerRadius=${40} className="sheet" role="dialog" aria-label="Scan result"><div class="sheet-in">
+  return html`<${DistortionWave} ref=${wave} type="center" palette=${TONE[tone]} cornerRadius=${40} className="sheet sheet-wave" role="dialog" aria-label="Scan result"><div class="sheet-in">
     <span class="grab"></span>
     <div class="sheet-head">
       <div class=${`state ${l.sync === 'synced' ? 'state-ok' : 'state-local'}`}>${l.sync === 'synced' ? html`<${Check} size=18 stroke-width=3 />` : html`<${Smartphone} size=17 stroke-width=2.4 />`}</div>

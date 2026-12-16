@@ -12,13 +12,12 @@ import { Controls, BrandControls, nextMoment, STORY } from './controls.js';
 const FLOWS = [
   { id: 'leads', n: '1', label: 'Lead capture onsite', who: 'A morning at the stand' },
   { id: 'brand', n: '2', label: 'Branding and layout', who: 'White-label studio' },
-  { id: 'arrive', n: '3', label: 'First minutes onsite', who: 'An attendee’s first half hour' },
 ];
 
 const pickFlow = (flow) => set({ flow, step: -1, aScreen: flow === 'brand' ? 'home' : 'signin', lScreen: flow === 'leads' ? 'home' : 'home', result: null, device: 'phone', toast: null, route: false, drawer: null });
 
 function Shell({ s }) {
-  if (s.flow !== 'brand') return null;
+  return null; // packaging options are out of the concept for now
   const t = THEMES[s.theme];
   const shells = {
     platform: ['VE', 'Visit Engage', 'Platform app, event chosen after sign-in', '#16181D'],
@@ -76,7 +75,6 @@ function App() {
       if (e.target.tagName === 'INPUT') return;
       if (e.key === '1') pickFlow('leads');
       if (e.key === '2') pickFlow('brand');
-      if (e.key === '3') pickFlow('arrive');
       if (e.key === 'r') resetFlow();
       if (e.key === 'ArrowRight') nextMoment();
       if (e.key === 'o' && s.flow === 'leads') setNet(s.net === 'online' ? 'offline' : 'online');
@@ -96,7 +94,7 @@ function App() {
         return;
       }
       r.style.removeProperty('--ah');
-      const top = s.flow === 'brand' ? 70 : 0;
+      const top = 0;
       r.style.setProperty('--k', Math.min(1, (c.clientHeight - top) / 864, c.clientWidth / 410).toFixed(3));
       r.style.setProperty('--kd', Math.min(1, (c.clientHeight - top) / 690, c.clientWidth / 1080).toFixed(3));
     };

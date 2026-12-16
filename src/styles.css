@@ -889,9 +889,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .sheet .person strong { font-size: 17px; letter-spacing: -.01em; } .sheet .person small:last-of-type, .lead-txt small b { font-weight: 500; }
 .lead-txt strong { font-size: 15.5px; }
 /* the result sheet is a wave surface: layout and fill move to the inner view */
-.sheet { padding: 0; display: block; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -24px 60px -20px rgba(0,0,0,.5); }
+.sheet.sheet-wave { padding: 0; display: block; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -24px 60px -20px rgba(0,0,0,.5); }
 .sheet-in { display: grid; gap: 16px; padding: 12px 18px 22px; background: #FAFAF9; border-radius: inherit; }
-.sheet > *:not(.ratewash) { position: static; z-index: auto; } .sheet canvas { position: absolute; }
+.sheet.sheet-wave > * { position: static; z-index: auto; } .sheet.sheet-wave canvas { position: absolute; }
 .toggle.is-on > svg { fill: none; }
 /* next-up card: a glass panel floats over the stage picture */
 .w-next:not(.is-empty) { padding: 10px; min-height: 330px; } .w-next:not(.is-empty)::after { background: linear-gradient(180deg, rgba(12,14,18,.05), rgba(12,14,18,.3)); }
@@ -952,3 +952,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .deck { height: 228px; } .deck-card { left: 50%; margin-left: -56px; } .studio-sheet .deck { overflow: hidden; margin: 0 -18px; }
 .rec-act .btn-quiet { display: inline-flex; align-items: center; gap: 7px; }
 .studio-sheet > * { flex: none; }
+
+/* nothing in a scrolling screen is squeezed: it scrolls instead */
+.screen.scroll > * { flex-shrink: 0; }
+/* lead page: the rating card is a wave surface too */
+.card.card-wave { padding: 0; overflow: hidden; } .card.card-wave > * { position: static; } .card.card-wave canvas { position: absolute; } .card-in { padding: 20px; background: var(--surface); border-radius: inherit; }
+/* banner: one action */
+.w-next:not(.is-empty) .w-actions { display: grid; grid-template-columns: 1fr; } .w-next:not(.is-empty) .w-actions .btn { width: 100%; }
+/* theme deck can be dragged and scrolled */
+.deck { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .deck:active { cursor: grabbing; }
+/* session recommendation: a small cover with the time on it */
+.rec-cover { position: relative; height: 92px; margin: -8px -8px 14px; border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--brand) 14%, var(--well)); color: var(--brand); }
+.rec-cover > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .rec-cover path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; } .rec-cover path.fillp { fill: currentColor; stroke: none; opacity: .16; }
+.rec-when { position: absolute; left: 10px; bottom: 10px; height: 30px; padding: 0 12px; border-radius: 99px; background: var(--surface); color: var(--ink); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; } .rec-when b { font-weight: 600; }
+.rec-room { position: absolute; right: 10px; bottom: 10px; height: 30px; padding: 0 12px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 78%, transparent); color: var(--surface); font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; backdrop-filter: blur(8px); }
+.rec-head.is-session { grid-template-columns: 1fr auto; }
