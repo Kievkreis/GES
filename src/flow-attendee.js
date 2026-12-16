@@ -1,6 +1,6 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
-  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock,
+  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical,
 } from 'lucide-preact';
 import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn } from './ui.js';
 import { THEMES } from './themes.js';
@@ -10,6 +10,8 @@ import { set, toast } from './store.js';
 const ME = { name: 'Daniel Weber', role: 'Supply Chain Manager', company: 'Kessler Logistik', code: 'MTS-22904' };
 const key = (s) => (s.flow === 'arrive' ? 'meridian' : s.theme);
 const go = (aScreen) => set({ aScreen });
+const PHOTOS = ['men/75', 'men/46', 'men/22'];
+const Me = ({ s, size }) => html`<${Avatar} name=${ME.name} size=${size} face=${PHOTOS[s.photo || 0]} />`;
 
 const TABS = [
   { id: 'home', label: 'Home', icon: House },
@@ -20,7 +22,7 @@ const TABS = [
 ];
 
 const SESSIONS = [
-  { id: 's1', time: '11:00', end: '11:45', title: 'Factories that fix themselves', long: 'Factories that fix themselves: predictive maintenance across multi-site operations in regulated industries', where: 'Hall 1 · Main stage', who: 'Ingrid Sørensen, Volta Works', why: 'Warehouse robotics', match: 91 },
+  { id: 's1', time: '11:00', end: '11:45', title: 'Robots on the warehouse floor', long: 'Robots on the warehouse floor: what three years of mixed fleets taught us about uptime, safety and staffing', where: 'Hall 1 · Main stage', who: 'Ingrid Sørensen, Volta Works', why: 'Warehouse robotics', match: 91 },
   { id: 's2', time: '11:30', end: '12:15', title: 'Telemetry without the noise', long: 'Telemetry without the noise: what fleet data is actually worth keeping', where: 'Room 4B', who: 'Rahul Menon, Kestrel Fleet', why: 'Fleet telemetry', match: 84 },
   { id: 's3', time: '14:00', end: '14:40', title: 'Cold chain, warm margins', long: 'Cold chain, warm margins: running temperature-controlled logistics profitably', where: 'Room 2A', who: 'Marta Kowalczyk, Brava Foods', why: 'Similar attendees saved this', match: 76 },
 ];
@@ -102,12 +104,14 @@ function NextUp({ s }) {
       <rect x="112" y="58" width="130" height="70" rx="6" fill="#fff" opacity=".16" /><rect x="60" y="136" width="234" height="8" rx="4" fill="#fff" opacity=".14" />
       <g fill="#07080A">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => html`<circle key=${i} cx=${10 + i * 37} cy=${206 + (i % 2) * 8} r="17" /><rect key=${`b${i}`} x=${-10 + i * 37} y=${218 + (i % 2) * 8} width="40" height="40" rx="14" />`)}</g>
     </svg>
+    <div class="next-glass">
     <h2>${s.longText ? x.long : x.title}</h2>
     <p class="meta"><b class="soon">Starts in 25 min</b><span class="live"><${Check} size=11 stroke-width=3 />Booked</span></p>
     <p class="meta"><${MapPin} size=14 />${x.where}<i></i><${Footprints} size=14 />6 min walk</p>
     <div class="w-actions">
       <button class="btn" onClick=${() => set({ route: true })}><${Map} size=18 />Take me there</button>
       <button class="btn-quiet" onClick=${() => go('plan')}>My plan</button>
+    </div>
     </div>
   </section>`;
 }
@@ -174,7 +178,7 @@ function Dashboard({ s }) {
       <${EventMark} theme=${key(s)} />
       <div class="top-txt"><small>Tuesday 9 March · Day 1</small><strong>${name}</strong></div>
       <button class="bell" aria-label="2 notifications" onClick=${() => go('profile')}><${Bell} size=19 /><i></i></button>
-      <button class="me" aria-label="Your profile" onClick=${() => go('profile')}><${Avatar} name=${ME.name} size=38 /></button>
+      <button class="me" aria-label="Your profile" onClick=${() => go('profile')}><${Me} s=${s} size=38 /></button>
     </header>
     <div class="stack">
       <${NextUp} s=${s} />
@@ -196,31 +200,41 @@ function Dashboard({ s }) {
 // ---- my event plan ---------------------------------------------------------
 
 const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+const LATER = [
+  [{ id: 'w1', time: '11:15', end: '12:00', title: 'Picking with mixed fleets', where: 'Room 4B', ok: true },
+   { id: 'w2', time: '12:30', end: '13:00', title: 'Kestrel Fleet', where: 'Stand C-108 · meeting', who: 'Kenji Arai', ok: true },
+   { id: 'w3', time: '14:00', end: '14:45', title: 'Customs after 2027', where: 'Hall 2 · Forum', ok: false }],
+  [{ id: 't1', time: '11:00', end: '11:40', title: 'Closing keynote', where: 'Hall 1 · Main stage', ok: true },
+   { id: 't2', time: '13:00', end: '13:45', title: 'Buyers’ roundtable: cold chain', where: 'Room 2A', ok: false }],
+];
+
 function Plan({ s }) {
   const booked = s.emptyPlan ? [] : [SESSIONS[0]];
   const added = SESSIONS.filter((x) => s.planAdded.includes(x.id) && !booked.includes(x));
   const confirmed = [...booked, ...added];
   const draft = SESSIONS.filter((x) => !confirmed.includes(x) && !s.dismissed.includes(x.id));
   const add = (x) => { set({ planAdded: [...s.planAdded, x.id] }); toast(`${x.title} is now in your plan.`); };
+  const [day, setDay] = useState(0);
   const START = 630, PX = 2.3, Y = (m) => (m - START) * PX;
   const items = [...confirmed.map((x) => ({ ...x, ok: true })), ...(s.emptyPlan ? [] : [{ id: 'mt', time: '13:30', end: '14:00', title: 'Northwind Robotics', where: 'Stand B-214 · meeting', who: 'Sofia Lindgren', ok: true }]), ...draft.map((x) => ({ ...x, ok: false }))];
+  const later = day ? LATER[day - 1] : null, shown = later || items;
   const clash = (x) => !x.ok && confirmed.some((c) => mins(c.time) < mins(x.end) && mins(x.time) < mins(c.end));
   return html`<div class="screen scroll">
     <header class="title"><h1>My plan</h1></header>
     <div class="daystrip" role="group" aria-label="Event day">
-      ${[['Today', 9, `${confirmed.length + (s.emptyPlan ? 0 : 1)} booked`], ['Wed', 10, 'Nothing yet'], ['Thu', 11, 'Nothing yet']].map(([d, n, c], k) => html`<button key=${d} class=${k === 0 ? 'is-on' : ''} aria-pressed=${k === 0} onClick=${() => k && toast('Only today is filled in for this concept.', 'warn')}><small>${d}</small><b>${n}</b><span>${c}</span></button>`)}
+      ${[['Today', 9, `${confirmed.length + (s.emptyPlan ? 0 : 1)} booked`], ['Wed', 10, '2 booked'], ['Thu', 11, '1 booked']].map(([d, n, c], k) => html`<button key=${d} class=${k === day ? 'is-on' : ''} aria-pressed=${k === day} onClick=${() => setDay(k)}><small>${d}</small><b>${n}</b><span>${c}</span></button>`)}
     </div>
     <p class="legend"><span><i class="lg-ok"></i>Booked</span><span><i class="lg-draft"></i>Suggested, not booked</span></p>
-    <div class="timerail" style=${{ height: `${Y(900)}px` }}>
+    <div class="timerail" key=${day} style=${{ height: `${Y(900)}px` }}>
       ${[11, 12, 13, 14, 15].map((h) => html`<span key=${h} class="rail-h" style=${{ top: `${Y(h * 60)}px` }}>${h}:00</span>`)}
-      <i class="rail-now" style=${{ top: `${Y(635)}px` }}><em>10:35</em></i>
-      ${items.map((x) => html`<div key=${x.id} class=${`slot ${x.ok ? '' : 'is-pending'} ${clash(x) ? 'is-clash' : ''}`} style=${{ top: `${Y(mins(x.time))}px`, minHeight: `${(mins(x.end) - mins(x.time)) * PX}px`, ...(clash(x) ? { left: '96px' } : {}) }}>
+      ${day ? null : html`<i class="rail-now" style=${{ top: `${Y(635)}px` }}><em>10:35</em></i>`}
+      ${shown.map((x) => html`<div key=${x.id} class=${`slot ${x.ok ? '' : 'is-pending'} ${clash(x) ? 'is-clash' : ''}`} style=${{ top: `${Y(mins(x.time))}px`, minHeight: `${(mins(x.end) - mins(x.time)) * PX}px`, ...(clash(x) ? { left: '96px' } : {}) }}>
         ${x.who ? html`<${Avatar} name=${x.who.split(',')[0]} size=34 />` : html`<span class="slot-ico"><${x.ok ? Check : Sparkles} size=15 stroke-width=${x.ok ? 2.8 : 2} /></span>`}
         <span class="slot-txt"><strong>${x.title}</strong><small>${x.time}–${x.end} · ${x.where}</small>${clash(x) ? html`<em class="clash"><${TriangleAlert} size=12 />Overlaps your booking</em>` : null}</span>
-        ${x.ok ? null : html`<button class="round add" aria-label=${`Add ${x.title} to plan`} onClick=${() => add(x)}><${Plus} size=17 /></button>`}
+        ${x.ok ? null : html`<button class="round add" aria-label=${`Add ${x.title} to plan`} onClick=${() => (later ? toast(`${x.title} is now in your plan.`) : add(x))}><${Plus} size=17 /></button>`}
       </div>`)}
     </div>
-    ${confirmed.length || !s.emptyPlan ? null : html`<p class="foot">Nothing booked yet. Tap + on a suggestion to add it.</p>`}
+    ${day || confirmed.length || !s.emptyPlan ? null : html`<p class="foot">Nothing booked yet. Tap + on a suggestion to add it.</p>`}
     <p class="foot">Suggestions never hold a seat for you. Only booked items are confirmed.</p>
   </div>`;
 }
@@ -284,7 +298,7 @@ function Route() {
 
 // ---- floor plan: an isometric model you can tap -----------------------------
 const HALLS = [
-  { id: 'h1', name: 'Hall 1', sub: 'Main stage', x: 0, y: 0, w: 4, d: 3, h: 22, on: 'Factories that fix themselves · 11:00', walk: 6 },
+  { id: 'h1', name: 'Hall 1', sub: 'Main stage', x: 0, y: 0, w: 4, d: 3, h: 22, on: 'Robots on the warehouse floor · 11:00', walk: 6 },
   { id: 'h2', name: 'Hall 2', sub: 'Rooms 2A, 4B', x: 4.4, y: 0, w: 2.6, d: 3, h: 14, on: 'Telemetry without the noise · 11:30', walk: 4 },
   { id: 'h3', name: 'Hall 3', sub: 'Exhibitors B', x: 7.4, y: 0, w: 2.6, d: 3, h: 14, on: 'Northwind Robotics · stand B-214', walk: 2 },
   { id: 'h4', name: 'Hall 4', sub: 'Exhibitors A', x: 0, y: 3.7, w: 5, d: 3, h: 12, on: '86 exhibitors', walk: 5 },
@@ -325,8 +339,8 @@ function Floor({ s }) {
 function Profile({ s }) {
   const notes = [[AtSign, 'Sofia Lindgren mentioned you', '“Daniel, bring the pallet specs to 13:30.”', '09:58', 'Sofia Lindgren'], [CalendarClock, 'Meeting accepted', 'Northwind Robotics · 13:30 at stand B-214', '09:41', null], [Megaphone, 'From the organiser', 'Doors are open. Coat check is by Hall 1.', '08:40', null]];
   return html`<div class="screen scroll">
-    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('home')}><${ChevronLeft} size=20 /></button><button class="round glass" aria-label="Settings" onClick=${() => toast('Settings are outside this concept.', 'warn')}><${Settings2} size=18 /></button></header>
-    <div class="who"><${Avatar} name=${ME.name} size=84 /><h1>${ME.name}</h1><span>${ME.role} · ${ME.company}</span></div>
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('home')}><${ChevronLeft} size=20 /></button><button class="round glass" aria-label="Settings" onClick=${() => go('settings')}><${Settings2} size=18 /></button></header>
+    <div class="who"><${Me} s=${s} size=84 /><h1>${ME.name}</h1><span>${ME.role} · ${ME.company}</span></div>
     <h3 class="sec">Notifications <span class="tag">2 new</span></h3>
     <div class="list glass">${notes.map(([I, t, d, at, who], k) => html`<button key=${t} class="lead" onClick=${() => go(k === 1 ? 'plan' : 'inbox')}>
       ${who ? html`<${Avatar} name=${who} />` : html`<span class="row-ico"><${I} size=18 /></span>`}
@@ -340,10 +354,46 @@ function Profile({ s }) {
   </div>`;
 }
 
+// Settings are a sketch: the rows show what an attendee would expect to control.
+function Settings({ s }) {
+  const [on, setOn] = useState({ share: true, find: true, remind: true, msg: true, org: false });
+  const flip = (k) => setOn({ ...on, [k]: !on[k] });
+  const Row = ({ icon: I, k, title, sub }) => html`<button class=${`lead set-row ${on[k] ? 'is-on' : ''}`} aria-pressed=${on[k]} onClick=${() => flip(k)}>
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><i class="sw"></i></button>`;
+  const Link = ({ icon: I, title, sub, onClick }) => html`<button class="lead" onClick=${onClick}>
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${ChevronRight} size=18 /></button>`;
+  const soon = () => toast('Not wired in this concept.', 'warn');
+  return html`<div class="screen scroll">
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('profile')}><${ChevronLeft} size=20 /></button><span class="tag test"><${FlaskConical} size=11 />Test · concept only</span></header>
+    <header class="title"><h1>Settings</h1></header>
+    <button class="set-photo glass" onClick=${() => { set({ photo: ((s.photo || 0) + 1) % PHOTOS.length }); toast('Photo updated.'); }}>
+      <${Me} s=${s} size=64 /><span class="lead-txt"><strong>Change photo</strong><small>Shown on your badge and to people you meet</small></span><span class="row-ico"><${Camera} size=18 /></span>
+    </button>
+    <h3 class="sec">Profile</h3>
+    <div class="list glass">
+      <${Link} icon=${UserRound} title="Name and role" sub=${`${ME.name} · ${ME.role}`} onClick=${soon} />
+      <${Link} icon=${Sparkles} title="Interests" sub=${s.interests.join(', ') || 'None chosen'} onClick=${() => go('interests')} />
+      <${Link} icon=${Globe} title="Language" sub="English" onClick=${soon} />
+    </div>
+    <h3 class="sec">Privacy</h3>
+    <div class="list glass">
+      <${Row} icon=${ScanLine} k="share" title="Share details when scanned" sub="Exhibitors who scan your badge get your role, company and email" />
+      <${Row} icon=${Users} k="find" title="Appear in People to meet" sub="Other attendees can find and message you" />
+    </div>
+    <h3 class="sec">Notifications</h3>
+    <div class="list glass">
+      <${Row} icon=${CalendarClock} k="remind" title="Session reminders" sub="15 minutes before anything you booked" />
+      <${Row} icon=${MessageCircle} k="msg" title="Messages and mentions" sub="From people you’ve connected with" />
+      <${Row} icon=${Megaphone} k="org" title="Organiser announcements" sub="Doors, schedule changes, promotions" />
+    </div>
+    <button class="btn-ghost signout" onClick=${soon}><${LogOut} size=17 />Sign out</button>
+  </div>`;
+}
+
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
-    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile }[s.aScreen];
+    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile, settings: Settings }[s.aScreen];
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />

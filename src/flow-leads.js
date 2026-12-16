@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { DistortionWave } from 'distortion-waves';
 import {
-  House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Flag, Flame, ThermometerSun, Snowflake,
+  House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Bell, BellRing, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from 'lucide-preact';
 import { html, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn } from './ui.js';
@@ -160,7 +160,7 @@ function LeadRow({ l }) {
   return html`<button class="lead" onClick=${() => set({ lScreen: 'lead', openLead: l.id })}>
     <${Avatar} name=${l.name} ring=${l.rating} />
     <span class="lead-txt">
-      <strong>${l.name}${l.followUp ? html`<${Flag} size=12 class="flag" />` : null}</strong>
+      <strong>${l.name}${l.followUp ? html`<${BellRing} size=12 class="flag" />` : null}</strong>
       <small>${l.details === 'pending' ? 'Contact details arrive after sync' : html`${l.role} · <b>${l.company}</b>`}</small>
     </span>
     <${SyncChip} sync=${l.sync} />
@@ -181,16 +181,17 @@ function Leads({ s }) {
       : html`<div class="empty">
           <svg class="empty-art" viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="14" width="46" height="50" rx="8" transform="rotate(-8 53 39)" opacity=".35" /><rect x="44" y="10" width="46" height="52" rx="8" fill="var(--surface)" /><path d="M55 24h10M55 24v10M79 24v-0M79 48H69M79 48V38M58 38h18" /></svg>
           <strong>${f === 'wait' ? 'Everything is synced' : 'No follow-ups flagged yet'}</strong>
-          <span>${f === 'wait' ? 'Your team can see every lead you’ve captured.' : 'Flag a lead right after scanning and it shows up here.'}</span>
+          <span>${f === 'wait' ? 'Your team can see every lead you’ve captured.' : 'Set a follow-up reminder right after scanning and the lead shows up here.'}</span>
         </div>`}
     <p class="foot"><${Lock} size=12 />Exports are handled by your exhibitor admin.</p>
   </div>`;
 }
 
 // A wash of the rating's colour spreads across the card from the button that was pressed.
+const TONE = { hot: '#FF6A3A', warm: '#F2B05A', cold: '#6FA2F5' };
 const WASH = { hot: ['#FF9A4A', '#FF4D2E'], warm: ['#F8D58A', '#F0A04B'], cold: ['#9FD0FF', '#5B8DEF'] };
 function wash(e, id) {
-  const host = e.currentTarget.closest('.sheet, .card');
+  const host = e.currentTarget.closest('.card');
   if (!host || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const h = host.getBoundingClientRect(), b = e.currentTarget.getBoundingClientRect(), k = h.width / host.offsetWidth || 1;
   const el = document.createElement('i');
@@ -209,14 +210,14 @@ function Fields({ l }) {
   </dl>`;
 }
 
-function Enrich({ l, compact }) {
+function Enrich({ l, compact, onRate }) {
   return html`<div class="enrich">
     <div class="rate" role="group" aria-label="Lead rating">
       ${RATING.map((r) => html`<button key=${r.id} class=${`rate-${r.id} ${l.rating === r.id ? 'is-on' : ''}`} aria-pressed=${l.rating === r.id}
-        onClick=${(e) => { if (l.rating !== r.id) wash(e, r.id); patchLead(l.id, { rating: l.rating === r.id ? null : r.id }); }}><${r.icon} size=15 />${r.label}</button>`)}
+        onClick=${(e) => { if (l.rating !== r.id) { wash(e, r.id); onRate?.(r.id, e.currentTarget); } patchLead(l.id, { rating: l.rating === r.id ? null : r.id }); }}><${r.icon} size=15 />${r.label}</button>`)}
     </div>
     <button class=${`toggle ${l.followUp ? 'is-on' : ''}`} aria-pressed=${l.followUp} onClick=${() => patchLead(l.id, { followUp: !l.followUp })}>
-      <${Flag} size=16 /><span>Follow up<small>${l.followUp ? 'You own the next step' : 'Flag it so it isn’t lost in the list'}</small></span><i class="sw"></i>
+      <${l.followUp ? BellRing : Bell} size=16 /><span>Follow up<small>${l.followUp ? 'Reminder set. You own the next step' : 'Remind me so it isn’t lost in the list'}</small></span><i class="sw"></i>
     </button>
     <label class="note">
       <${StickyNote} size=16 />
@@ -284,7 +285,10 @@ function ResultSheet({ s }) {
   }
   const l = s.leads.find((x) => x.id === r.leadId);
   const repeat = r.kind === 'repeat';
-  return html`<div class="sheet glass-strong" role="dialog" aria-label="Scan result">
+  // Rating a lead sends a wave of that colour from the pressed button across the sheet.
+  const wave = useRef(null), [tone, setTone] = useState('hot');
+  const rate = (id, el) => { setTone(id); setTimeout(() => { try { wave.current?.play?.({ source: el }); } catch (e) { /* decoration only */ } }, 60); };
+  return html`<${DistortionWave} ref=${wave} type="center" palette=${TONE[tone]} cornerRadius=${40} className="sheet" role="dialog" aria-label="Scan result"><div class="sheet-in">
     <span class="grab"></span>
     <div class="sheet-head">
       <div class=${`state ${l.sync === 'synced' ? 'state-ok' : 'state-local'}`}>${l.sync === 'synced' ? html`<${Check} size=18 stroke-width=3 />` : html`<${Smartphone} size=17 stroke-width=2.4 />`}</div>
@@ -304,13 +308,13 @@ function ResultSheet({ s }) {
       <${SyncChip} sync=${l.sync} />
     </div>
 
-    <${Enrich} l=${l} compact />
+    <${Enrich} l=${l} compact onRate=${rate} />
 
     <div class="sheet-cta">
       <button class="btn-ghost" onClick=${() => set({ result: null, lScreen: 'lead', openLead: l.id })}>View connection</button>
       <button class="btn" onClick=${close}><${ScanLine} size=18 />Scan next</button>
     </div>
-  </div>`;
+  </div><//>`;
 }
 
 function Scan({ s }) {

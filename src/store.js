@@ -56,6 +56,7 @@ const initial = () => ({
   tint: null,               // organiser tries a custom primary colour
   route: false,             // route preview sheet on the attendee home
   // ---- flow 3: first minutes onsite
+  photo: 0,
   aScreen: 'signin',        // signin | welcome | interests | home | plan | recs | badge
   emptyPlan: false,
   interests: ['Warehouse robotics', 'Fleet telemetry'],
