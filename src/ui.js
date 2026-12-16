@@ -142,3 +142,10 @@ export function PixelImage({ src, className = '', delay = 500, preset = 'pixels-
   if (plain) return still;
   return html`<${ImageGeneration} ref=${fx} preset=${preset} images=${[src]} theme="dark" paused=${done} onCycle=${(p) => { if ((p?.phase || p) === 'visible') { SEEN.add(src); setTimeout(() => setDone(true), 400); setTimeout(() => setPlain(true), 1200); } }}>${still}<//>`;
 }
+
+// Company logos and social marks supplied as SVG files.
+export const LOGOS = { 'Northwind Robotics': 'bot', 'Kestrel Fleet': 'rover', 'Haldane Group': 'donut', 'Fabbrica Nove': 'cubes', 'Kessler Logistik': 'growth', 'Meridian': 'pin' };
+export function Logo({ company, size = 38 }) {
+  const f = LOGOS[company]; const px = `${Number(size)}px`;
+  return html`<span class="logo" style=${{ width: px, height: px }} aria-hidden="true">${f ? html`<img src=${`/icons/logo-${f}.svg`} alt="" />` : (company || '?').slice(0, 1)}</span>`;
+}

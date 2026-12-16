@@ -59,3 +59,30 @@ export function PlanArt({ sel }) {
     <g class="pa-here" transform=${`translate(${HERE[0]} ${D + 1.2})`}><circle r="3.2" class="pa-halo" /><circle r="1.6" /><text x="4.4" y=".9">You are here</text></g>
   </svg>`;
 }
+
+// The floor plan itself: a line drawing rendered from the same 3D model, with labelled flags.
+const PIN = {
+  stage: { at: [46.3, 8.6], foot: [46.3, 19.1], route: '50.74,82.19 56.81,75.25 44.42,64.75 55.58,51.99 33.79,33.52 35.57,31.49' },
+  forum: { at: [64.7, 30.6], foot: [64.7, 37.8], route: '50.74,82.19 56.81,75.25 44.42,64.75 55.58,51.99 61.96,44.7' },
+  robotics: { at: [79.8, 45.6], foot: [79.8, 55.4], route: '50.74,82.19 56.81,75.25 44.42,64.75 55.58,51.99 71.25,65.27 73.03,63.23' },
+  lounge: { at: [28.5, 30.4], foot: [28.5, 39.4], route: '50.74,82.19 56.81,75.25 44.42,64.75 55.58,51.99 35.93,35.33 34.33,37.15' },
+  avenue: { at: [44.1, 50.6], foot: [44.1, 59.9], route: '50.74,82.19 56.81,75.25 44.42,64.75 44.71,64.99' },
+  gallery: { at: [20.6, 55.6], foot: [23.9, 49], route: '50.74,82.19 56.81,75.25 44.42,64.75 37.58,58.95' },
+  cafe: { at: [63.4, 60.4], foot: [61, 68.9], route: '50.74,82.19 58.1,73.77' },
+  entry: { at: [57.6, 88.6], foot: [52.4, 81.6], route: null },
+};
+const HERE_AT = [50.74, 82.07], AR = 1470 / 2280;
+export function VenueMap({ sel, onPick, wide = 1.62 }) {
+  const cur = PIN[sel];
+  return html`<div class="vmap" ref=${(el) => { if (!el) return; const x = ((cur ? cur.at[0] : 50) / 100) * el.scrollWidth - el.clientWidth / 2; el.scrollTo({ left: Math.max(0, x), behavior: el.dataset.on ? 'smooth' : 'auto' }); el.dataset.on = 1; }}>
+    <div class="vmap-in" style=${{ width: `${wide * 100}%` }}>
+      <img src="/img/expo-plan.jpg" alt="Drawing of the show floor" draggable="false" />
+      <svg viewBox=${`0 0 100 ${(100 * AR).toFixed(2)}`} preserveAspectRatio="none" aria-hidden="true">
+        ${cur && cur.route ? html`<polyline key=${sel} class="vm-route" pathLength="1" points=${cur.route.split(' ').map((q) => { const [x, y] = q.split(','); return `${x},${(y * AR).toFixed(2)}`; }).join(' ')} />` : null}
+        ${ZONES.map((z) => { const q = PIN[z.id]; return html`<line key=${z.id} class=${`vm-stem ${sel === z.id ? 'is-on' : ''}`} x1=${q.at[0]} y1=${q.at[1] * AR} x2=${q.foot[0]} y2=${q.foot[1] * AR} />`; })}
+      </svg>
+      ${ZONES.map((z) => { const q = PIN[z.id], I = z.icon; return html`<button key=${z.id} class=${`vm-flag ${sel === z.id ? 'is-on' : ''}`} style=${{ left: `${q.at[0]}%`, top: `${q.at[1]}%` }} aria-pressed=${sel === z.id} onClick=${() => onPick?.(z.id)}><${I} size=12 />${z.short}</button>`; })}
+      <span class="vm-here" style=${{ left: `${HERE_AT[0]}%`, top: `${HERE_AT[1]}%` }}><i></i></span>
+    </div>
+  </div>`;
+}

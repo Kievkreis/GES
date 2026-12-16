@@ -4,7 +4,7 @@ import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Bell, BellRing, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from 'lucide-preact';
-import { html, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn } from './ui.js';
+import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
@@ -35,7 +35,7 @@ function Home({ s }) {
   const follow = s.leads.filter((l) => l.followUp);
   return html`<div class="screen scroll">
     <header class="top">
-      <${EventMark} theme="meridian" glyph="northwind" size=38 />
+      <${Logo} company="Northwind Robotics" size=40 />
       <div class="top-txt"><small>Stand B-214 · Robotics</small><strong>Northwind Robotics</strong></div>
       <button class="avatar-btn" aria-label="Your profile and more" onClick=${() => go('more')}><${Avatar} name="Maya Okafor" size=34 /></button>
     </header>

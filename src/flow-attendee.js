@@ -2,11 +2,11 @@ import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box,
 } from 'lucide-preact';
-import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
+import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
-import { PlanArt, zone, ZONES } from './venue.js';
+import { VenueMap, zone, ZONES } from './venue.js';
 import { set, toast } from './store.js';
 
 const ME = { name: 'Daniel Weber', role: 'Supply Chain Manager', company: 'Kessler Logistik', code: 'MTS-22904' };
@@ -139,9 +139,9 @@ function ForYou({ s }) {
 
 function Spotlight({ s }) {
   return html`<section class="w w-spot">
-    <span class="tag"><${Megaphone} size=11 />Promoted</span>
-    <strong>${s.longText ? 'Northwind Robotics presents the Atlas pallet-handling system, live every hour' : 'Northwind Robotics'}</strong>
-    <small>Stand B-214 · Robotics</small>
+    <div class="spot-img"><img src="/img/northwind-stand.jpg" alt="The Northwind Robotics stand" loading="lazy" /><span class="tag"><${Megaphone} size=11 />Promoted</span></div>
+    <div class="spot-who"><${Logo} company="Northwind Robotics" size=44 /><span><strong>${s.longText ? 'Northwind Robotics presents the Atlas pallet-handling system, live every hour' : 'Northwind Robotics'}</strong><small>Stand B-214 · Robotics · live demo every hour</small></span></div>
+    <button class="btn-quiet spot-go" onClick=${() => go('floor')}><${MapPin} size=15 />Show on the floor plan</button>
   </section>`;
 }
 
@@ -186,7 +186,7 @@ function Dashboard({ s }) {
       ${s.matchOff ? (s.reflow ? null : html`<section class="w w-hole"><${EyeOff} size=18 /><strong>People to meet</strong><span>Configured by the organiser, not included in this pass</span></section>`) : html`<section class="w glass w-meet">
         <header><h3>People to meet</h3><button class="link" onClick=${() => go('recs')}>See all</button></header>
         <div class="faces-row">${PEOPLE.map((p) => html`<button key=${p.id} class="face" onClick=${() => go('recs')}><${Avatar} name=${p.name} size=56 /><strong>${p.name.split(' ')[0]}</strong><small>${p.match}% match</small></button>`)}
-          <button class="face face-more" onClick=${() => go('recs')}><span>+6</span><strong>More</strong><small>for you</small></button></div>
+          <button class="face face-more" onClick=${() => go('recs')}><span class="stack">${['Elena Marchetti', 'Tomás Reyes', 'Priya Nair'].map((n) => html`<${Avatar} key=${n} name=${n} size=30 />`)}<b>+6</b></span><strong>6 more</strong><small>matched for you</small></button></div>
       </section>`}
       <${Spotlight} s=${s} />
     </div>
@@ -287,7 +287,7 @@ function Route() {
     <span class="grab"></span>
     <div class="sheet-head"><div class="sheet-title"><h2>Main Stage</h2><p>6 min walk from registration, along the lit line. Starts in 25 min.</p></div>
       <button class="round" aria-label="Close" onClick=${() => set({ route: false })}><${X} size=18 /></button></div>
-    <div class="plan-card"><${PlanArt} sel="stage" /></div>
+    <div class="plan-card is-map"><${VenueMap} sel="stage" wide=${1.3} /></div>
     <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ route: false })}>Close</button><button class="btn" onClick=${() => { set({ route: false }); go('floor'); }}><${Map} size=18 />Open floor plan</button></div>
   </div>`;
 }
@@ -297,10 +297,10 @@ function Floor({ s }) {
   const cur = zone(sel), I = cur.icon;
   return html`<div class="screen scroll">
     <header class="title"><h1>Floor plan</h1><span class="count">Pavilion 3</span></header>
-    <div class="plan-card glass">
+    <div class="plan-card glass is-map">
       <div class="plan-head"><span class="plan-key"><i class="k-here"></i>You<i class="k-route"></i>Route</span>
         <button class="plan-3d" aria-label="Open the 3D view" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=16 />3D</button></div>
-      <${PlanArt} sel=${sel} />
+      <${VenueMap} sel=${sel} onPick=${setSel} />
     </div>
     <div class="hallchips" role="group" aria-label="Areas">${ZONES.map((z) => { const ZI = z.icon; return html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}><${ZI} size=15 />${z.short}</button>`; })}</div>
     <div class="row glass hallinfo" key=${sel}>

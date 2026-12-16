@@ -54,6 +54,16 @@ function build(el, look, onReady, onCam, onPick) {
     const gr = x.createLinearGradient(0, 0, 1040, 432); gr.addColorStop(0, '#FFC64A'); gr.addColorStop(1, '#F29A1F'); x.fillStyle = gr; x.fillRect(0, 0, 1040, 432);
     x.fillStyle = '#16181D'; x.font = '500 34px Geist, system-ui, sans-serif'; x.fillText('11:00 · MAIN STAGE', 60, 110); x.font = '400 84px Outfit, Geist, system-ui, sans-serif'; x.fillText('Robots on the', 60, 250); x.fillText('warehouse floor', 60, 345);
     const st = new CanvasTexture(c); st.colorSpace = SRGBColorSpace; const scr = new Mesh(new PlaneGeometry(13.6, 5.6), new MeshBasicMaterial({ map: st })); scr.position.set(17, 4.1, 2.58); scene.add(scr);
+    // exhibitor names on the booth fascias and along the gallery wall
+    const plate = (text, x, y, z, ry, h = 0.27) => { const c = document.createElement('canvas'), q = c.getContext('2d'); q.font = '600 56px Geist, system-ui, sans-serif'; c.width = Math.ceil(q.measureText(text).width) + 8; c.height = 72;
+      q.font = '600 56px Geist, system-ui, sans-serif'; q.fillStyle = '#2B2722'; q.textBaseline = 'middle'; q.fillText(text, 4, 38); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace;
+      const m = new Mesh(new PlaneGeometry((h * c.width) / 72, h), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); };
+    const NAMES = ['Kestrel Fleet', 'Haldane', 'Orbit AMR', 'Lumen Cold', 'Baltic Pallet', 'Corvid', 'Atlas Freight', 'Nordlift', 'Tessel', 'Varo', 'Pallex', 'Fenwick', 'Sable', 'Helio', 'Quanta', 'Mistral'];
+    for (let i = 0; i < 8; i++) plate(NAMES[i], 5.4 + i * 4.3 - 0.9, 2.71, 52.84, Math.PI);
+    for (let i = 0; i < 4; i++) { plate(NAMES[8 + i], 60.66, 2.71, 4.4 + i * 4.2 + 0.9, Math.PI / 2); plate(NAMES[12 + i], 79.34, 2.71, 4.4 + i * 4.2 - 0.9, -Math.PI / 2); }
+    const SUB = ['Meridian Labs', 'Fleet Academy', 'Cold Chain Lab', 'Robotics Hub', 'Startup Row', 'Meridian Ventures', 'Data Commons'];
+    for (let k = 0; k < 13; k++) { const i = k * 3 + 1, t0 = i / 40, t1 = (i + 1) / 40, x0 = 5 + t0 * 30, z0 = 46 + Math.sin(t0 * Math.PI * 3) * 2.6, x1 = 5 + t1 * 30, z1 = 46 + Math.sin(t1 * Math.PI * 3) * 2.6, a = Math.atan2(z1 - z0, x1 - x0), nx = -Math.sin(a), nz = Math.cos(a);
+      for (const sd of [-1, 1]) plate(SUB[(k + (sd > 0 ? 3 : 0)) % SUB.length], (x0 + x1) / 2 + nx * sd * 0.2, 2.2, (z0 + z1) / 2 + nz * sd * 0.2, Math.atan2(nx * sd, nz * sd), 0.2); }
     onReady?.();
   }).catch(() => onReady?.(true));
   // soft ground under the slab
@@ -61,7 +71,7 @@ function build(el, look, onReady, onCam, onPick) {
     const sh = new Mesh(new PlaneGeometry(150, 118), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(42, -0.4, 29); scene.add(sh); }
 
   const tags = [];
-  for (const [id, t, x, z, y] of [['stage', 'Main Stage', 17, 5, 10.2], ['forum', 'Forum', 45, 8.5, 5], ['avenue', 'Innovation Avenue', 44, 41, 8], ['lounge', 'Meeting Lounge', 17, 35, 6.4], ['gallery', 'Gallery', 20, 46, 4.2], ['cafe', 'Lounge & Café', 64, 36.6, 6.6], ['entry', 'Registration', 66, 53, 5.4], ['robotics', 'Northwind Robotics · B-214', 69.6, 12.5, 8.2]]) {
+  for (const [id, t, x, z, y] of [['stage', 'Main Stage', 17, 5, 10.2], ['forum', 'Forum', 45, 8.5, 5], ['avenue', 'Innovation Avenue', 44, 41, 8], ['lounge', 'Meeting Lounge', 17, 35, 6.4], ['gallery', 'Gallery', 20, 46, 4.2], ['cafe', 'Lounge & Café', 64, 36.6, 6.6], ['entry', 'Registration', 66, 53, 5.4], ['robotics', 'Northwind · B-214', 69.6, 12.5, 8.2]]) {
     const sp = label(t, id === 'robotics' ? '#16181D' : '#FFFFFF', id === 'robotics' ? '#FFFFFF' : '#16181D', 3.0); sp.position.set(x, y, z); sp.userData.id = id; scene.add(sp); tags.push(sp); }
 
   // you are here
@@ -102,23 +112,25 @@ function build(el, look, onReady, onCam, onPick) {
   let moved = 0; const ray = new Raycaster(), ndc = new Vector2();
   const down = (e) => { drag = [e.clientX, e.clientY]; moved = 0; dom.setPointerCapture?.(e.pointerId); onPick?.(null); };
   const move = (e) => { if (!drag) return; moved += Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1]); yaw = Math.max(-1.1, Math.min(1.1, yaw - (e.clientX - drag[0]) * 0.006)); pitch = Math.max(-0.45, Math.min(0.6, pitch + (e.clientY - drag[1]) * 0.004)); drag = [e.clientX, e.clientY]; };
+  let lastTap = 0;
   const up = (e) => { const was = drag; drag = null; if (!was || moved > 8 || !e) return;
+    const now = performance.now(); if (e.pointerType !== 'mouse' && now - lastTap < 330) { lastTap = 0; onPick?.('__out'); return; } lastTap = now;
     const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(tags, false)[0]; if (hit) onPick?.(hit.object.userData.id); };
   const wheel = (e) => { e.preventDefault(); zoom = Math.max(0.55, Math.min(1.5, zoom * (e.deltaY > 0 ? 1.07 : 0.93))); };
-  dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up); dom.addEventListener('wheel', wheel, { passive: false });
+  dom.addEventListener('dblclick', (e) => { e.preventDefault(); lastTap = 0; onPick?.('__out'); }); dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up); dom.addEventListener('wheel', wheel, { passive: false });
   const ro = new ResizeObserver(size); ro.observe(el); size(); raf = requestAnimationFrame(frame);
   return { goTo, destroy: () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); scene.traverse((n) => { n.geometry?.dispose?.(); if (n.material) { n.material.map?.dispose?.(); n.material.dispose?.(); } }); renderer.dispose(); renderer.forceContextLoss?.(); dom.remove(); } };
 }
 
 export function Viewer3D({ start = 'entry', onClose }) {
-  const host = useRef(null), api = useRef(null), me = useRef(null), rail = useRef(null), lock = useRef(0), timer = useRef(0), atRef = useRef(0);
+  const host = useRef(null), api = useRef(null), me = useRef(null), rail = useRef(null), lock = useRef(0), timer = useRef(0), atRef = useRef(0), back = useRef(1);
   const [at, setAt] = useState(0), [state, setState] = useState('loading'), [tour, setTour] = useState(false), [hint, setHint] = useState(true);
   const go = (i, ms) => { const n = (i + STOPS.length) % STOPS.length; atRef.current = n; setAt(n); api.current?.goTo(STOPS[n], ms); };
   useEffect(() => {
     const i = Math.max(1, STOPS.findIndex((s) => s.id === start)); let t = 0;
     const cam = (x, z, a) => { const el = me.current; if (!el) return; el.style.left = `${(Math.max(-3, Math.min(W + 3, x)) / W) * 100}%`; el.style.top = `${(Math.max(-3, Math.min(D + 6, z)) / D) * 100}%`; el.style.transform = `translate(-50%, -50%) rotate(${(-a * 180 / Math.PI + 180).toFixed(1)}deg)`; };
-    const pick = (id) => { setTour(false); setHint(false); if (id) go(STOPS.findIndex((s) => s.id === id)); };
+    const pick = (id) => { setTour(false); setHint(false); if (id === '__out') { if (atRef.current) { back.current = atRef.current; go(0); } else go(back.current || 1); } else if (id) go(STOPS.findIndex((s) => s.id === id)); };
     try { api.current = build(host.current, { bg: '#E7E4DE' }, (err) => { setState(err ? 'failed' : 'ready'); if (!err) t = setTimeout(() => go(i, 2800), 500); }, cam, pick); } catch (e) { setState('failed'); return undefined; }
     return () => { clearTimeout(t); api.current?.destroy(); api.current = null; };
   }, []);
@@ -143,7 +155,7 @@ export function Viewer3D({ start = 'entry', onClose }) {
       <button class="tour-btn" aria-label="Back to where you are" onClick=${() => { setTour(false); go(1); }}><${LocateFixed} size=18 /></button>
       <button class=${`tour-btn ${tour ? 'is-on' : ''}`} aria-label=${tour ? 'Pause the guided tour' : 'Play a guided tour'} aria-pressed=${tour} onClick=${() => { setHint(false); setTour(!tour); if (!tour && at === 0) go(1); }}><${tour ? Pause : Play} size=17 /></button>
     </div>
-    ${hint && state === 'ready' ? html`<p class="tour-tip"><${Hand} size=13 />Drag to look around. Tap a label to fly there.</p>` : null}
+    ${hint && state === 'ready' ? html`<p class="tour-tip"><${Hand} size=13 />Drag to look. Tap a label to fly. Double-tap to zoom out.</p>` : null}
     <div class="tour-rail" ref=${rail} onScroll=${onScroll}>
       ${STOPS.map((x, i) => { const I = x.icon; return html`<button key=${x.id} class=${`tour-stopcard ${i === at ? 'is-on' : ''}`} aria-pressed=${i === at} onClick=${() => { setTour(false); go(i); }}>
         <span class="row-ico"><${I} size=18 /></span>
