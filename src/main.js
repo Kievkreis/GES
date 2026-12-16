@@ -23,7 +23,7 @@ const ROLES = {
 };
 function Shell({ s }) {
   const r = ROLES[s.flow]; if (!r) return null;
-  return html`<div class="shell rolebar"><${Avatar} name=${r[0]} size=34 /><span><strong>${r[1]} · ${r[0]}</strong><small>${r[2]}</small></span></div>`;
+  return html`<div class="shell rolebar"><${Avatar} name=${r[0]} size=34 /><span><strong>${r[0]}</strong><small>${r[1]}</small></span></div>`;
 }
 
 function Device({ s }) {
