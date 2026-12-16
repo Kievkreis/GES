@@ -745,3 +745,6 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .tab-main-wrap { width: 72px; height: 72px; margin-left: -36px; top: -15px; background: #16181D; }
 .tab-main-wrap .tab-main { inset: 1px; left: 1px; top: 1px; }
 .tab-arc::after { inset: -3px; filter: blur(5px); opacity: .4; }
+/* rim at 2px */
+.tab-main-wrap { width: 74px; height: 74px; margin-left: -37px; top: -16px; }
+.tab-main-wrap .tab-main { inset: 2px; left: 2px; top: 2px; }
