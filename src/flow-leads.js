@@ -36,7 +36,7 @@ function Home({ s }) {
   return html`<div class="screen scroll">
     <header class="top">
       <${EventMark} theme="meridian" glyph="northwind" size=38 />
-      <div class="top-txt"><small>Stand B-214 · Hall 3</small><strong>Northwind Robotics</strong></div>
+      <div class="top-txt"><small>Stand B-214 · Robotics</small><strong>Northwind Robotics</strong></div>
       <${Avatar} name="Maya Okafor" size=34 />
     </header>
 
@@ -392,7 +392,7 @@ function More() {
     <h3 class="sec">Around the show</h3>
     <div class="list glass">
       <${Row} icon=${CalendarCheck} title="Schedule" sub="Sessions and your own bookings" onClick=${soon} />
-      <${Row} icon=${Map} title="Floor plan" sub="You are at stand B-214, Hall 3" onClick=${soon} />
+      <${Row} icon=${Map} title="Floor plan" sub="You are at stand B-214, Robotics" onClick=${soon} />
     </div>
     <h3 class="sec">Stand</h3>
     <div class="list glass">

@@ -4,7 +4,7 @@ import {
 } from 'lucide-preact';
 import { html, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
 import { THEMES } from './themes.js';
-import { useState } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
 import { set, toast } from './store.js';
 
@@ -23,9 +23,9 @@ const TABS = [
 ];
 
 const SESSIONS = [
-  { id: 's1', time: '11:00', end: '11:45', title: 'Robots on the warehouse floor', long: 'Robots on the warehouse floor: what three years of mixed fleets taught us about uptime, safety and staffing', where: 'Hall 1 · Main stage', who: 'Ingrid Sørensen, Volta Works', why: 'Warehouse robotics', match: 91 },
-  { id: 's2', time: '11:30', end: '12:15', title: 'Telemetry without the noise', long: 'Telemetry without the noise: what fleet data is actually worth keeping', where: 'Room 4B', who: 'Rahul Menon, Kestrel Fleet', why: 'Fleet telemetry', match: 84 },
-  { id: 's3', time: '14:00', end: '14:40', title: 'Cold chain, warm margins', long: 'Cold chain, warm margins: running temperature-controlled logistics profitably', where: 'Room 2A', who: 'Marta Kowalczyk, Brava Foods', why: 'Similar attendees saved this', match: 76 },
+  { id: 's1', time: '11:00', end: '11:45', title: 'Robots on the warehouse floor', long: 'Robots on the warehouse floor: what three years of mixed fleets taught us about uptime, safety and staffing', where: 'Main Stage', who: 'Ingrid Sørensen, Volta Works', why: 'Warehouse robotics', match: 91 },
+  { id: 's2', time: '11:30', end: '12:15', title: 'Telemetry without the noise', long: 'Telemetry without the noise: what fleet data is actually worth keeping', where: 'Forum · Pod A', who: 'Rahul Menon, Kestrel Fleet', why: 'Fleet telemetry', match: 84 },
+  { id: 's3', time: '14:00', end: '14:40', title: 'Cold chain, warm margins', long: 'Cold chain, warm margins: running temperature-controlled logistics profitably', where: 'Forum · Pod B', who: 'Marta Kowalczyk, Brava Foods', why: 'Similar attendees saved this', match: 76 },
 ];
 const PEOPLE = [
   { id: 'p1', name: 'Sofia Lindgren', role: 'Head of Robotics', company: 'Northwind Robotics', why: 'Warehouse robotics', match: 88 },
@@ -38,7 +38,7 @@ function SignIn() {
   return html`<div class="screen onb">
     <div class="onb-art"><${EventMark} theme="meridian" size=56 /></div>
     <h1>Meridian Tech Summit</h1>
-    <p class="lede">Fiera Milano, Hall 1 to 4</p>
+    <p class="lede">Fiera Milano, Pavilion 3</p>
     <ol class="days" aria-label="Event days">
       <li class="is-today"><small>Today</small><b>Tue 9</b><span>Doors 09:00</span></li>
       <li><small>Day 2</small><b>Wed 10</b><span>09:00</span></li>
@@ -57,7 +57,7 @@ function SignIn() {
 function Welcome() {
   return html`<div class="screen onb">
     <h1>Good morning, Daniel.<br />Your badge is ready.</h1>
-    <p class="lede">Show it at the Hall 1 entrance. Doors are open.</p>
+    <p class="lede">Show it at the entrance. Doors are open.</p>
     <div class="mini-badge glass">
       <${BadgeCard} theme="meridian" person=${ME.name} role=${ME.role} company=${ME.company} code=${ME.code} />
     </div>
@@ -140,7 +140,7 @@ function Spotlight({ s }) {
   return html`<section class="w w-spot">
     <span class="tag"><${Megaphone} size=11 />Promoted</span>
     <strong>${s.longText ? 'Northwind Robotics presents the Atlas pallet-handling system, live every hour' : 'Northwind Robotics'}</strong>
-    <small>Stand B-214 · Hall 3</small>
+    <small>Stand B-214 · Robotics</small>
   </section>`;
 }
 
@@ -167,7 +167,7 @@ function Dashboard({ s }) {
       </main>
     </div>`;
   }
-  const later = [['13:30', 'Meeting · Northwind Robotics', 'Stand B-214', 'Sofia Lindgren'], ['14:00', 'Cold chain, warm margins', 'Room 2A · suggested', null]];
+  const later = [['13:30', 'Meeting · Northwind Robotics', 'Stand B-214', 'Sofia Lindgren'], ['14:00', 'Cold chain, warm margins', 'Forum · Pod B · suggested', null]];
   return html`<div class="screen scroll">
     <header class="top">
       <${EventMark} theme=${key(s)} />
@@ -196,11 +196,11 @@ function Dashboard({ s }) {
 
 const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 const LATER = [
-  [{ id: 'w1', time: '11:15', end: '12:00', title: 'Picking with mixed fleets', where: 'Room 4B', ok: true },
+  [{ id: 'w1', time: '11:15', end: '12:00', title: 'Picking with mixed fleets', where: 'Forum · Pod A', ok: true },
    { id: 'w2', time: '12:30', end: '13:00', title: 'Kestrel Fleet', where: 'Stand C-108 · meeting', who: 'Kenji Arai', ok: true },
-   { id: 'w3', time: '14:00', end: '14:45', title: 'Customs after 2027', where: 'Hall 2 · Forum', ok: false }],
-  [{ id: 't1', time: '11:00', end: '11:40', title: 'Closing keynote', where: 'Hall 1 · Main stage', ok: true },
-   { id: 't2', time: '13:00', end: '13:45', title: 'Buyers’ roundtable: cold chain', where: 'Room 2A', ok: false }],
+   { id: 'w3', time: '14:00', end: '14:45', title: 'Customs after 2027', where: 'Forum · Pod A', ok: false }],
+  [{ id: 't1', time: '11:00', end: '11:40', title: 'Closing keynote', where: 'Main Stage', ok: true },
+   { id: 't2', time: '13:00', end: '13:45', title: 'Buyers’ roundtable: cold chain', where: 'Forum · Pod B', ok: false }],
 ];
 
 function Plan({ s }) {
@@ -281,55 +281,52 @@ function Inbox() {
 
 // Route preview. The floor plan itself stays the existing map engine; this only
 // shows where the next booked thing is and how long the walk takes.
+// One clay model of the show floor, rendered once; zones are tappable points on it.
+const ZONES = [
+  { id: 'stage', name: 'Main Stage', sub: 'Robots on the warehouse floor · 11:00', walk: 6, at: [46.3, 9.7] },
+  { id: 'forum', name: 'Forum', sub: 'Telemetry without the noise · 11:30, Pod A', walk: 5, at: [64.7, 34] },
+  { id: 'robotics', name: 'Northwind Robotics', sub: 'Stand B-214 · your 13:30 meeting', walk: 4, at: [79.8, 47.7] },
+  { id: 'avenue', name: 'Innovation Avenue', sub: 'Twelve launches under the arches', walk: 2, at: [44.1, 52.8] },
+  { id: 'lounge', name: 'Meeting Lounge', sub: 'Pods you can book with an exhibitor', walk: 6, at: [28.5, 34] },
+  { id: 'gallery', name: 'Gallery', sub: 'Poster sessions along the curved wall', walk: 5, at: [23.9, 45.8] },
+  { id: 'cafe', name: 'Lounge & Café', sub: 'Open until 18:00', walk: 2, at: [61.4, 62.5] },
+  { id: 'entry', name: 'Registration', sub: 'You are here', walk: 0, at: [53.9, 76.7] },
+];
+const HERE = [50.7, 82], ROUTE = '50.74,82.15 56.81,75.22 44.42,64.71 55.58,51.96 33.79,33.48 35.87,31.1';
+function ClayMap({ sel, onPick, route }) {
+  const box = useRef(null);
+  // keep the chosen area in view: the map is wider than the card
+  useEffect(() => { const el = box.current, z = ZONES.find((q) => q.id === sel); if (!el) return; const x = ((z ? z.at[0] : 50) / 100) * el.scrollWidth - el.clientWidth / 2; el.scrollTo({ left: Math.max(0, Math.min(el.scrollWidth - el.clientWidth, x)), behavior: 'smooth' }); }, [sel]);
+  return html`<div class="claymap" ref=${box}><div class="cm-in">
+    <img src="/img/expo-map.jpg" alt="Model of the show floor" draggable="false" />
+    ${route ? html`<svg class="cm-route" viewBox="0 0 100 64.47" preserveAspectRatio="none" aria-hidden="true"><polyline points=${ROUTE.split(' ').map((p) => { const [x, y] = p.split(','); return `${x},${(y * 0.6447).toFixed(2)}`; }).join(' ')} /></svg>` : null}
+    ${ZONES.filter((z) => z.id !== 'entry').map((z) => html`<button key=${z.id} class=${`cm-pin ${sel === z.id ? 'is-on' : ''} ${z.at[1] < 22 ? 'is-low' : ''}`} style=${{ left: `${z.at[0]}%`, top: `${z.at[1]}%` }} aria-pressed=${sel === z.id} aria-label=${z.name} onClick=${() => onPick?.(z.id)}><i></i><span>${z.name}</span></button>`)}
+    <span class="cm-here" style=${{ left: `${HERE[0]}%`, top: `${HERE[1]}%` }}><i></i><em>You are here</em></span>
+  </div></div>`;
+}
+
 function Route() {
-  return html`<div class="sheet glass-strong mapsheet" role="dialog" aria-label="Route to Hall 1">
+  return html`<div class="sheet glass-strong mapsheet" role="dialog" aria-label="Route to the Main Stage">
     <span class="grab"></span>
-    <div class="sheet-head"><div class="sheet-title"><h2>Hall 1 · Main stage</h2><p>6 min walk from the Hall 3 entrance. Starts in 25 min.</p></div>
+    <div class="sheet-head"><div class="sheet-title"><h2>Main Stage</h2><p>6 min walk from registration, along the lit line. Starts in 25 min.</p></div>
       <button class="round" aria-label="Close" onClick=${() => set({ route: false })}><${X} size=18 /></button></div>
-    <svg class="plan" viewBox="0 0 340 190" role="img" aria-label="Floor plan with the route from Hall 3 to Hall 1">
-      <g class="halls"><rect x="8" y="12" width="120" height="76" rx="10" class="is-dest" /><rect x="140" y="12" width="88" height="76" rx="10" /><rect x="240" y="12" width="92" height="76" rx="10" /><rect x="8" y="112" width="150" height="66" rx="10" /><rect x="170" y="112" width="162" height="66" rx="10" /></g>
-      <g class="labels"><text x="20" y="34">Hall 1</text><text x="152" y="34">Hall 2</text><text x="252" y="34">Hall 3</text><text x="20" y="134">Hall 4</text><text x="182" y="134">Registration</text></g>
-      <path class="route" d="M286 70V100H68V62" /><circle class="here" cx="286" cy="70" r="6" /><g class="pin" transform="translate(68 50)"><path d="M0 12C-7 3-9-1-9-5a9 9 0 0 1 18 0c0 4-2 8-9 17z" /><circle r="3" cy="-5" /></g>
-    </svg>
+    <${ClayMap} sel="stage" route />
     <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ route: false })}>Close</button><button class="btn" onClick=${() => { set({ route: false }); go('floor'); }}><${Map} size=18 />Open floor plan</button></div>
   </div>`;
 }
 
-// ---- floor plan: an isometric model you can tap -----------------------------
-const HALLS = [
-  { id: 'h1', name: 'Hall 1', sub: 'Main stage', x: 0, y: 0, w: 4, d: 3, h: 22, on: 'Robots on the warehouse floor · 11:00', walk: 6 },
-  { id: 'h2', name: 'Hall 2', sub: 'Rooms 2A, 4B', x: 4.4, y: 0, w: 2.6, d: 3, h: 14, on: 'Telemetry without the noise · 11:30', walk: 4 },
-  { id: 'h3', name: 'Hall 3', sub: 'Exhibitors B', x: 7.4, y: 0, w: 2.6, d: 3, h: 14, on: 'Northwind Robotics · stand B-214', walk: 2 },
-  { id: 'h4', name: 'Hall 4', sub: 'Exhibitors A', x: 0, y: 3.7, w: 5, d: 3, h: 12, on: '86 exhibitors', walk: 5 },
-  { id: 'rg', name: 'Registration', sub: 'Entrance, coats', x: 5.4, y: 3.7, w: 4.6, d: 3, h: 7, on: 'You are here', walk: 0 },
-];
-const U = 19.5, iso = (x, y, z = 0) => [174 + (x - y) * 0.87 * U, 62 + (x + y) * 0.5 * U - z];
-const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
 function Floor({ s }) {
-  const [sel, setSel] = useState('h1');
-  const cur = HALLS.find((h) => h.id === sel);
-  const here = iso(7.6, 3.35), route = [iso(7.6, 3.35), iso(cur.x + cur.w / 2, 3.35), iso(cur.x + cur.w / 2, cur.y + cur.d)];
-  const pin = iso(cur.x + cur.w / 2, cur.y + cur.d / 2, cur.h);
+  const [sel, setSel] = useState('stage');
+  const cur = ZONES.find((z) => z.id === sel);
   return html`<div class="screen scroll">
-    <header class="title"><h1>Floor plan</h1><span class="count">Level 0</span></header>
-    <div class="floor glass">
-      <button class="view3d" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=15 />3D view</button>
-      <svg viewBox="0 0 360 250" role="img" aria-label=${`Venue model. ${cur.name} selected.`}>
-        <polygon class="fl-ground" points=${pts([iso(-0.6, -0.6), iso(10.6, -0.6), iso(10.6, 7.3), iso(-0.6, 7.3)])} />
-        ${sel === 'rg' ? null : html`<polyline class="fl-route" points=${pts(route)} />`}
-        ${[...HALLS].sort((a, b) => a.x + a.y - (b.x + b.y)).map((h) => { const on = h.id === sel; return html`<g key=${h.id} class=${`fl-hall ${on ? 'is-on' : ''}`} onClick=${() => setSel(h.id)}>
-          <polygon class="fl-left" points=${pts([iso(h.x, h.y + h.d, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x + h.w, h.y + h.d), iso(h.x, h.y + h.d)])} />
-          <polygon class="fl-right" points=${pts([iso(h.x + h.w, h.y, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x + h.w, h.y + h.d), iso(h.x + h.w, h.y)])} />
-          <polygon class="fl-top" points=${pts([iso(h.x, h.y, h.h), iso(h.x + h.w, h.y, h.h), iso(h.x + h.w, h.y + h.d, h.h), iso(h.x, h.y + h.d, h.h)])} />
-          <text x=${iso(h.x + h.w / 2, h.y + h.d / 2, h.h)[0]} y=${iso(h.x + h.w / 2, h.y + h.d / 2, h.h)[1] + 3}>${h.name}</text></g>`; })}
-        <g class="fl-here" transform=${`translate(${here[0]} ${here[1]})`}><circle r="12" /><circle r="5.500" /><path d="M-5 -15h10l-5 6z" /><rect x="-36" y="-34" width="72" height="20" rx="10" /><text y="-20.500">You are here</text></g>
-        ${sel === 'rg' ? null : html`<g class="fl-pin" style=${{ transform: `translate(${pin[0]}px, ${pin[1] - 30}px)` }}><path d="M0 14C-8 4-10 0-10-5a10 10 0 0 1 20 0c0 5-2 9-10 19z" /><circle r="3.500" cy="-5" /></g>`}
-      </svg>
+    <header class="title"><h1>Floor plan</h1><span class="count">Pavilion 3</span></header>
+    <div class="floor glass is-clay">
+      <${ClayMap} sel=${sel} onPick=${setSel} route=${sel === 'stage'} />
     </div>
-    <div class="hallchips" role="group" aria-label="Halls">${HALLS.map((h) => html`<button key=${h.id} class=${h.id === sel ? 'is-on' : ''} aria-pressed=${h.id === sel} onClick=${() => setSel(h.id)}>${h.name}</button>`)}</div>
+    <div class="hallchips" role="group" aria-label="Areas">${ZONES.map((z) => html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}>${z.name}</button>`)}</div>
     <div class="row glass hallinfo">
       <span class="row-ico"><${cur.walk ? Footprints : MapPin} size=18 /></span>
-      <span class="row-txt"><strong>${cur.name} · ${cur.sub}</strong><small>${cur.on}</small></span>
+      <span class="row-txt"><strong>${cur.name}</strong><small>${cur.sub}</small></span>
       ${cur.walk ? html`<span class="walk"><b>${cur.walk}</b> min</span>` : null}
     </div>
     <p class="foot">A concept view on top of the existing map. The map engine itself is not being redesigned.</p>
