@@ -815,3 +815,5 @@ h1, h2, h3, .hero-txt strong, .bc-who strong, .rec-top strong, .w-spot strong, .
 .daystrip .is-on { background: #0F2414; } .slot::before { background: var(--green); }
 .btn-quiet.is-solid { background: var(--green); color: #fff; }
 .daystrip + .empty { margin-top: 28px; } .timerail { margin-top: 30px; }
+/* touch targets: small text links get a 40px hit area without changing how they look */
+.link, .today-foot button { position: relative; } .link::after, .today-foot button::after { content: ''; position: absolute; inset: -11px -8px; }
