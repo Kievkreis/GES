@@ -21,7 +21,7 @@ const Me = ({ s, size }) => html`<${Avatar} name=${ME.name} size=${size} face=${
 const TABS = [
   { id: 'home', label: 'Home', icon: House, glass: 'atomic-orbits', ph: PhHouse },
   { id: 'plan', label: 'Schedule', icon: CalendarCheck, glass: 'calendar-2', ph: PhCal },
-  { id: 'badge', label: 'Badge', icon: IdCard, ph: PhBadge, primary: true },
+  { id: 'badge', label: 'Badge & Scan', icon: IdCard, ph: PhBadge, primary: true },
   { id: 'floor', label: 'Floor plan', icon: Map, glass: 'location', ph: PhMap },
   { id: 'recs', label: 'For you', icon: Compass, glass: 'sparkle-3', ph: PhSpark },
 ];
@@ -29,7 +29,7 @@ const TABS = [
 const NAVS = {
   raised: TABS,
   equal: TABS.map((t) => ({ ...t, primary: false })),
-  scan: [TABS[0], TABS[1], { id: 'ascan', label: 'Scan', icon: ScanLine, ph: PhScan }, { ...TABS[2], primary: false }, { id: 'menu', label: 'More', icon: LayoutGrid, ph: PhGrid }],
+  scan: [TABS[0], TABS[1], { id: 'ascan', label: 'Scan', icon: ScanLine, ph: PhScan }, { ...TABS[2], label: 'Badge', primary: false }, { id: 'menu', label: 'More', icon: LayoutGrid, ph: PhGrid }],
 };
 
 const SESSIONS = [
@@ -304,8 +304,8 @@ function Camera2({ onClose, title = 'Scan a badge' }) {
 
 // One place for both directions: show my code to be scanned, or scan someone else's.
 function Badge({ s }) {
-  return html`<div class="screen scroll">
-    <header class="title"><h1>Your badge</h1></header>
+  return html`<div class="screen scroll badge-scr">
+    <header class="title"><h1>Badge & Scan</h1></header>
     <div class="dual" role="tablist" aria-label="Badge or scan">
       <i class="dual-ind"></i>
       <button role="tab" aria-selected="true" class="is-on"><${IdCard} size=17 />My badge</button>

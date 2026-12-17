@@ -51,7 +51,7 @@ export function TabBar({ items, active, onGo, icons = 'line' }) {
       <${BorderBeam} key=${it.id} size="md" colorVariant="colorful" theme="dark" strength=${1} brightness=${2} saturation=${1.6} borderRadius=${38} className="tab-main-wrap">
         <i class="tab-arc" aria-hidden="true"></i>
         <button class="tab-main" aria-label=${it.label} onClick=${() => onGo(it.id)}>
-          ${ph && it.ph ? html`<${it.ph} size=28 weight=${thin} />` : html`<${it.icon} size=26 stroke-width=2.1 />`}<span>${it.label}</span>
+          ${ph && it.ph ? html`<${it.ph} size=${it.label.includes(' & ') ? 24 : 28} weight=${thin} />` : html`<${it.icon} size=26 stroke-width=2.1 />`}<span class=${it.label.includes(' & ') ? 'is-two' : ''}>${it.label.includes(' & ') ? html`${it.label.split(' & ')[0]}<br />& ${it.label.split(' & ')[1]}` : it.label}</span>
         </button>
       <//>`)}
   </nav>`;
