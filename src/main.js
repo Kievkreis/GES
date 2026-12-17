@@ -98,13 +98,13 @@ function App() {
     return () => window.removeEventListener('resize', fit);
   }, [s.flow]);
   return html`<div class="stage">
-    <aside class=${`rail rail-l ${s.flow === 'brand' ? 'is-studio' : ''} ${s.drawer === 'l' ? 'is-open' : ''}`}>
+    <aside class=${`rail rail-l is-studio ${s.drawer === 'l' ? 'is-open' : ''}`}>
       <div class="brandline"><${EventMark} theme="meridian" glyph="engage" size=34 /><div><strong>Visit Engage</strong><small>Working concept · assumptions to validate</small></div></div>
       <nav class="flows" aria-label="Journeys">
         ${FLOWS.map((f) => html`<button key=${f.id} class=${s.flow === f.id ? 'is-on' : ''} aria-current=${s.flow === f.id ? 'true' : null} onClick=${() => pickFlow(f.id)}>
           <kbd>${f.n}</kbd><span><strong>${f.label}</strong><small>${f.who}</small></span></button>`)}
       </nav>
-      <div class="controls"><${Controls} s=${s} /></div>
+      <div class=${`controls ${s.flow === 'brand' ? '' : 'is-card'}`}><${Controls} s=${s} /></div>
       ${s.flow === 'brand' ? html`<div class="rail-opt"><span>Attendee navigation</span><div class="ctl-seg" role="group" aria-label="Attendee navigation">
         ${[['raised', 'Badge raised'], ['equal', 'All equal'], ['scan', 'Scan + More']].map(([id, x]) => html`<button key=${id} class=${s.aNav === id ? 'is-on' : ''} aria-pressed=${s.aNav === id} onClick=${() => set({ aNav: id, aScreen: ['ascan', 'menu'].includes(s.aScreen) && id !== 'scan' ? 'home' : s.aScreen })}>${x}</button>`)}</div></div>` : null}
       <div class="rail-opt"><span>Icon weight</span><div class="ctl-seg" role="group" aria-label="Icon set">
