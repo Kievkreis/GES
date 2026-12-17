@@ -113,12 +113,21 @@ function build(el, look, onReady, onCam, onPick) {
   const down = (e) => { drag = [e.clientX, e.clientY]; moved = 0; dom.setPointerCapture?.(e.pointerId); onPick?.(null); };
   const move = (e) => { if (!drag) return; moved += Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1]); yaw = Math.max(-1.1, Math.min(1.1, yaw - (e.clientX - drag[0]) * 0.006)); pitch = Math.max(-0.45, Math.min(0.6, pitch + (e.clientY - drag[1]) * 0.004)); drag = [e.clientX, e.clientY]; };
   let lastTap = 0;
+  // Double-click or double-tap: fly in to that spot on the floor; again, fly back out to the whole hall.
+  const focus = (e) => {
+    if (stopId === 'free') { onPick?.('__overview'); return; }
+    const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -0.02) return;
+    const k = -o.y / d.y, px = Math.max(2, Math.min(W - 2, o.x + d.x * k)), pz = Math.max(2, Math.min(D - 2, o.z + d.z * k));
+    let dx = camera.position.x - px, dz = camera.position.z - pz; const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len;
+    onPick?.('__free'); goTo({ id: 'free', pos: [px + dx * 17, 12, pz + dz * 17], at: [px, 1.6, pz] }, 1200);
+  };
   const up = (e) => { const was = drag; drag = null; if (!was || moved > 8 || !e) return;
-    const now = performance.now(); if (e.pointerType !== 'mouse' && now - lastTap < 330) { lastTap = 0; onPick?.('__out'); return; } lastTap = now;
+    const now = performance.now(); if (e.pointerType !== 'mouse' && now - lastTap < 330) { lastTap = 0; focus(e); return; } lastTap = now;
     const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(tags, false)[0]; if (hit) onPick?.(hit.object.userData.id); };
   const wheel = (e) => { e.preventDefault(); zoom = Math.max(0.55, Math.min(1.5, zoom * (e.deltaY > 0 ? 1.07 : 0.93))); };
-  dom.addEventListener('dblclick', (e) => { e.preventDefault(); lastTap = 0; onPick?.('__out'); }); dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up); dom.addEventListener('wheel', wheel, { passive: false });
+  dom.addEventListener('dblclick', (e) => { e.preventDefault(); lastTap = 0; focus(e); }); dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up); dom.addEventListener('wheel', wheel, { passive: false });
   const ro = new ResizeObserver(size); ro.observe(el); size(); raf = requestAnimationFrame(frame);
   return { goTo, destroy: () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); scene.traverse((n) => { n.geometry?.dispose?.(); if (n.material) { n.material.map?.dispose?.(); n.material.dispose?.(); } }); renderer.dispose(); renderer.forceContextLoss?.(); dom.remove(); } };
 }
@@ -130,7 +139,7 @@ export function Viewer3D({ start = 'entry', onClose }) {
   useEffect(() => {
     const i = Math.max(1, STOPS.findIndex((s) => s.id === start)); let t = 0;
     const cam = (x, z, a) => { const el = me.current; if (!el) return; el.style.left = `${(Math.max(-3, Math.min(W + 3, x)) / W) * 100}%`; el.style.top = `${(Math.max(-3, Math.min(D + 6, z)) / D) * 100}%`; el.style.transform = `translate(-50%, -50%) rotate(${(-a * 180 / Math.PI + 180).toFixed(1)}deg)`; };
-    const pick = (id) => { setTour(false); setHint(false); if (id === '__out') { if (atRef.current) { back.current = atRef.current; go(0); } else go(back.current || 1); } else if (id) go(STOPS.findIndex((s) => s.id === id)); };
+    const pick = (id) => { setTour(false); setHint(false); if (id === '__free') return; if (id === '__overview') { go(0, 1300); return; } if (id === '__out') { if (atRef.current) { back.current = atRef.current; go(0); } else go(back.current || 1); } else if (id) go(STOPS.findIndex((s) => s.id === id)); };
     try { api.current = build(host.current, { bg: '#E7E4DE' }, (err) => { setState(err ? 'failed' : 'ready'); if (!err) t = setTimeout(() => go(i, 2800), 500); }, cam, pick); } catch (e) { setState('failed'); return undefined; }
     return () => { clearTimeout(t); api.current?.destroy(); api.current = null; };
   }, []);
@@ -155,7 +164,7 @@ export function Viewer3D({ start = 'entry', onClose }) {
       <button class="tour-btn" aria-label="Back to where you are" onClick=${() => { setTour(false); go(1); }}><${LocateFixed} size=18 /></button>
       <button class=${`tour-btn ${tour ? 'is-on' : ''}`} aria-label=${tour ? 'Pause the guided tour' : 'Play a guided tour'} aria-pressed=${tour} onClick=${() => { setHint(false); setTour(!tour); if (!tour && at === 0) go(1); }}><${tour ? Pause : Play} size=17 /></button>
     </div>
-    ${hint && state === 'ready' ? html`<p class="tour-tip"><${Hand} size=13 />Drag to look. Tap a label to fly. Double-tap to zoom out.</p>` : null}
+    ${hint && state === 'ready' ? html`<p class="tour-tip"><${Hand} size=13 />Drag to look. Double-tap a spot to zoom in or out.</p>` : null}
     <div class="tour-rail" ref=${rail} onScroll=${onScroll}>
       ${STOPS.map((x, i) => { const I = x.icon; return html`<button key=${x.id} class=${`tour-stopcard ${i === at ? 'is-on' : ''}`} aria-pressed=${i === at} onClick=${() => { setTour(false); go(i); }}>
         <span class="row-ico"><${I} size=18 /></span>

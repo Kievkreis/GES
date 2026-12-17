@@ -1,12 +1,11 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
-  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid,
+  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid, QrCode, ShieldCheck, Languages, Share,
 } from './icons.js';
-import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab } from './ui.js';
+import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
-import { AimedBadge } from './flow-leads.js';
 import { DistortionWave } from 'distortion-waves';
 import { House as PhHouse, CalendarCheck as PhCal, IdentificationBadge as PhBadge, MapTrifold as PhMap, Sparkle as PhSpark, Scan as PhScan, SquaresFour as PhGrid } from '@phosphor-icons/react';
 import { VenueMap, zone, ZONES } from './venue.js';
@@ -40,6 +39,11 @@ const SESSIONS = [
 const PEOPLE = [
   { id: 'p1', name: 'Sofia Lindgren', role: 'Head of Robotics', company: 'Northwind Robotics', why: 'Warehouse robotics', match: 88 },
   { id: 'p2', name: 'Kenji Arai', role: 'Fleet Data Lead', company: 'Kestrel Fleet', why: 'Fleet telemetry', match: 79 },
+];
+const PEOPLE_MORE = [
+  { id: 'p3', name: 'Elena Marchetti', role: 'Head of Automation', company: 'Fabbrica Nove', why: 'Warehouse robotics', match: 74 },
+  { id: 'p4', name: 'Priya Nair', role: 'Procurement Lead', company: 'Haldane Group', why: 'Similar attendees connected', match: 71 },
+  { id: 'p5', name: 'Tomás Rivera', role: 'Operations Director', company: 'Cargo Límite', why: 'Fleet telemetry', match: 68 },
 ];
 
 // ---- sign-in and first run ------------------------------------------------
@@ -83,7 +87,7 @@ const TOPICS = ['Warehouse robotics', 'Fleet telemetry', 'Cold chain', 'Customs 
 function Interests({ s }) {
   const flip = (t) => set({ interests: s.interests.includes(t) ? s.interests.filter((x) => x !== t) : [...s.interests, t] });
   return html`<div class="screen onb">
-    <button class="round glass back" aria-label="Back" onClick=${() => go('welcome')}><${ChevronLeft} size=20 /></button>
+    <button class="round glass back" aria-label="Back" onClick=${() => go('profile')}><${ChevronLeft} size=20 /></button>
     <h1>Still what you’re here for?</h1>
     <p class="lede">You chose these when you registered. We use them to suggest sessions and people, and you can change them any time.</p>
     <div class="topics">
@@ -91,8 +95,7 @@ function Interests({ s }) {
         ${s.interests.includes(t) ? html`<${Check} size=14 stroke-width=3 />` : html`<${Plus} size=14 />`}${t}</button>`)}
     </div>
     <div class="spacer"></div>
-    <button class="btn" disabled=${!s.interests.length} onClick=${() => go('home')}>Show my day<${ArrowRight} size=18 /></button>
-    <button class="btn-ghost" onClick=${() => go('home')}>Skip for now</button>
+    <button class="btn" disabled=${!s.interests.length} onClick=${() => { go('profile'); toast('Interests saved.'); }}>Save</button>
   </div>`;
 }
 
@@ -182,7 +185,7 @@ function Dashboard({ s }) {
     <header class="top">
       <${EventMark} theme=${key(s)} />
       <div class="top-txt"><small>Tuesday 9 March · Day 1</small><strong>${name}</strong></div>
-      <button class="bell" aria-label="2 notifications" onClick=${() => go('profile')}><${Bell} size=19 /><i></i></button>
+      <button class="bell" aria-label="2 notifications" onClick=${() => go('notifs')}><${Bell} size=19 /><i></i></button>
       <button class="me" aria-label="Your profile" onClick=${() => go('profile')}><${Me} s=${s} size=38 /></button>
     </header>
     <div class="stack">
@@ -250,39 +253,55 @@ const COVERS = { s2: '/img/telemetry.jpg', s3: '/img/coldchain.jpg' };
 
 function Recs({ s }) {
   const hide = (id, label) => { set({ dismissed: [...s.dismissed, id] }); toast(`Hidden. We’ll show fewer like “${label}”.`); };
-  const items = [...SESSIONS.slice(1).map((x) => ({ ...x, kind: 'Session', sub: `${x.time} · ${x.where}` })), ...PEOPLE.map((p) => ({ ...p, title: p.name, kind: 'Person', sub: `${p.role} · ${p.company}` }))]
-    .filter((x) => !s.dismissed.includes(x.id)).sort((a, b) => b.match - a.match);
+  const asked = s.requested || [];
+  const people = [...PEOPLE, ...PEOPLE_MORE].filter((p) => !s.dismissed.includes(p.id));
+  const sessions = SESSIONS.slice(1).filter((x) => !s.dismissed.includes(x.id));
+  const Why = ({ why }) => html`<p class="why"><${Sparkles} size=13 /><span>${why.startsWith('Similar') ? why : html`You picked <b>${why}</b> at registration`}</span></p>`;
   return html`<div class="screen scroll">
     <header class="title"><h1>For you</h1></header>
-    <section class="w w-spot"><span class="tag"><${Megaphone} size=11 />Promoted</span><strong>Northwind Robotics</strong><small>Paid placement by the exhibitor · Stand B-214</small></section>
-    <h3 class="sec">Recommended</h3>
-    ${items.map((x) => html`<article key=${x.id} class="rec glass">
-      ${x.kind === 'Session' ? html`<div class="rec-cover"><img class="rec-img" src=${COVERS[x.id] || COVERS.s2} alt="" loading="lazy" />
-        <span class="rec-when"><${Clock} size=13 /><b>${x.time}</b>–${x.end}</span><span class="rec-room"><${MapPin} size=12 />${x.where}</span></div>` : null}
-      <div class=${`rec-head ${x.kind === 'Session' ? 'is-session' : ''}`}>${x.kind === 'Person' ? html`<${Avatar} name=${x.title} size=52 />` : null}
-        <span class="rec-txt"><strong>${x.title}</strong><small>${x.kind === 'Person' ? x.sub : x.who}</small></span><span class="pct">${x.match}%</span></div>
-      <p class="why"><${Sparkles} size=13 /><span>${x.why.startsWith('Similar') ? x.why : html`You picked <b>${x.why}</b> at registration`}</span></p>
-      <div class="rec-act">
-        <button class="btn-quiet" onClick=${() => toast(x.kind === 'Session' ? 'Added to your schedule as a draft.' : 'Connection request sent.')}>${x.kind === 'Session' ? html`<${CalendarPlus} size=16 />Add to schedule` : html`<${Users} size=16 />Connect`}</button>
-        <button class="link" onClick=${() => hide(x.id, x.why)}>Not interested</button>
+    <h3 class="sec">People to meet <span class="tag">${people.length}</span></h3>
+    ${people.length ? html`<div class="pslide" role="list" aria-label="People to meet, swipe sideways">
+      ${people.map((p) => { const sent = asked.includes(p.id); return html`<article key=${p.id} role="listitem" class=${`pcard glass ${sent ? 'is-sent' : ''}`}>
+        <span class="pct">${p.match}%</span>
+        <${Avatar} name=${p.name} size=76 />
+        <strong>${p.name}</strong><small>${p.role}</small><small class="pcard-co">${p.company}</small>
+        <${Why} why=${p.why} />
+        ${sent ? html`<button class="btn-quiet is-done" onClick=${() => set({ requested: asked.filter((x) => x !== p.id) })}><${Check} size=15 />Request sent</button><span class="pcard-foot">Tap to withdraw</span>`
+          : html`<button class="btn-quiet is-go" onClick=${() => { set({ requested: [...asked, p.id] }); toast(`Request sent to ${p.name.split(' ')[0]}.`); }}><${Users} size=16 />Connect</button><button class="link" onClick=${() => hide(p.id, p.why)}>Not interested</button>`}
+      </article>`; })}
+    </div>` : html`<div class="empty"><strong>No more people for now</strong><span>New matches appear as you meet people.</span></div>`}
+    <h3 class="sec">Sessions for you</h3>
+    ${sessions.map((x) => { const inPlan = s.planAdded.includes(x.id); return html`<article key=${x.id} class="rec glass">
+      <div class="rec-cover"><img class="rec-img" src=${COVERS[x.id] || COVERS.s2} alt="" loading="lazy" />
+        <span class="rec-when"><${Clock} size=13 /><b>${x.time}</b>–${x.end}</span><span class="rec-room"><${MapPin} size=12 />${x.where}</span></div>
+      <div class="rec-head is-session"><span class="rec-txt"><strong>${x.title}</strong><small>${x.who}</small></span><span class="pct">${x.match}%</span></div>
+      <${Why} why=${x.why} />
+      <div class="rec-act" key=${inPlan}>
+        ${inPlan ? html`<span class="in-plan"><${Check} size=15 />In your schedule</span><button class="btn-quiet" onClick=${() => go('plan')}><${CalendarCheck} size=16 />View schedule</button>`
+          : html`<button class="btn-quiet" onClick=${() => { set({ planAdded: [...s.planAdded, x.id] }); toast(`${x.title} added for ${x.time}.`); }}><${CalendarPlus} size=16 />Add to schedule</button><button class="link" onClick=${() => hide(x.id, x.why)}>Not interested</button>`}
       </div>
-    </article>`)}
-    ${items.length ? null : html`<div class="empty"><strong>That’s everything for now</strong><span>New suggestions appear as you save sessions and meet people.</span></div>`}
+    </article>`; })}
+    ${sessions.length ? null : html`<div class="empty"><strong>That’s everything for now</strong><span>New suggestions appear as you save sessions and meet people.</span></div>`}
+    <section class="w w-spot"><span class="tag"><${Megaphone} size=11 />Promoted</span><strong>Northwind Robotics</strong><small>Paid placement by the exhibitor · Stand B-214</small></section>
   </div>`;
 }
 
-// The attendee's camera: the same scanner as on the stand, but a read makes a connection, not a lead.
-function Camera2({ onClose, title = 'Scan a badge' }) {
+// The attendee's camera. It reads the code on a stand: a read connects you with that company and its contact.
+function Camera2({ onClose, title = 'Scan a stand' }) {
   const [got, setGot] = useState(false), wave = useRef(null), frame = useRef(null);
   useEffect(() => { if (got) return undefined; const t = setTimeout(() => setGot(true), 1900); return () => clearTimeout(t); }, [got]);
   useEffect(() => { if (got) { try { wave.current?.play?.(); } catch (e) { /* decoration only */ } } }, [got]);
-  return html`<div class="screen scanner">
+  return html`<div class="screen scanner is-stand">
     <${DistortionWave} ref=${wave} source=${frame} type="center" palette="green" className="wave" style=${{ position: 'absolute', inset: 0 }}>
     <div class="wave-view">
-      <div class="feed"><img class="feed-photo" src="/img/woman.jpg" alt="" /></div>
-      <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>
-      <button ref=${frame} class=${`finder ${got ? 'is-locked' : 'is-reading'}`} onClick=${() => setGot(true)} aria-label="Scan the badge in view">
-        <${AimedBadge} aim="elena" />
+      <div class="feed"><img class="feed-photo" src="/img/northwind-stand.jpg" alt="" /></div>
+      <button ref=${frame} class=${`finder ${got ? 'is-locked' : 'is-reading'}`} onClick=${() => setGot(true)} aria-label="Scan the code in view">
+        <div class="standsign">
+          <div class="ss-head"><${Logo} company="Northwind Robotics" size=30 /><span><strong>Northwind Robotics</strong><small>Stand B-214</small></span></div>
+          <div class="ss-qr"><${Qr} text="visit:stand:B-214" size=104 /></div>
+          <span class="ss-cta"><${QrCode} size=12 />Scan to connect</span>
+          <i class="ss-foot"></i>
+        </div>
         <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
         ${got ? null : html`<span class="sweep"></span>`}
       </button>
@@ -291,13 +310,14 @@ function Camera2({ onClose, title = 'Scan a badge' }) {
     <header class="scan-top">
       <button class="round dark" aria-label="Close scanner" onClick=${onClose}><${X} size=20 /></button><span>${title}</span><i></i>
     </header>
-    <p class="scan-hint">${got ? ' ' : html`<span class="reading"><i></i>Reading badge</span>`}</p>
+    <p class="scan-hint">${got ? ' ' : html`<span class="reading"><i></i>Reading code</span>`}</p>
     ${got ? html`<div class="sheet glass-strong" role="dialog" aria-label="Scan result">
       <${Grab} onClose=${() => setGot(false)} />
-      <div class="sheet-head"><div class="state state-ok"><${Check} size=18 /></div><div class="sheet-title"><h2>Connected</h2><p>Saved to your connections.</p></div>
+      <div class="sheet-head"><div class="state state-ok"><${Check} size=18 /></div><div class="sheet-title"><h2>Connected</h2><p>Northwind Robotics has your details. Their brochure is in your collected items.</p></div>
         <button class="round" aria-label="Close" onClick=${() => setGot(false)}><${X} size=16 /></button></div>
-      <div class="person glass"><${Avatar} name="Elena Marchetti" size=52 /><span><strong>Elena Marchetti</strong><small>Head of Automation</small><small>Fabbrica Nove</small></span></div>
-      <div class="sheet-cta"><button class="btn-ghost" onClick=${() => { onClose(); go('inbox'); }}><${MessageCircle} size=17 />Message</button><button class="btn" onClick=${() => setGot(false)}><${ScanLine} size=18 />Scan next</button></div>
+      <div class="person glass"><${Logo} company="Northwind Robotics" size=52 /><span><strong>Northwind Robotics</strong><small>Stand B-214 · Robotics</small><small>Atlas pallet-handling system</small></span></div>
+      <div class="person glass is-contact"><${Avatar} name="Sofia Lindgren" size=44 /><span><strong>Sofia Lindgren</strong><small>Head of Robotics · your contact here</small></span></div>
+      <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ aScreen: 'chat', chatWith: 'sofia', chatBack: 'badge', aBack: null })}><${MessageCircle} size=17 />Message</button><button class="btn" onClick=${() => setGot(false)}><${ScanLine} size=18 />Scan next</button></div>
     </div>` : null}
   </div>`;
 }
@@ -312,18 +332,59 @@ function Badge({ s }) {
       <button role="tab" aria-selected="false" onClick=${() => set({ aScreen: 'ascan', aBack: 'badge' })}><${ScanLine} size=17 />Scan</button>
     </div>
     <${WaveIn} key=${key(s)}><${BadgeCard} theme=${key(s)} person=${ME.name} role=${ME.role} company=${ME.company} code=${ME.code} /><//>
-    <p class="dual-note">Hold it up at a stand or at the door. Works without a connection.</p>
+    <p class="dual-note">Hold it up at a stand or at the door. Works without a connection. Switch to Scan to read a stand’s code.</p>
   </div>`;
 }
 
+const THREADS = {
+  sofia: { name: 'Sofia Lindgren', sub: 'Head of Robotics · Northwind Robotics', at: '09:58', unread: 1,
+    msgs: [['them', 'Hi Daniel, thanks for the request. Are you around today?', '09:41'], ['me', 'Yes. Could we look at Atlas on mixed pallets?', '09:50'], ['them', 'Happy to meet at 13:30. Stand B-214.', '09:58']],
+    quick: ['See you at 13:30', 'Can we do 14:00 instead?', 'I’ll bring the pallet specs'],
+    reply: ['Perfect. I’ll have the demo cell free for you.', 'Works for me. See you at the stand.'] },
+  org: { name: 'Meridian Tech Summit', sub: 'Organiser announcements', at: '08:40', unread: 0, readOnly: true,
+    msgs: [['them', 'Welcome to day 1. Your badge is in the app and works offline.', '08:02'], ['them', 'Doors are open. Coat check is by Registration.', '08:40']], quick: [], reply: [] },
+};
+const sent = {};   // what was typed in this visit, per thread
 function Inbox() {
-  const rows = [['Sofia Lindgren', 'Northwind Robotics', 'Happy to meet at 13:30. Stand B-214.', '09:58', 1], ['Meridian Tech Summit', 'Organiser', 'Doors are open. Coat check is by Hall 1.', '08:40', 0]];
+  const open = (id) => set({ aScreen: 'chat', chatWith: id, chatBack: 'inbox' });
   return html`<div class="screen scroll">
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('home')}><${ChevronLeft} size=20 /></button><i></i></header>
     <header class="title"><h1>Messages</h1></header>
     <div class="list glass">
-      ${rows.map(([n, org, txt, t, unread]) => html`<div key=${n} class="lead"><${Avatar} name=${n} /><span class="lead-txt"><strong>${n}${unread ? html`<i class="unread"></i>` : null}</strong><small>${txt}</small></span><span class="pct">${t}</span></div>`)}
+      ${Object.entries(THREADS).map(([id, t]) => { const all = [...t.msgs, ...(sent[id] || [])], last = all[all.length - 1], unread = t.unread && !(sent[id] || []).length;
+        return html`<button key=${id} class="lead" onClick=${() => open(id)}>${id === 'org' ? html`<span class="row-ico"><${Megaphone} size=18 /></span>` : html`<${Avatar} name=${t.name} />`}
+          <span class="lead-txt"><strong>${t.name}${unread ? html`<i class="unread"></i>` : null}</strong><small>${last[0] === 'me' ? 'You: ' : ''}${last[1]}</small></span><span class="pct">${last[2]}</span></button>`; })}
     </div>
-    <p class="foot">Requests and meeting proposals will share this inbox. Not part of this concept.</p>
+    <p class="foot">Connection and meeting requests arrive here too.</p>
+  </div>`;
+}
+
+function Chat({ s }) {
+  const id = THREADS[s.chatWith] ? s.chatWith : 'sofia', t = THREADS[id];
+  const [mine, setMine] = useState(sent[id] || []), [text, setText] = useState(''), [typing, setTyping] = useState(false), end = useRef(null), n = useRef(0);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: mine.length ? 'smooth' : 'auto' }); }, [mine.length, typing]);
+  const push = (m) => { sent[id] = [...(sent[id] || []), m]; setMine(sent[id]); };
+  const send = (body) => { const b = (body ?? text).trim(); if (!b) return; push(['me', b, '10:36']); setText('');
+    if (t.reply.length) { setTyping(true); setTimeout(() => { setTyping(false); push(['them', t.reply[n.current++ % t.reply.length], '10:37']); }, 1700); } };
+  return html`<div class="screen chat">
+    <header class="chat-top">
+      <button class="round glass" aria-label="Back" onClick=${() => set({ aScreen: s.chatBack || 'inbox' })}><${ChevronLeft} size=20 /></button>
+      ${id === 'org' ? html`<span class="row-ico"><${Megaphone} size=18 /></span>` : html`<${Avatar} name=${t.name} size=40 />`}
+      <span class="chat-who"><strong>${t.name}</strong><small>${t.sub}</small></span>
+    </header>
+    <div class="chat-body">
+      <span class="chat-day">Today</span>
+      ${id === 'sofia' ? html`<button class="chat-card" onClick=${() => go('plan')}><${CalendarClock} size=17 /><span><strong>Meeting · 13:30</strong><small>Stand B-214 · in your schedule</small></span><${ChevronRight} size=16 /></button>` : null}
+      ${[...t.msgs, ...mine].map(([who, body, at], k) => html`<div key=${k} class=${`bub bub-${who}`}><p>${body}</p><time>${at}</time></div>`)}
+      ${typing ? html`<div class="bub bub-them is-typing"><i></i><i></i><i></i></div>` : null}
+      <i ref=${end}></i>
+    </div>
+    ${t.readOnly ? html`<p class="chat-ro"><${Lock} size=12 />Announcements can’t be replied to.</p>` : html`
+      ${mine.length ? null : html`<div class="chat-quick">${t.quick.map((q) => html`<button key=${q} onClick=${() => send(q)}>${q}</button>`)}</div>`}
+      <form class="chat-in" onSubmit=${(e) => { e.preventDefault(); send(); }}>
+        <input value=${text} onInput=${(e) => setText(e.target.value)} placeholder=${`Message ${t.name.split(' ')[0]}`} aria-label="Message" />
+        <button class="round" type="submit" aria-label="Send" disabled=${!text.trim()}><${ArrowRight} size=18 /></button>
+      </form>`}
   </div>`;
 }
 
@@ -334,7 +395,7 @@ function Route() {
     <${Grab} onClose=${() => set({ route: false })} />
     <div class="sheet-head"><div class="sheet-title"><h2>Main Stage</h2><p>6 min walk from registration, along the lit line. Starts in 25 min.</p></div>
       <button class="round" aria-label="Close" onClick=${() => set({ route: false })}><${X} size=18 /></button></div>
-    <div class="plan-card is-map"><${VenueMap} sel="stage" wide=${1.3} /></div>
+    <div class="plan-card is-map"><${VenueMap} sel="stage" /></div>
     <div class="sheet-cta"><button class="btn-ghost" onClick=${() => set({ route: false })}>Close</button><button class="btn" onClick=${() => { set({ route: false }); go('floor'); }}><${Map} size=18 />Open floor plan</button></div>
   </div>`;
 }
@@ -364,26 +425,27 @@ function Floor({ s }) {
   </div>`;
 }
 
-function Profile({ s }) {
-  const notes = [[AtSign, 'Sofia Lindgren mentioned you', '“Daniel, bring the pallet specs to 13:30.”', '09:58', 'Sofia Lindgren'], [CalendarClock, 'Meeting accepted', 'Northwind Robotics · 13:30 at stand B-214', '09:41', null], [Megaphone, 'From the organiser', 'Doors are open. Coat check is by Hall 1.', '08:40', null]];
+// The bell: only what happened. Nothing about the account lives here.
+function Notifs() {
+  const notes = [[AtSign, 'Sofia Lindgren mentioned you', '“Daniel, bring the pallet specs to 13:30.”', '09:58', 'Sofia Lindgren', () => set({ aScreen: 'chat', chatWith: 'sofia', chatBack: 'notifs' })],
+    [CalendarClock, 'Meeting accepted', 'Northwind Robotics · 13:30 at stand B-214', '09:41', null, () => go('plan')],
+    [Megaphone, 'From the organiser', 'Doors are open. Coat check is by Registration.', '08:40', null, () => set({ aScreen: 'chat', chatWith: 'org', chatBack: 'notifs' })]];
   return html`<div class="screen scroll">
-    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('home')}><${ChevronLeft} size=20 /></button><button class="round glass" aria-label="Settings" onClick=${() => go('settings')}><${Settings2} size=18 /></button></header>
-    <div class="who"><${Me} s=${s} size=84 /><h1>${ME.name}</h1><span>${ME.role} · ${ME.company}</span></div>
-    <h3 class="sec">Notifications <span class="tag">2 new</span></h3>
-    <div class="list glass">${notes.map(([I, t, d, at, who], k) => html`<button key=${t} class="lead" onClick=${() => go(k === 1 ? 'plan' : 'inbox')}>
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('home')}><${ChevronLeft} size=20 /></button><button class="link" onClick=${() => toast('All marked as read.')}>Mark all read</button></header>
+    <header class="title"><h1>Notifications</h1></header>
+    <h3 class="sec">New <span class="tag">2</span></h3>
+    <div class="list glass">${notes.slice(0, 2).map(([I, t, d, at, who, fn]) => html`<button key=${t} class="lead" onClick=${fn}>
       ${who ? html`<${Avatar} name=${who} />` : html`<span class="row-ico"><${I} size=18 /></span>`}
-      <span class="lead-txt"><strong>${t}${k < 2 ? html`<i class="unread"></i>` : null}</strong><small>${d}</small></span><span class="pct">${at}</span></button>`)}</div>
-    <h3 class="sec">You</h3>
-    <div class="list glass">
-      <button class="lead" onClick=${() => go('inbox')}><span class="row-ico"><${MessageCircle} size=18 /></span><span class="lead-txt"><strong>Messages</strong><small>1 unread</small></span><${ChevronRight} size=18 /></button>
-      <button class="lead" onClick=${() => go('interests')}><span class="row-ico"><${Sparkles} size=18 /></span><span class="lead-txt"><strong>Interests</strong><small>${s.interests.join(', ') || 'None chosen'}</small></span><${ChevronRight} size=18 /></button>
-      <button class="lead" onClick=${() => go('badge')}><span class="row-ico"><${IdCard} size=18 /></span><span class="lead-txt"><strong>Badge</strong><small>${ME.code}</small></span><${ChevronRight} size=18 /></button>
-    </div>
+      <span class="lead-txt"><strong>${t}<i class="unread"></i></strong><small>${d}</small></span><span class="pct">${at}</span></button>`)}</div>
+    <h3 class="sec">Earlier</h3>
+    <div class="list glass">${notes.slice(2).map(([I, t, d, at, who, fn]) => html`<button key=${t} class="lead" onClick=${fn}>
+      <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${t}</strong><small>${d}</small></span><span class="pct">${at}</span></button>`)}
+      <button class="lead" onClick=${() => go('inbox')}><span class="row-ico"><${MessageCircle} size=18 /></span><span class="lead-txt"><strong>Messages</strong><small>1 unread</small></span><${ChevronRight} size=18 /></button></div>
   </div>`;
 }
 
-// Settings are a sketch: the rows show what an attendee would expect to control.
-function Settings({ s }) {
+// The photo: everything about me and how the app treats me. A sketch of the rows an attendee would expect.
+function Profile({ s }) {
   const [on, setOn] = useState({ share: true, find: true, remind: true, msg: true, org: false });
   const flip = (k) => setOn({ ...on, [k]: !on[k] });
   const Row = ({ icon: I, k, title, sub }) => html`<button class=${`lead set-row ${on[k] ? 'is-on' : ''}`} aria-pressed=${on[k]} onClick=${() => flip(k)}>
@@ -392,23 +454,26 @@ function Settings({ s }) {
     <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${ChevronRight} size=18 /></button>`;
   const soon = () => toast('Not wired in this concept.', 'warn');
   return html`<div class="screen scroll">
-    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('profile')}><${ChevronLeft} size=20 /></button><span class="tag test"><${FlaskConical} size=11 />Test · concept only</span></header>
-    <header class="title"><h1>Settings</h1></header>
-    <button class="set-photo glass" onClick=${() => { set({ photo: ((s.photo || 0) + 1) % PHOTOS.length }); toast('Photo updated.'); }}>
-      <${Me} s=${s} size=64 /><span class="lead-txt"><strong>Change photo</strong><small>Shown on your badge and to people you meet</small></span><span class="row-ico"><${Camera} size=18 /></span>
-    </button>
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('home')}><${ChevronLeft} size=20 /></button><span class="tag test"><${FlaskConical} size=11 />Concept · not final scope</span></header>
+    <div class="who">
+      <button class="who-photo" aria-label="Change photo" onClick=${() => { set({ photo: ((s.photo || 0) + 1) % PHOTOS.length }); toast('Photo updated. It shows on your badge too.'); }}><${Me} s=${s} size=104 /><i><${Camera} size=15 /></i></button>
+      <h1>${ME.name}</h1><span>${ME.role} · ${ME.company}</span>
+    </div>
+    <div class="list glass">
+      <${Link} icon=${IdCard} title="My badge" sub=${`Attendee · ${ME.code} · works offline`} onClick=${() => go('badge')} />
+    </div>
     <h3 class="sec">Profile</h3>
     <div class="list glass">
       <${Link} icon=${UserRound} title="Name and role" sub=${`${ME.name} · ${ME.role}`} onClick=${soon} />
       <${Link} icon=${Sparkles} title="Interests" sub=${s.interests.join(', ') || 'None chosen'} onClick=${() => go('interests')} />
-      <${Link} icon=${Globe} title="Language" sub="English" onClick=${soon} />
+      <${Link} icon=${Languages} title="Language" sub="English" onClick=${soon} />
     </div>
     <h3 class="sec">Privacy</h3>
     <div class="list glass">
       <${Row} icon=${ScanLine} k="share" title="Share details when scanned" sub="Exhibitors who scan your badge get your role, company and email" />
       <${Row} icon=${Users} k="find" title="Appear in People to meet" sub="Other attendees can find and message you" />
     </div>
-    <h3 class="sec">Notifications</h3>
+    <h3 class="sec">Notification settings</h3>
     <div class="list glass">
       <${Row} icon=${CalendarClock} k="remind" title="Session reminders" sub="15 minutes before anything you booked" />
       <${Row} icon=${MessageCircle} k="msg" title="Messages and mentions" sub="From people you’ve connected with" />
@@ -440,11 +505,11 @@ function Menu({ s }) {
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
-    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile, settings: Settings, tour: Tour, ascan: AScan, menu: Menu }[s.aScreen];
+    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, chat: Chat, notifs: Notifs, floor: Floor, profile: Profile, settings: Profile, tour: Tour, ascan: AScan, menu: Menu }[s.aScreen];
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />
-    ${first || desktop || s.aScreen === 'tour' || s.aScreen === 'ascan' ? null : html`<${TabBar} items=${NAVS[s.aNav] || TABS} active=${s.aNav === 'scan' && ['floor', 'recs', 'inbox', 'profile', 'settings'].includes(s.aScreen) ? 'menu' : s.aScreen} onGo=${go} icons=${s.navIcons} />`}
+    ${first || desktop || ['tour', 'ascan', 'chat'].includes(s.aScreen) ? null : html`<${TabBar} items=${NAVS[s.aNav] || TABS} active=${s.aNav === 'scan' && ['floor', 'recs', 'inbox', 'profile', 'settings', 'notifs'].includes(s.aScreen) ? 'menu' : s.aScreen} onGo=${go} icons=${s.navIcons} />`}
     ${s.route && !desktop ? html`<${Route} />` : null}
   `;
 }
