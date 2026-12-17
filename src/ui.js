@@ -34,10 +34,12 @@ export function StatusBar({ time, offline }) {
 }
 
 export function TabBar({ items, active, onGo, icons = 'line' }) {
-  const glass = false, ph = true, thin = icons === 'regular' ? 'regular' : 'light';
-  return html`<nav class=${`tabbar ${glass ? 'is-glassicons' : ''}`} aria-label="Focus menu">
+  const equal = !items.some((it) => it.primary), glass = false, ph = true, thin = icons === 'regular' ? 'regular' : 'light';
+  return html`<nav class=${`tabbar ${equal ? 'is-equal' : ''}`} aria-label="Focus menu">
     <div class="tabbar-pill glass-strong">
-      ${(() => { const i = items.findIndex((it) => it.id === active); return i < 0 || items[i].primary ? null : html`<i class="tab-ind" style=${{ left: `${6 + (i < 2 ? i * 68.5 : 213 + (i - 3) * 68.5)}px` }}></i>`; })()}
+      ${(() => { const i = items.findIndex((it) => it.id === active); if (i < 0 || items[i].primary) return null;
+        return equal ? html`<i class="tab-ind" style=${{ left: `calc(6px + ${i} * (100% - 12px) / ${items.length})`, width: `calc((100% - 12px) / ${items.length})` }}></i>`
+          : html`<i class="tab-ind" style=${{ left: `${6 + (i < 2 ? i * 68.5 : 213 + (i - 3) * 68.5)}px` }}></i>`; })()}
       ${items.map((it) => it.primary ? html`<span key=${it.id} class="tab-gap"></span>` : html`
         <button key=${it.id} class=${`tab ${active === it.id ? 'is-on' : ''}`} aria-current=${active === it.id ? 'page' : null} onClick=${() => onGo(it.id)}>
           ${glass && it.glass ? html`<img class="tab-glass" src=${`/icons/glass/${it.glass}.svg`} alt="" />` : ph && it.ph ? html`<${it.ph} size=23 weight=${active === it.id ? 'fill' : thin} />` : html`<${it.icon} size=21 stroke-width=${active === it.id ? 2.2 : 1.8} />`}

@@ -105,6 +105,8 @@ function App() {
           <kbd>${f.n}</kbd><span><strong>${f.label}</strong><small>${f.who}</small></span></button>`)}
       </nav>
       <div class="controls"><${Controls} s=${s} /></div>
+      ${s.flow === 'brand' ? html`<div class="rail-opt"><span>Attendee navigation</span><div class="ctl-seg" role="group" aria-label="Attendee navigation">
+        ${[['raised', 'Badge raised'], ['equal', 'All equal'], ['scan', 'Scan + More']].map(([id, x]) => html`<button key=${id} class=${s.aNav === id ? 'is-on' : ''} aria-pressed=${s.aNav === id} onClick=${() => set({ aNav: id, aScreen: ['ascan', 'menu'].includes(s.aScreen) && id !== 'scan' ? 'home' : s.aScreen })}>${x}</button>`)}</div></div>` : null}
       <div class="rail-opt"><span>Icon weight</span><div class="ctl-seg" role="group" aria-label="Icon set">
         ${[['light', 'Light'], ['regular', 'Regular']].map(([id, x]) => html`<button key=${id} class=${s.navIcons === id ? 'is-on' : ''} aria-pressed=${s.navIcons === id} onClick=${() => set({ navIcons: id })}>${x}</button>`)}</div></div>
       <button class="reset" onClick=${resetFlow}><${RotateCcw} size=14 />Reset this journey<kbd>R</kbd></button>

@@ -1124,3 +1124,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* "6 more": four small circles in the same footprint as one portrait */
 .faces-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .face-more .stack { width: 58px; height: 58px; display: grid; grid-template-columns: 27px 27px; gap: 4px; place-content: center; }
 .face-more .stack .avatar, .face-more .stack .avatar:first-child { margin: 0; box-shadow: none; } .face-more .stack b { margin: 0; width: 27px; height: 27px; font-size: 10.5px; box-shadow: none; }
+
+/* focus menu with every item equal */
+.tabbar.is-equal .tabbar-pill { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tabbar.is-equal .tab-ind { transition: left .5s cubic-bezier(.3, 1.18, .4, 1); }
+/* attendee scan */
+.ascan-view { position: relative; flex: none; height: 250px; border-radius: 30px; background: #16181D; color: #fff; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 20px; transition: background .4s; } .ascan-view small { color: rgba(255,255,255,.65); font-size: 12.5px; } .ascan-view strong { font-size: 15px; font-weight: 600; }
+.ascan-view .c { position: absolute; width: 30px; height: 30px; border: 2.5px solid rgba(255,255,255,.75); } .ascan-view .tl { left: 22px; top: 22px; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; } .ascan-view .tr { right: 22px; top: 22px; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+.ascan-view .bl { left: 22px; bottom: 22px; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; } .ascan-view .br { right: 22px; bottom: 22px; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; } .ascan-view.is-got { background: #1E5A27; }

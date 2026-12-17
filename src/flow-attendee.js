@@ -1,12 +1,12 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
-  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box,
+  Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid,
 } from './icons.js';
 import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
-import { House as PhHouse, CalendarCheck as PhCal, IdentificationBadge as PhBadge, MapTrifold as PhMap, Sparkle as PhSpark } from '@phosphor-icons/react';
+import { House as PhHouse, CalendarCheck as PhCal, IdentificationBadge as PhBadge, MapTrifold as PhMap, Sparkle as PhSpark, Scan as PhScan, SquaresFour as PhGrid } from '@phosphor-icons/react';
 import { VenueMap, zone, ZONES } from './venue.js';
 import { set, toast } from './store.js';
 
@@ -23,6 +23,12 @@ const TABS = [
   { id: 'floor', label: 'Floor plan', icon: Map, glass: 'location', ph: PhMap },
   { id: 'recs', label: 'For you', icon: Compass, glass: 'sparkle-3', ph: PhSpark },
 ];
+// Three ways to lay out the attendee's focus menu, to compare side by side.
+const NAVS = {
+  raised: TABS,
+  equal: TABS.map((t) => ({ ...t, primary: false })),
+  scan: [TABS[0], TABS[1], { id: 'ascan', label: 'Scan', icon: ScanLine, ph: PhScan }, { ...TABS[2], primary: false }, { id: 'menu', label: 'More', icon: LayoutGrid, ph: PhGrid }],
+};
 
 const SESSIONS = [
   { id: 's1', time: '11:00', end: '11:45', title: 'Robots on the warehouse floor', long: 'Robots on the warehouse floor: what three years of mixed fleets taught us about uptime, safety and staffing', where: 'Main Stage', who: 'Ingrid Sørensen, Volta Works', why: 'Warehouse robotics', match: 91 },
@@ -374,14 +380,49 @@ function Settings({ s }) {
 
 const Tour = ({ s }) => html`<${Viewer3D} key=${`${s.theme}-${s.tint}`} start=${s.tourStart || 'entry'} onClose=${() => go('floor')} />`;
 
+// An attendee scans too: a person's badge to connect, a stand's code to collect what it offers.
+function AScan() {
+  const [got, setGot] = useState(false);
+  return html`<div class="screen scroll">
+    <header class="title"><h1>Scan</h1></header>
+    <button class=${`ascan-view ${got ? 'is-got' : ''}`} onClick=${() => { setGot(true); toast('Connected with Sofia Lindgren. Saved to your connections.'); }}>
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <${got ? Check : ScanLine} size=34 /><strong>${got ? 'Connected' : 'Point at a badge or a stand code'}</strong><small>${got ? 'Sofia Lindgren · Northwind Robotics' : 'Tap to try it'}</small>
+    </button>
+    <h3 class="sec">What a scan does</h3>
+    <div class="list glass">
+      <div class="lead"><span class="row-ico"><${Users} size=18 /></span><span class="lead-txt"><strong>A person’s badge</strong><small>Sends a connection, no typing of names</small></span></div>
+      <div class="lead"><span class="row-ico"><${Store} size=18 /></span><span class="lead-txt"><strong>A stand or product code</strong><small>Saves its brochure and contact to your collection</small></span></div>
+    </div>
+    <h3 class="sec">Collected today</h3>
+    <div class="list glass">
+      <button class="lead" onClick=${() => go('floor')}><${Logo} company="Northwind Robotics" size=40 /><span class="lead-txt"><strong>Northwind Robotics</strong><small>Brochure and demo times · 10:12</small></span><${ChevronRight} size=18 /></button>
+      <div class="lead"><${Avatar} name="Kenji Arai" size=40 /><span class="lead-txt"><strong>Kenji Arai</strong><small>Connected at the Forum · 09:48</small></span></div>
+    </div>
+    <p class="foot">Assumption to confirm with GES: the brief lists scanning for everyone, but spells out only the exhibitor’s lead capture.</p>
+  </div>`;
+}
+// The full menu behind the short one.
+function Menu({ s }) {
+  const Row = ({ icon: I, title, sub, to }) => html`<button class="lead" onClick=${() => (to ? go(to) : toast('Not wired in this concept.', 'warn'))}>
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${ChevronRight} size=18 /></button>`;
+  return html`<div class="screen scroll">
+    <header class="title"><h1>More</h1></header>
+    <h3 class="sec">Find your way</h3>
+    <div class="list glass"><${Row} icon=${Map} title="Floor plan" sub="Areas, routes and the 3D view" to="floor" /><${Row} icon=${Sparkles} title="For you" sub="Sessions and people matched to you" to="recs" /><${Row} icon=${Store} title="Exhibitors and products" sub="Promoted, recommended, then the rest" /></div>
+    <h3 class="sec">Your things</h3>
+    <div class="list glass"><${Row} icon=${MessageCircle} title="Messages" sub="Chats, connection and meeting requests" to="inbox" /><${Row} icon=${Users} title="Connections and collected" sub="People you met, brochures you saved" /><${Row} icon=${UserRound} title="Profile and settings" sub=${ME.name} to="profile" /></div>
+  </div>`;
+}
+
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
-    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile, settings: Settings, tour: Tour }[s.aScreen];
+    : { signin: SignIn, welcome: Welcome, interests: Interests, home: Dashboard, plan: Plan, recs: Recs, badge: Badge, inbox: Inbox, floor: Floor, profile: Profile, settings: Settings, tour: Tour, ascan: AScan, menu: Menu }[s.aScreen];
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />
-    ${first || desktop || s.aScreen === 'tour' ? null : html`<${TabBar} items=${TABS} active=${s.aScreen} onGo=${go} icons=${s.navIcons} />`}
+    ${first || desktop || s.aScreen === 'tour' ? null : html`<${TabBar} items=${NAVS[s.aNav] || TABS} active=${s.aNav === 'scan' && ['floor', 'recs', 'inbox', 'profile', 'settings'].includes(s.aScreen) ? 'menu' : s.aScreen} onGo=${go} icons=${s.navIcons} />`}
     ${s.route && !desktop ? html`<${Route} />` : null}
   `;
 }

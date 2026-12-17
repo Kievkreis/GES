@@ -45,6 +45,7 @@ const initial = () => ({
   // ---- flow 2: branding and layout
   theme: 'meridian',        // meridian | nordhavn | solara
   fix: 'configured',        // configured | flip | neutral  (how a failing action colour is resolved)
+  aNav: 'raised',           // raised | equal | scan (attendee focus menu layout)
   navIcons: 'light',        // light | regular (Phosphor weight)
   shell: 'event',           // platform | client | event | web
   device: 'phone',          // phone | desktop
