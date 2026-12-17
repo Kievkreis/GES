@@ -6,6 +6,8 @@ import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } 
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
+import { AimedBadge } from './flow-leads.js';
+import { DistortionWave } from 'distortion-waves';
 import { House as PhHouse, CalendarCheck as PhCal, IdentificationBadge as PhBadge, MapTrifold as PhMap, Sparkle as PhSpark, Scan as PhScan, SquaresFour as PhGrid } from '@phosphor-icons/react';
 import { VenueMap, zone, ZONES } from './venue.js';
 import { set, toast } from './store.js';
@@ -269,10 +271,48 @@ function Recs({ s }) {
   </div>`;
 }
 
+// The attendee's camera: the same scanner as on the stand, but a read makes a connection, not a lead.
+function Camera2({ onClose, title = 'Scan a badge' }) {
+  const [got, setGot] = useState(false), wave = useRef(null), frame = useRef(null);
+  useEffect(() => { if (got) return undefined; const t = setTimeout(() => setGot(true), 1900); return () => clearTimeout(t); }, [got]);
+  useEffect(() => { if (got) { try { wave.current?.play?.(); } catch (e) { /* decoration only */ } } }, [got]);
+  return html`<div class="screen scanner">
+    <${DistortionWave} ref=${wave} source=${frame} type="center" palette="green" className="wave" style=${{ position: 'absolute', inset: 0 }}>
+    <div class="wave-view">
+      <div class="feed"><img class="feed-photo" src="/img/torso.jpg" alt="" /></div>
+      <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>
+      <button ref=${frame} class=${`finder ${got ? 'is-locked' : 'is-reading'}`} onClick=${() => setGot(true)} aria-label="Scan the badge in view">
+        <${AimedBadge} aim="elena" />
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        ${got ? null : html`<span class="sweep"></span>`}
+      </button>
+    </div>
+    <//>
+    <header class="scan-top">
+      <button class="round dark" aria-label="Close scanner" onClick=${onClose}><${X} size=20 /></button><span>${title}</span><i></i>
+    </header>
+    <p class="scan-hint">${got ? ' ' : html`<span class="reading"><i></i>Reading badge</span>`}</p>
+    ${got ? html`<div class="sheet glass-strong" role="dialog" aria-label="Scan result">
+      <span class="grab"></span>
+      <div class="sheet-head"><div class="state state-ok"><${Check} size=18 /></div><div class="sheet-title"><h2>Connected</h2><p>Saved to your connections.</p></div>
+        <button class="round" aria-label="Close" onClick=${() => setGot(false)}><${X} size=16 /></button></div>
+      <div class="person glass"><${Avatar} name="Elena Marchetti" size=52 /><span><strong>Elena Marchetti</strong><small>Head of Automation</small><small>Fabbrica Nove</small></span></div>
+      <div class="sheet-cta"><button class="btn-ghost" onClick=${() => { onClose(); go('inbox'); }}><${MessageCircle} size=17 />Message</button><button class="btn" onClick=${() => setGot(false)}><${ScanLine} size=18 />Scan next</button></div>
+    </div>` : null}
+  </div>`;
+}
+
+// One place for both directions: show my code to be scanned, or scan someone else's.
 function Badge({ s }) {
-  return html`<div class="screen scroll mid">
+  return html`<div class="screen scroll">
     <header class="title"><h1>Your badge</h1></header>
+    <div class="dual" role="tablist" aria-label="Badge or scan">
+      <i class="dual-ind"></i>
+      <button role="tab" aria-selected="true" class="is-on"><${IdCard} size=17 />My badge</button>
+      <button role="tab" aria-selected="false" onClick=${() => set({ aScreen: 'ascan', aBack: 'badge' })}><${ScanLine} size=17 />Scan</button>
+    </div>
     <${WaveIn} key=${key(s)}><${BadgeCard} theme=${key(s)} person=${ME.name} role=${ME.role} company=${ME.company} code=${ME.code} /><//>
+    <p class="dual-note">Hold it up at a stand or at the door. Works without a connection.</p>
   </div>`;
 }
 
@@ -381,26 +421,8 @@ function Settings({ s }) {
 const Tour = ({ s }) => html`<${Viewer3D} key=${`${s.theme}-${s.tint}`} start=${s.tourStart || 'entry'} onClose=${() => go('floor')} />`;
 
 // An attendee scans too: a person's badge to connect, a stand's code to collect what it offers.
-function AScan() {
-  const [got, setGot] = useState(false);
-  return html`<div class="screen scroll">
-    <header class="title"><h1>Scan</h1></header>
-    <button class=${`ascan-view ${got ? 'is-got' : ''}`} onClick=${() => { setGot(true); toast('Connected with Sofia Lindgren. Saved to your connections.'); }}>
-      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-      <${got ? Check : ScanLine} size=34 /><strong>${got ? 'Connected' : 'Point at a badge or a stand code'}</strong><small>${got ? 'Sofia Lindgren · Northwind Robotics' : 'Tap to try it'}</small>
-    </button>
-    <h3 class="sec">What a scan does</h3>
-    <div class="list glass">
-      <div class="lead"><span class="row-ico"><${Users} size=18 /></span><span class="lead-txt"><strong>A person’s badge</strong><small>Sends a connection, no typing of names</small></span></div>
-      <div class="lead"><span class="row-ico"><${Store} size=18 /></span><span class="lead-txt"><strong>A stand or product code</strong><small>Saves its brochure and contact to your collection</small></span></div>
-    </div>
-    <h3 class="sec">Collected today</h3>
-    <div class="list glass">
-      <button class="lead" onClick=${() => go('floor')}><${Logo} company="Northwind Robotics" size=40 /><span class="lead-txt"><strong>Northwind Robotics</strong><small>Brochure and demo times · 10:12</small></span><${ChevronRight} size=18 /></button>
-      <div class="lead"><${Avatar} name="Kenji Arai" size=40 /><span class="lead-txt"><strong>Kenji Arai</strong><small>Connected at the Forum · 09:48</small></span></div>
-    </div>
-    <p class="foot">Assumption to confirm with GES: the brief lists scanning for everyone, but spells out only the exhibitor’s lead capture.</p>
-  </div>`;
+function AScan({ s }) {
+  return html`<${Camera2} onClose=${() => set({ aScreen: s.aBack || 'home', aBack: null })} />`;
 }
 // The full menu behind the short one.
 function Menu({ s }) {
@@ -422,7 +444,7 @@ export function AttendeeFlow({ s }) {
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />
-    ${first || desktop || s.aScreen === 'tour' ? null : html`<${TabBar} items=${NAVS[s.aNav] || TABS} active=${s.aNav === 'scan' && ['floor', 'recs', 'inbox', 'profile', 'settings'].includes(s.aScreen) ? 'menu' : s.aScreen} onGo=${go} icons=${s.navIcons} />`}
+    ${first || desktop || s.aScreen === 'tour' || s.aScreen === 'ascan' ? null : html`<${TabBar} items=${NAVS[s.aNav] || TABS} active=${s.aNav === 'scan' && ['floor', 'recs', 'inbox', 'profile', 'settings'].includes(s.aScreen) ? 'menu' : s.aScreen} onGo=${go} icons=${s.navIcons} />`}
     ${s.route && !desktop ? html`<${Route} />` : null}
   `;
 }

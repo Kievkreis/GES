@@ -116,7 +116,7 @@ function App() {
       <button class=${s.drawer === 'r' ? 'is-on' : ''} onClick=${() => set({ drawer: s.drawer === 'r' ? null : 'r' })}>Notes</button>
       ${s.flow === 'brand' ? null : html`<button class="mbar-next" onClick=${() => { set({ drawer: null }); nextMoment(); }}>Next ›</button>`}
     </div>
-    ${s.flow === 'brand' && s.drawer !== 'studio' && !s.route && s.aScreen !== 'tour' ? html`<button class="fab-studio" aria-label="Change theme and layout" onClick=${() => set({ drawer: 'studio' })}><i></i><span>Theme</span></button>` : null}
+    ${s.flow === 'brand' && s.drawer !== 'studio' && !s.route && s.aScreen !== 'tour' && s.aScreen !== 'ascan' ? html`<button class="fab-studio" aria-label="Change theme and layout" onClick=${() => set({ drawer: 'studio' })}><i></i><span>Theme</span></button>` : null}
     <aside class=${`rail studio-sheet ${s.flow === 'brand' && s.drawer === 'studio' ? 'is-open' : ''}`} aria-label="Theme and layout">
       <header class="studio-head"><strong>Make it theirs</strong><button class="round" aria-label="Close" onClick=${() => set({ drawer: null })}><${X} size=16 /></button></header>
       ${s.flow === 'brand' ? html`<${BrandControls} s=${s} compact />` : null}

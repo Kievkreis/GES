@@ -259,7 +259,7 @@ function Lead({ s }) {
 // ---- scanner -------------------------------------------------------------
 
 // The printed badge the camera is looking at, hanging from a lanyard.
-function AimedBadge({ aim }) {
+export function AimedBadge({ aim }) {
   const b = BADGES[aim];
   const ok = b.kind === 'ok';
   const co = ok ? b.company : b.kind === 'foreign' ? 'Orbital Freight' : 'Fabbrica Nove';

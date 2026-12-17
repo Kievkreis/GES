@@ -1131,3 +1131,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .ascan-view { position: relative; flex: none; height: 250px; border-radius: 30px; background: #16181D; color: #fff; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 20px; transition: background .4s; } .ascan-view small { color: rgba(255,255,255,.65); font-size: 12.5px; } .ascan-view strong { font-size: 15px; font-weight: 600; }
 .ascan-view .c { position: absolute; width: 30px; height: 30px; border: 2.5px solid rgba(255,255,255,.75); } .ascan-view .tl { left: 22px; top: 22px; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; } .ascan-view .tr { right: 22px; top: 22px; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
 .ascan-view .bl { left: 22px; bottom: 22px; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; } .ascan-view .br { right: 22px; bottom: 22px; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; } .ascan-view.is-got { background: #1E5A27; }
+
+/* badge and scan share one screen */
+.dual { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 99px; background: var(--well); margin-bottom: 6px; }
+.dual button { position: relative; z-index: 1; height: 44px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink2); transition: color .3s; } .dual button.is-on { color: var(--ink); }
+.dual-ind { position: absolute; left: 5px; top: 5px; bottom: 5px; width: calc(50% - 5px); border-radius: 99px; background: var(--surface); box-shadow: 0 6px 14px -8px rgba(12,14,18,.35); transition: transform .45s cubic-bezier(.3, 1.18, .4, 1); }
+.dual-note { text-align: center; color: var(--ink2); font-size: 12.5px; margin: 12px 0 0; }
