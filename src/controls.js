@@ -49,9 +49,12 @@ function LeadsControls({ s }) {
       <summary>Manual controls</summary>
       <${Seg} label="Home screen" value=${s.homeVar} onPick=${(homeVar) => set({ homeVar, lScreen: 'home', result: null })} options=${[['glass', 'Glass chart'], ['chart', 'Plain chart']]} />
       <${Seg} label="Connection" value=${s.net} onPick=${setNet} options=${[['online', 'Online', Wifi], ['offline', 'Offline', WifiOff]]} />
-      <${Seg} label="Badge in front of the camera" value=${s.aim} onPick=${(aim) => set({ aim })} options=${[['elena', 'New'], ['tomas', 'Met before'], ['damaged', 'Creased'], ['foreign', 'Other event']]} />
+      <${Seg} label="Badge in front of the camera" value=${s.aim} onPick=${(aim) => set({ aim })} options=${[['elena', 'New'], ['tomas', 'Met before'], ['damaged', 'Creased']]} />
+      <${Seg} label="Visitor shows the code on" value=${s.aim === 'damaged' ? 'lanyard' : s.medium} onPick=${(medium) => set({ medium, aim: medium === 'phone' && s.aim === 'damaged' ? 'elena' : s.aim })} options=${[['lanyard', 'Printed badge'], ['phone', 'Phone screen']]} />
+      <span class="ctl-rule"></span>
       <${Check} on=${s.failSync} onFlip=${() => set({ failSync: !s.failSync })} hint="Record survives, upload fails once">Next sync fails<//>
       <${Check} on=${s.camera === 'denied'} onFlip=${() => set({ camera: s.camera === 'denied' ? 'granted' : 'denied' })}>Camera access switched off<//>
+      <span class="ctl-rule"></span>
       <button class="ctl-btn" onClick=${relaunch}><${Power} size=14 />Close and reopen the app</button>
     </details>`;
 }

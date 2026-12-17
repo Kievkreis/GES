@@ -32,6 +32,7 @@ const initial = () => ({
   net: 'online',            // online | offline
   camera: 'granted',        // granted | denied
   aim: 'elena',             // which test badge is in front of the camera
+  medium: 'lanyard',        // lanyard | phone (what the visitor holds up)
   failWrite: false,         // next scan cannot be written to the device
   failSync: false,          // next sync attempt fails
   colleague: false,         // Jonas scanned the same badge on his phone

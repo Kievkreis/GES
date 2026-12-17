@@ -2,7 +2,7 @@ import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid,
 } from './icons.js';
-import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage } from './ui.js';
+import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
@@ -279,7 +279,7 @@ function Camera2({ onClose, title = 'Scan a badge' }) {
   return html`<div class="screen scanner">
     <${DistortionWave} ref=${wave} source=${frame} type="center" palette="green" className="wave" style=${{ position: 'absolute', inset: 0 }}>
     <div class="wave-view">
-      <div class="feed"><img class="feed-photo" src="/img/torso.jpg" alt="" /></div>
+      <div class="feed"><img class="feed-photo" src="/img/woman.jpg" alt="" /></div>
       <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>
       <button ref=${frame} class=${`finder ${got ? 'is-locked' : 'is-reading'}`} onClick=${() => setGot(true)} aria-label="Scan the badge in view">
         <${AimedBadge} aim="elena" />
@@ -293,7 +293,7 @@ function Camera2({ onClose, title = 'Scan a badge' }) {
     </header>
     <p class="scan-hint">${got ? ' ' : html`<span class="reading"><i></i>Reading badge</span>`}</p>
     ${got ? html`<div class="sheet glass-strong" role="dialog" aria-label="Scan result">
-      <span class="grab"></span>
+      <${Grab} onClose=${() => setGot(false)} />
       <div class="sheet-head"><div class="state state-ok"><${Check} size=18 /></div><div class="sheet-title"><h2>Connected</h2><p>Saved to your connections.</p></div>
         <button class="round" aria-label="Close" onClick=${() => setGot(false)}><${X} size=16 /></button></div>
       <div class="person glass"><${Avatar} name="Elena Marchetti" size=52 /><span><strong>Elena Marchetti</strong><small>Head of Automation</small><small>Fabbrica Nove</small></span></div>
@@ -331,7 +331,7 @@ function Inbox() {
 // shows where the next booked thing is and how long the walk takes.
 function Route() {
   return html`<div class="sheet glass-strong mapsheet" role="dialog" aria-label="Route to the Main Stage">
-    <span class="grab"></span>
+    <${Grab} onClose=${() => set({ route: false })} />
     <div class="sheet-head"><div class="sheet-title"><h2>Main Stage</h2><p>6 min walk from registration, along the lit line. Starts in 25 min.</p></div>
       <button class="round" aria-label="Close" onClick=${() => set({ route: false })}><${X} size=18 /></button></div>
     <div class="plan-card is-map"><${VenueMap} sel="stage" wide=${1.3} /></div>

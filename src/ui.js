@@ -70,6 +70,25 @@ export function SyncChip({ sync }) {
   return html`<span class=${`chip chip-${s.cls}`} title=${s.text} aria-label=${s.text}><${s.icon} size=${s.cls === 'ok' ? 17 : 12} stroke-width=${s.cls === 'ok' ? 1.9 : 2.6} /><em>${s.text}</em></span>`;
 }
 
+// The handle on a bottom sheet. Drag it down (mouse or finger) to put the sheet away.
+export function Grab({ onClose }) {
+  const down = (e) => {
+    const sheet = e.currentTarget.closest('.sheet'); if (!sheet || !onClose) return;
+    const y0 = e.clientY; let dy = 0;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    sheet.style.transition = 'none'; sheet.style.animation = 'none';
+    const move = (ev) => { dy = Math.max(0, ev.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      sheet.style.transition = 'transform .32s cubic-bezier(.3, 1, .4, 1)';
+      if (dy > 80) { sheet.style.transform = 'translateY(110%)'; setTimeout(onClose, 240); }
+      else sheet.style.transform = '';
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
+  return html`<span class=${`grab ${onClose ? 'is-drag' : ''}`} onPointerDown=${down} role=${onClose ? 'button' : null} aria-label=${onClose ? 'Drag down to close' : null}></span>`;
+}
+
 export function Toast({ toast }) {
   if (!toast) return null;
   return html`<div class=${`toast glass-strong toast-${toast.tone}`} role="status">

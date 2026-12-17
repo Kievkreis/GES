@@ -3,9 +3,9 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { DistortionWave } from 'distortion-waves';
 import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Bell, BellRing, Flame, ThermometerSun, Snowflake,
-  CameraOff, RotateCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
+  CameraOff, RotateCw, QrCode, ZapOff, Trophy, UserPlus, Vibrate, Volume, Languages, ShieldCheck, Share, Wifi, LogOut, FlaskConical, RefreshCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from './icons.js';
-import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn } from './ui.js';
+import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
@@ -270,6 +270,7 @@ export function AimedBadge({ aim }) {
     <span class="aimed-role">${ok ? b.role : b.kind === 'foreign' ? 'Logistics Manager' : 'Head of Automation'}</span>
     <div class="aimed-co"><b class="aimed-logo" aria-hidden="true">${co.split(' ').map((w) => w[0]).join('')}</b><span>${co}</span></div>
     <div class="aimed-qr"><${Qr} text=${`visit:${b.badgeId || 'damaged'}`} size=78 /></div>
+    ${b.kind === 'damaged' ? html`<i class="fold"></i><i class="crease"></i>` : null}
   </div>`;
 }
 
@@ -283,8 +284,8 @@ function ResultSheet({ s }) {
       notsaved: ['Not saved', 'The scan was read, but this phone couldn’t store it. Nothing was added to your leads. Scan the badge once more before they walk away.', 'Scan again'],
     }[r.kind];
     return html`<div class="sheet glass-strong is-error" role="alertdialog" aria-label=${copy[0]}>
-      <span class="grab"></span>
-      <div class="state state-bad"><${X} size=18 stroke-width=3 /></div>
+      <${Grab} onClose=${close} />
+      <div class="err-ico"><${r.kind === 'notsaved' ? Smartphone : QrCode} size=30 /><b><${X} size=11 /></b></div>
       <h2>${copy[0]}</h2>
       <p>${copy[1]}</p>
       <button class="btn" onClick=${close}>${copy[2]}</button>
@@ -296,7 +297,7 @@ function ResultSheet({ s }) {
   const wave = useRef(null), [tone, setTone] = useState('hot');
   const rate = (id, el) => { setTone(id); setTimeout(() => { try { wave.current?.play?.({ source: el }); } catch (e) { /* decoration only */ } }, 60); };
   return html`<${DistortionWave} ref=${wave} type="center" palette=${TONE[tone]} cornerRadius=${40} className="sheet sheet-wave" role="dialog" aria-label="Scan result"><div class="sheet-in">
-    <span class="grab"></span>
+    <${Grab} onClose=${close} />
     <div class="sheet-head">
       <div class=${`state ${l.sync === 'synced' ? 'state-ok' : 'state-local'}`}>${l.sync === 'synced' ? html`<${Check} size=18 stroke-width=3 />` : html`<${Smartphone} size=17 stroke-width=2.4 />`}</div>
       <div class="sheet-title">
@@ -338,19 +339,34 @@ function Scan({ s }) {
     </div>`;
   }
   const reading = s.armed && !s.result;
+  const [torch, setTorch] = useState(false);
+  // The photo follows who is being scanned. A creased badge is always a printed one.
+  const phone = s.medium === 'phone' && s.aim !== 'damaged';
+  const who = BADGES[s.aim].kind === 'ok' ? BADGES[s.aim] : BADGES.elena;
   // The camera finds the code on its own: lock on, read, then save.
   useEffect(() => { if (!reading) return; const t = setTimeout(scan, 1900); return () => clearTimeout(t); }, [reading, s.aim]);
   // When a badge is saved, a wave opens from the frame and bends the camera view.
   const wave = useRef(null), frame = useRef(null);
   const saved = s.result && (s.result.kind === 'saved' || s.result.kind === 'repeat');
   useEffect(() => { if (saved) { try { wave.current?.play?.(); } catch (e) { /* the scan result never depends on the effect */ } } }, [saved, s.result?.leadId]);
-  return html`<div class="screen scanner">
+  return html`<div class=${`screen scanner ${torch ? 'is-torch' : ''} ${phone ? 'is-phone' : ''}`}>
     <${DistortionWave} ref=${wave} source=${frame} type="center" palette="green" className="wave" style=${{ position: 'absolute', inset: 0 }}>
     <div class="wave-view">
-    <div class="feed"><img class="feed-photo" src="/img/torso.jpg" alt="" /></div>
-    <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>
+    ${phone ? html`<div class="feed"><div class="feed-hand" key="hand">
+      <img src="/img/phone-hand.jpg" alt="" />
+      <div class="pscreen">
+        <i class="pscreen-cam"></i>
+        <div class="aimed-head"><i></i><span>MERIDIAN TECH SUMMIT</span></div>
+        <strong>${who.name}</strong>
+        <span class="aimed-role">${who.role}</span>
+        <span class="aimed-role">${who.company}</span>
+        <div class="pscreen-qr"><${Qr} text=${`visit:${who.badgeId}`} size=92 /></div>
+        <small>${who.badgeId}</small>
+      </div>
+    </div></div>` : html`<div class="feed"><img class="feed-photo" key=${s.aim === 'tomas' ? 'm' : 'w'} src=${s.aim === 'tomas' ? '/img/torso.jpg' : '/img/woman.jpg'} alt="" /></div>
+    <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>`}
     <button ref=${frame} class=${`finder ${s.result ? 'is-locked' : ''} ${reading ? 'is-reading' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">
-      <${AimedBadge} aim=${s.aim} />
+      ${phone ? null : html`<${AimedBadge} aim=${s.aim} />`}
       <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
       ${s.result ? null : html`<span class="sweep"></span>`}
     </button>
@@ -359,10 +375,10 @@ function Scan({ s }) {
     <header class="scan-top">
       <button class="round dark" aria-label="Close scanner" onClick=${() => go('home')}><${X} size=20 /></button>
       <span>${s.net === 'offline' ? html`<${CloudOff} size=14 />Offline · saving to phone` : 'Scan a badge'}</span>
-      <button class="round dark" aria-label="Torch"><${Zap} size=18 /></button>
+      <button class=${`round dark torch ${torch ? 'is-on' : ''}`} aria-label="Torch" aria-pressed=${torch} onClick=${() => setTorch(!torch)}><${torch ? Zap : ZapOff} size=18 /></button>
     </header>
 
-    <p class="scan-hint">${s.result ? ' ' : reading ? html`<span class="reading"><i></i>Reading badge</span>` : 'Tap the frame to scan the next badge'}</p>
+    <p class="scan-hint">${s.result ? ' ' : reading ? html`<span class="reading"><i></i>Reading badge</span>` : phone ? 'Tap the frame to scan the next phone' : 'Tap the frame to scan the next badge'}</p>
 
     <div class="scan-foot">
       <span class="scan-count"><b>${s.leads.length}</b> today${pending(s) ? html` · <em>${pending(s)} on this phone</em>` : null}</span>
@@ -380,36 +396,107 @@ function Badge() {
   </div>`;
 }
 
-// Everything a stand worker needs only now and then: her own badge, and what attendees have.
-function More() {
+// Everything a stand worker needs only now and then: her own badge, the team, settings.
+function More({ s }) {
   const soon = () => toast('Same screen attendees get. See it in the second journey.');
   const Row = ({ icon: I, title, sub, onClick }) => html`<button class="lead" onClick=${onClick}>
     <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${ChevronRight} size=18 /></button>`;
   return html`<div class="screen scroll">
     <header class="title"><h1>More</h1></header>
     <div class="who"><${Avatar} name="Maya Okafor" size=84 /><h1>Maya Okafor</h1><span>Solutions Engineer · Northwind Robotics</span></div>
-    <h3 class="sec">Your pass</h3>
-    <div class="list glass"><${Row} icon=${IdCard} title="My badge" sub="Exhibitor staff · MTS-70391 · works offline" onClick=${() => go('badge')} /></div>
-    <h3 class="sec">Around the show</h3>
-    <div class="list glass">
-      <${Row} icon=${CalendarCheck} title="Schedule" sub="Sessions and your own bookings" onClick=${soon} />
-      <${Row} icon=${Map} title="Floor plan" sub="You are at stand B-214, Robotics" onClick=${soon} />
-    </div>
     <h3 class="sec">Stand</h3>
     <div class="list glass">
-      <${Row} icon=${Users} title="Team at this stand" sub="Maya, Jonas and 2 others scanning today" onClick=${() => toast('Not wired in this concept.', 'warn')} />
-      <${Row} icon=${Settings2} title="Settings" sub="Notifications, language, sign out" onClick=${() => toast('Not wired in this concept.', 'warn')} />
+      <${Row} icon=${Users} title="Stand team" sub=${`4 people scanning · ${TEAM.reduce((n, m) => n + m.n, 0) + s.leads.length} leads today`} onClick=${() => go('team')} />
+      <${Row} icon=${IdCard} title="My badge" sub="Exhibitor staff · MTS-70391 · works offline" onClick=${() => go('badge')} />
+    </div>
+    <h3 class="sec">Around the show</h3>
+    <div class="list glass">
+      <${Row} icon=${CalendarCheck} title="Event agenda" sub="Talks and sessions at the show" onClick=${soon} />
+      <${Row} icon=${Map} title="Floor plan" sub="You are at stand B-214, Robotics" onClick=${soon} />
+    </div>
+    <h3 class="sec">App</h3>
+    <div class="list glass">
+      <${Row} icon=${Settings2} title="Settings" sub="Scanning, sync, notifications" onClick=${() => go('settings')} />
+    </div>
+  </div>`;
+}
+
+// Colleagues on the same stand. Counts for "You" come from the real list on this phone.
+const TEAM = [
+  { name: 'Jonas Lindqvist', role: 'Account Executive', n: 14, hot: 5, state: 'off', note: 'Offline · 3 on his phone' },
+  { name: 'Priya Nair', role: 'Sales Lead', n: 11, hot: 4, state: 'on', note: 'Scanning now' },
+  { name: 'Daniel Osei', role: 'Field Engineer', n: 6, hot: 1, state: 'idle', note: 'Last scan 09:52' },
+];
+function Team({ s }) {
+  const me = { name: 'Maya Okafor', role: 'You', n: s.leads.length, hot: s.leads.filter((l) => l.rating === 'hot').length, state: s.net === 'online' ? 'on' : 'off', note: s.net === 'online' ? (pending(s) ? `${pending(s)} waiting to sync` : 'All synced') : `Offline · ${pending(s)} on this phone`, me: true };
+  const rows = [...TEAM, me].sort((a, b) => b.n - a.n);
+  const total = rows.reduce((n, m) => n + m.n, 0), hot = rows.reduce((n, m) => n + m.hot, 0), top = rows[0].n || 1;
+  return html`<div class="screen scroll">
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('more')}><${ChevronLeft} size=20 /></button><button class="round glass" aria-label="Invite a colleague" onClick=${() => toast('Invite link copied. Not wired in this concept.', 'warn')}><${UserPlus} size=19 /></button></header>
+    <header class="title"><h1>Stand team</h1><p class="title-sub">Northwind Robotics · stand B-214</p></header>
+    <div class="team-sum glass">
+      <div><b>${total}</b><span>leads today</span></div>
+      <div><b>${hot}</b><span>rated hot</span></div>
+      <div><b>${rows.length}</b><span>scanning</span></div>
+    </div>
+    <h3 class="sec">Today, by person</h3>
+    <div class="list glass team">
+      ${rows.map((m, i) => html`<div key=${m.name} class=${`team-row ${m.me ? 'is-me' : ''}`}>
+        <span class="team-av"><${Avatar} name=${m.name} size=44 /><i class=${`dot dot-${m.state}`}></i></span>
+        <span class="lead-txt"><strong>${m.name}${i === 0 ? html`<${Trophy} size=14 />` : null}</strong><small>${m.role} · ${m.note}</small>
+          <span class="team-bar"><i style=${{ width: `${Math.max(6, (m.n / top) * 100)}%` }}></i></span></span>
+        <span class="team-n"><b>${m.n}</b><small>${m.hot} hot</small></span>
+      </div>`)}
+    </div>
+    <h3 class="sec">Who sees what</h3>
+    <div class="list glass">
+      <div class="lead is-static"><span class="row-ico"><${ShieldCheck} size=18 /></span><span class="lead-txt"><strong>Everyone here sees all stand leads</strong><small>Set by the stand admin. Notes and ratings are shared too.</small></span></div>
+      <button class="lead" onClick=${() => toast('Export is for the stand admin. Not wired in this concept.', 'warn')}><span class="row-ico"><${Share} size=18 /></span><span class="lead-txt"><strong>Export leads</strong><small>Stand admin only</small></span><${Lock} size=16 /></button>
+    </div>
+  </div>`;
+}
+
+function Settings({ s }) {
+  const [on, setOn] = useState({ auto: true, haptic: true, sound: false, data: true, follow: true, meet: true });
+  const Sw = ({ icon: I, k, title, sub }) => html`<button class=${`lead set-row ${on[k] ? 'is-on' : ''}`} aria-pressed=${on[k]} onClick=${() => setOn({ ...on, [k]: !on[k] })}>
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><i class="sw"></i></button>`;
+  const Link = ({ icon: I, title, sub, onClick, tone }) => html`<button class=${`lead ${tone || ''}`} onClick=${onClick}>
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong>${sub ? html`<small>${sub}</small>` : null}</span>${tone ? null : html`<${ChevronRight} size=18 />`}</button>`;
+  const soon = () => toast('Not wired in this concept.', 'warn');
+  return html`<div class="screen scroll">
+    <header class="nav"><button class="round glass" aria-label="Back" onClick=${() => go('more')}><${ChevronLeft} size=20 /></button><span class="tag test"><${FlaskConical} size=11 />Concept · not final scope</span></header>
+    <header class="title"><h1>Settings</h1></header>
+    <h3 class="sec">Scanning</h3>
+    <div class="list glass">
+      <${Sw} icon=${ScanLine} k="auto" title="Scan as soon as a badge is in view" sub="No button to press between visitors" />
+      <${Sw} icon=${Vibrate} k="haptic" title="Vibrate on a saved scan" sub="You know it worked without looking" />
+      <${Sw} icon=${Volume} k="sound" title="Sound on a saved scan" sub="Off by default on a loud floor" />
+    </div>
+    <h3 class="sec">Sync</h3>
+    <div class="list glass">
+      <${Sw} icon=${Wifi} k="data" title="Sync on mobile data" sub="Otherwise only on Wi-Fi" />
+      <${Link} icon=${RefreshCw} title="Sync now" sub=${s.net === 'online' ? (pending(s) ? `${pending(s)} waiting` : `Up to date · ${now()}`) : `Offline · ${pending(s)} kept on this phone`} onClick=${retrySync} />
+    </div>
+    <h3 class="sec">Notifications</h3>
+    <div class="list glass">
+      <${Sw} icon=${Bell} k="follow" title="Follow-up reminders" sub="For leads you marked to follow up" />
+      <${Sw} icon=${CalendarClock} k="meet" title="Meeting reminders" sub="10 minutes before each one" />
+    </div>
+    <h3 class="sec">General</h3>
+    <div class="list glass">
+      <${Link} icon=${Languages} title="Language" sub="English" onClick=${soon} />
+      <${Link} icon=${LogOut} title="Sign out" sub="Leads not synced yet stay on this phone" onClick=${soon} tone="is-danger" />
     </div>
   </div>`;
 }
 
 export function LeadsFlow({ s }) {
-  const scr = { home: Home, scan: Scan, leads: Leads, lead: Lead, badge: Badge, meet: Meet, more: More }[s.lScreen];
+  const scr = { home: Home, scan: Scan, leads: Leads, lead: Lead, badge: Badge, meet: Meet, more: More, team: Team, settings: Settings }[s.lScreen];
   const bare = s.lScreen === 'scan';
   return html`
     ${bare ? null : html`<${NetStrip} s=${s} />`}
     <${scr} s=${s} />
-    ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : s.lScreen === 'badge' ? 'more' : s.lScreen} onGo=${go} icons=${s.navIcons} />`}
+    ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : ['badge', 'team', 'settings'].includes(s.lScreen) ? 'more' : s.lScreen} onGo=${go} icons=${s.navIcons} />`}
     ${s.booting ? html`<div class="boot"><${EventMark} theme="meridian" glyph="engage" size=56 /><span>Visit Engage</span></div>` : null}
   `;
 }
