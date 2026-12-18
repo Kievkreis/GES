@@ -222,13 +222,24 @@ function Enrich({ l, compact, onRate }) {
     <button class=${`toggle ${l.followUp ? 'is-on' : ''}`} aria-pressed=${l.followUp} onClick=${() => patchLead(l.id, { followUp: !l.followUp })}>
       <${l.followUp ? BellRing : Bell} size=16 /><span>Follow up<small>${l.followUp ? 'Reminder set. You own the next step' : 'Remind me so it isn’t lost in the list'}</small></span><${Sw} on=${!!l.followUp} />
     </button>
-    <${NoteBox} l=${l} compact=${compact} />
+    <${LeadQs} l=${l} compact=${compact} />
+    <${NoteBox} l=${l} />
   </div>`;
+}
+
+// Qualifying questions set by the exhibitor admin. One tap each; the sheet shows the first, the lead page all.
+const QS = [['timeline', 'Buying timeline', ['Now', '3–6 months', 'Just looking']], ['say', 'Role in the decision', ['Decides', 'Influences', 'Researching']]];
+function LeadQs({ l, compact }) {
+  const q = l.q || {};
+  return html`<div class="qs">${(compact ? QS.slice(0, 1) : QS).map(([k, label, opts]) => html`<div key=${k} class="q" role="group" aria-label=${label}>
+    <span>${label}</span>
+    <div class="q-opts">${opts.map((o) => html`<button key=${o} type="button" class=${q[k] === o ? 'is-on' : ''} aria-pressed=${q[k] === o} onClick=${() => patchLead(l.id, { q: { ...q, [k]: q[k] === o ? null : o } })}>${o}</button>`)}</div>
+  </div>`)}</div>`;
 }
 
 // The note field. The microphone records a voice note, the camera adds a photo; both land as chips under the field.
 const mmss = (n) => `0:${String(n).padStart(2, '0')}`;
-function NoteBox({ l, compact }) {
+function NoteBox({ l }) {
   const [rec, setRec] = useState(0), [play, setPlay] = useState(-1), [flash, setFlash] = useState(false), t = useRef(null);
   const voice = l.voice || [], photos = l.photos || 0;
   const stop = (n) => { clearInterval(t.current); t.current = null; setRec(0); if (n > 0) { patchLead(l.id, { voice: [...voice, n] }); toast('Voice note added to this lead.'); } };
@@ -240,7 +251,7 @@ function NoteBox({ l, compact }) {
     <div class=${`note ${rec ? 'is-rec' : ''}`}>
       ${rec ? html`<i class="rec-dot"></i><span class="rec-wave" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => html`<i key=${i} style=${{ animationDelay: `${(i * 0.09) % 0.7}s` }}></i>`)}</span><b class="rec-time" aria-live="polite">${mmss(rec)}</b>`
         : html`<${StickyNote} size=16 /><input value=${l.note} placeholder="Quick note while you remember" aria-label="Note" onInput=${(e) => patchLead(l.id, { note: e.target.value })} />`}
-      ${compact ? null : html`<span class="note-more">
+      ${html`<span class="note-more">
         <button type="button" class=${rec ? 'is-on' : ''} aria-label=${rec ? 'Stop recording' : 'Record a voice note'} aria-pressed=${!!rec} onClick=${mic}>${rec ? html`<i class="rec-stop"></i>` : html`<${Mic} size=17 />`}</button>
         ${rec ? null : html`<button type="button" aria-label="Add a photo" onClick=${cam}><${Camera} size=17 /></button>`}
       </span>`}

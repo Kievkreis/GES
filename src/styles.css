@@ -1312,3 +1312,12 @@ button.in-plan { cursor: pointer; transition: background .2s; } button.in-plan:h
 .shutter { position: absolute; inset: -400px -40px; background: #fff; animation: shut .32s ease-out forwards; pointer-events: none; z-index: 5; } @keyframes shut { from { opacity: .85; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rec-wave i, .rec-dot { animation: none; } }
 .notebox, .notebox > * { min-width: 0; } *:has(> .notebox) { grid-template-columns: minmax(0, 1fr); } .attach .att { max-width: 100%; } .rec-time { background: none !important; padding: 0 !important; box-shadow: none !important; }
+
+/* lead questions */
+.qs { display: grid; gap: 10px; min-width: 0; } .qs:empty { display: none; } .q { display: grid; gap: 6px; min-width: 0; } .q > span { font-size: 12.5px; color: var(--ink2); padding-left: 4px; }
+.q-opts { display: flex; gap: 6px; } .q-opts button { flex: 1; min-width: 0; height: 38px; border-radius: 19px; background: var(--well); font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; transition: background .2s, color .2s; } .q-opts button.is-on { background: var(--ink); color: var(--bg); }
+/* requests + portfolio */
+.req { display: flex; gap: 12px; padding: 14px 16px; align-items: flex-start; } .req + .req { border-top: 1px solid var(--hair); } .req .lead-txt { display: grid; gap: 2px; } .req-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: #1E5A27 !important; }
+.req-act { display: flex; gap: 8px; margin-top: 10px; } .req-act .btn-quiet { height: 38px; padding: 0 16px; font-size: 13.5px; } .req-act .is-go { background: var(--ink); color: var(--bg); } .req .link { justify-self: start; margin-top: 6px; } .req.is-done strong { color: var(--ink2); }
+.pf-seg { border-radius: 22px; padding: 4px; } .pf-seg button { height: 40px; border-radius: 18px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 4px; white-space: nowrap; } .pf-seg i { font-style: normal; font-size: 10.5px; color: var(--ink2); }
+.pf-how { color: #1E5A27 !important; font-size: 11.5px !important; } button.person { text-align: left; width: 100%; align-items: center; }
