@@ -6,7 +6,7 @@ import {
   CameraOff, RotateCw, QrCode, ZapOff, Trophy, UserPlus, Vibrate, Volume, Languages, ShieldCheck, Share, Wifi, LogOut, FlaskConical, RefreshCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from './icons.js';
 import { BadgeMini } from './flow-attendee.js';
-import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab, Sw } from './ui.js';
+import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab, Sw, PickSheet, ConfirmSheet, LANGS } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
@@ -483,10 +483,19 @@ function Settings({ s }) {
     </div>
     <h3 class="sec">General</h3>
     <div class="list glass">
-      <${Link} icon=${Languages} title="Language" sub="English" onClick=${soon} />
-      <${Link} icon=${LogOut} title="Sign out" sub="Leads not synced yet stay on this phone" onClick=${soon} tone="is-danger" />
+      <${Link} icon=${Languages} title="Language" sub=${s.lang || 'English'} onClick=${() => set({ sheet: 'lang' })} />
+      <${Link} icon=${LogOut} title="Sign out" sub="Leads not synced yet stay on this phone" onClick=${() => set({ sheet: 'out' })} tone="is-danger" />
     </div>
   </div>`;
+}
+
+function LSheets({ s }) {
+  const close = () => set({ sheet: null }), n = pending(s);
+  if (s.sheet === 'lang') return html`<${PickSheet} title="Language" sub="The organiser decides which languages an event offers." options=${LANGS} value=${s.lang || 'English'}
+    onPick=${(lang) => { set({ lang, sheet: null }); toast(lang === 'English' ? 'Language set to English.' : `Language set to ${lang}. This concept stays in English.`, lang === 'English' ? undefined : 'warn'); }} onClose=${close} />`;
+  if (s.sheet === 'out') return html`<${ConfirmSheet} title="Sign out?" text=${n ? `${n} ${n === 1 ? 'lead is' : 'leads are'} not synced yet. They stay on this phone and sync when you sign back in here.` : 'All your leads are with your team. Nothing is lost.'} cta="Sign out"
+    onYes=${() => { close(); toast('Signed out. The demo keeps you in so you can carry on.', 'warn'); }} onClose=${close} />`;
+  return null;
 }
 
 export function LeadsFlow({ s }) {
@@ -496,6 +505,7 @@ export function LeadsFlow({ s }) {
     ${bare ? null : html`<${NetStrip} s=${s} />`}
     <${scr} s=${s} />
     ${bare ? null : html`<${TabBar} items=${TABS(s)} active=${s.lScreen === 'lead' ? 'leads' : ['badge', 'team', 'settings'].includes(s.lScreen) ? 'more' : s.lScreen} onGo=${go} icons=${s.navIcons} />`}
+    <${LSheets} s=${s} />
     ${s.booting ? html`<div class="boot"><${EventMark} theme="meridian" glyph="engage" size=56 /><span>Visit Engage</span></div>` : null}
   `;
 }

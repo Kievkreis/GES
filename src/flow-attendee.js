@@ -2,7 +2,7 @@ import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid, QrCode, ShieldCheck, Languages, Share,
 } from './icons.js';
-import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr, RingBell, Sw } from './ui.js';
+import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr, RingBell, Sw, PickSheet, ConfirmSheet, FormSheet, LANGS, Slider } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
@@ -88,7 +88,7 @@ function Interests({ s }) {
   const flip = (t) => set({ interests: s.interests.includes(t) ? s.interests.filter((x) => x !== t) : [...s.interests, t] });
   return html`<div class="screen onb">
     <button class="round glass back" aria-label="Back" onClick=${() => go('profile')}><${ChevronLeft} size=20 /></button>
-    <h1>Still what you’re here for?</h1>
+    <h1>Your interests</h1>
     <p class="lede">You chose these when you registered. We use them to suggest sessions and people, and you can change them any time.</p>
     <div class="topics">
       ${TOPICS.map((t) => html`<button key=${t} class=${`topic ${s.interests.includes(t) ? 'is-on' : ''}`} aria-pressed=${s.interests.includes(t)} onClick=${() => flip(t)}>
@@ -260,7 +260,7 @@ function Recs({ s }) {
   return html`<div class="screen scroll">
     <header class="title"><h1>For you</h1></header>
     <h3 class="sec">People to meet <span class="tag">${people.length}</span></h3>
-    ${people.length ? html`<div class="pslide" role="list" aria-label="People to meet, swipe sideways">
+    ${people.length ? html`<${Slider} cls="pslide" label="People to meet, swipe sideways">
       ${people.map((p) => { const sent = asked.includes(p.id); return html`<article key=${p.id} role="listitem" class=${`pcard glass ${sent ? 'is-sent' : ''}`}>
         <span class="pct">${p.match}%</span>
         <${Avatar} name=${p.name} size=76 />
@@ -269,7 +269,7 @@ function Recs({ s }) {
         ${sent ? html`<button class="btn-quiet is-done" onClick=${() => set({ requested: asked.filter((x) => x !== p.id) })}><${Check} size=15 />Request sent</button><span class="pcard-foot">Tap to withdraw</span>`
           : html`<button class="btn-quiet is-go" onClick=${() => { set({ requested: [...asked, p.id] }); toast(`Request sent to ${p.name.split(' ')[0]}.`); }}><${Users} size=16 />Connect</button><button class="link" onClick=${() => hide(p.id, p.why)}>Not interested</button>`}
       </article>`; })}
-    </div>` : html`<div class="empty"><strong>No more people for now</strong><span>New matches appear as you meet people.</span></div>`}
+    <//>` : html`<div class="empty"><strong>No more people for now</strong><span>New matches appear as you meet people.</span></div>`}
     <h3 class="sec">Sessions for you</h3>
     ${sessions.map((x) => { const inPlan = s.planAdded.includes(x.id); return html`<article key=${x.id} class="rec glass">
       <div class="rec-cover"><img class="rec-img" src=${COVERS[x.id] || COVERS.s2} alt="" loading="lazy" />
@@ -282,7 +282,8 @@ function Recs({ s }) {
       </div>
     </article>`; })}
     ${sessions.length ? null : html`<div class="empty"><strong>That’s everything for now</strong><span>New suggestions appear as you save sessions and meet people.</span></div>`}
-    <section class="w w-spot"><span class="tag"><${Megaphone} size=11 />Promoted</span><strong>Northwind Robotics</strong><small>Paid placement by the exhibitor · Stand B-214</small></section>
+    <h3 class="sec">From exhibitors</h3>
+    <${Spotlight} s=${s} />
   </div>`;
 }
 
@@ -478,9 +479,9 @@ function Profile({ s }) {
     </div>
     <h3 class="sec">Profile</h3>
     <div class="list glass">
-      <${Link} icon=${UserRound} title="Name and role" sub=${`${ME.name} · ${ME.role}`} onClick=${soon} />
+      <${Link} icon=${UserRound} title="Name and role" sub=${`${ME.name} · ${ME.role}`} onClick=${() => set({ sheet: 'name' })} />
       <${Link} icon=${Sparkles} title="Interests" sub=${s.interests.join(', ') || 'None chosen'} onClick=${() => go('interests')} />
-      <${Link} icon=${Languages} title="Language" sub="English" onClick=${soon} />
+      <${Link} icon=${Languages} title="Language" sub=${s.lang || 'English'} onClick=${() => set({ sheet: 'lang' })} />
     </div>
     <h3 class="sec">Privacy</h3>
     <div class="list glass">
@@ -493,7 +494,7 @@ function Profile({ s }) {
       ${Row({ icon: MessageCircle, k: 'msg', title: "Messages and mentions", sub: "From people you’ve connected with" })}
       ${Row({ icon: Megaphone, k: 'org', title: "Organiser announcements", sub: "Doors, schedule changes, promotions" })}
     </div>
-    <button class="btn-ghost signout" onClick=${soon}><${LogOut} size=17 />Sign out</button>
+    <button class="btn-ghost signout" onClick=${() => set({ sheet: 'out' })}><${LogOut} size=17 />Sign out</button>
   </div>`;
 }
 
@@ -516,6 +517,18 @@ function Menu({ s }) {
   </div>`;
 }
 
+function ASheets({ s }) {
+  const close = () => set({ sheet: null });
+  if (s.sheet === 'name') return html`<${FormSheet} title="Name and role" sub="Shown on your badge and to people you meet."
+    fields=${[{ k: 'name', label: 'Name', value: ME.name }, { k: 'role', label: 'Role', value: ME.role }, { k: 'company', label: 'Company', value: ME.company }]}
+    onSave=${(v) => { Object.assign(ME, { name: v.name.trim(), role: v.role.trim(), company: v.company.trim() }); close(); toast('Saved. Your badge shows the new details.'); }} onClose=${close} />`;
+  if (s.sheet === 'lang') return html`<${PickSheet} title="Language" sub="The organiser decides which languages an event offers." options=${LANGS} value=${s.lang || 'English'}
+    onPick=${(lang) => { set({ lang, sheet: null }); toast(lang === 'English' ? 'Language set to English.' : `Language set to ${lang}. This concept stays in English.`, lang === 'English' ? undefined : 'warn'); }} onClose=${close} />`;
+  if (s.sheet === 'out') return html`<${ConfirmSheet} title="Sign out?" text="Your badge, schedule and connections stay with your account. You’ll need your email link to come back in." cta="Sign out"
+    onYes=${() => { close(); toast('Signed out. The demo keeps you in so you can carry on.', 'warn'); }} onClose=${close} />`;
+  return null;
+}
+
 export function AttendeeFlow({ s }) {
   const first = s.flow === 'arrive' && ['signin', 'welcome', 'interests'].includes(s.aScreen);
   const scr = s.flow === 'brand' && s.device === 'desktop' ? Dashboard
@@ -523,7 +536,8 @@ export function AttendeeFlow({ s }) {
   const desktop = s.flow === 'brand' && s.device === 'desktop';
   return html`
     <${scr} s=${s} />
-    ${first || desktop || ['tour', 'ascan', 'chat'].includes(s.aScreen) ? null : html`<${TabBar} items=${NAVS[s.aNav] || TABS} active=${s.aNav === 'scan' && ['floor', 'recs', 'inbox', 'profile', 'settings', 'notifs'].includes(s.aScreen) ? 'menu' : s.aScreen} onGo=${go} icons=${s.navIcons} />`}
+    ${first || desktop || ['tour', 'ascan', 'chat', 'interests'].includes(s.aScreen) ? null : html`<${TabBar} items=${NAVS[s.aNav] || TABS} active=${s.aNav === 'scan' && ['floor', 'recs', 'inbox', 'profile', 'settings', 'notifs'].includes(s.aScreen) ? 'menu' : s.aScreen} onGo=${go} icons=${s.navIcons} />`}
     ${s.route && !desktop ? html`<${Route} />` : null}
+    ${desktop ? null : html`<${ASheets} s=${s} />`}
   `;
 }

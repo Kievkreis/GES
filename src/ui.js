@@ -84,6 +84,50 @@ export function Sw({ on }) {
   return html`<i class="sw" ref=${track}><b ref=${knob}></b></i>`;
 }
 
+// A sideways card slider: swipe with a finger, drag with the mouse, dots show where you are.
+export function Slider({ cls = '', label, children }) {
+  const rail = useRef(null), [at, setAt] = useState(0), n = children.length, drag = useRef(null);
+  const near = () => { const r = rail.current; if (!r) return 0; const c = r.scrollLeft + r.clientWidth / 2; let best = 0, bd = 1e9; [...r.children].forEach((ch, i) => { const d = Math.abs(ch.offsetLeft + ch.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); return best; };
+  const to = (i) => { const r = rail.current, ch = r?.children[Math.max(0, Math.min(n - 1, i))]; if (ch) r.scrollTo({ left: ch.offsetLeft - (r.clientWidth - ch.offsetWidth) / 2, behavior: 'smooth' }); };
+  const down = (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag.current = { x: e.clientX, left: rail.current.scrollLeft, from: near(), moved: 0 }; };
+  const move = (e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; d.moved = Math.max(d.moved, Math.abs(dx)); if (d.moved > 4) { rail.current.classList.add('is-drag'); rail.current.scrollLeft = d.left - dx; } };
+  const up = (e) => { const d = drag.current; if (!d) return; drag.current = null; const r = rail.current; r.classList.remove('is-drag'); if (d.moved > 4) { const dx = e.clientX - d.x; to(Math.abs(dx) > 40 ? d.from + (dx < 0 ? 1 : -1) : near()); } };
+  useEffect(() => { if (at > n - 1) setAt(Math.max(0, n - 1)); }, [n]);
+  return html`<div class="slider">
+    <div class=${`slider-rail ${cls}`} ref=${rail} role="list" aria-label=${label} onScroll=${() => setAt(near())} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${up}
+      onClickCapture=${(e) => { if (rail.current?.dataset.block) { e.stopPropagation(); e.preventDefault(); } }}>${children}</div>
+    ${n > 1 ? html`<div class="slider-dots" role="tablist" aria-label="Cards">${children.map((_, i) => html`<button key=${i} role="tab" aria-selected=${i === at} aria-label=${`Card ${i + 1} of ${n}`} class=${i === at ? 'is-on' : ''} onClick=${() => to(i)}></button>`)}</div>` : null}
+  </div>`;
+}
+
+// Small bottom sheets for settings: pick one of a list, confirm an action, or edit a few fields.
+export const LANGS = [['English', 'English'], ['Deutsch', 'German'], ['Italiano', 'Italian'], ['Français', 'French'], ['Español', 'Spanish']];
+export function PickSheet({ title, sub, options, value, onPick, onClose }) {
+  return html`<div class="scrim" onClick=${onClose}></div><div class="sheet glass-strong setsheet" role="dialog" aria-label=${title}>
+    <${Grab} onClose=${onClose} />
+    <div class="setsheet-head"><h2>${title}</h2>${sub ? html`<p>${sub}</p>` : null}</div>
+    <div class="picklist" role="radiogroup">${options.map(([v, hint]) => html`<button key=${v} role="radio" aria-checked=${v === value} class=${v === value ? 'is-on' : ''} onClick=${() => onPick(v)}>
+      <span><strong>${v}</strong>${hint && hint !== v ? html`<small>${hint}</small>` : null}</span><i>${v === value ? html`<${Check} size=14 stroke-width=3 />` : null}</i></button>`)}</div>
+  </div>`;
+}
+export function ConfirmSheet({ title, text, cta, onYes, onClose }) {
+  return html`<div class="scrim" onClick=${onClose}></div><div class="sheet glass-strong setsheet" role="alertdialog" aria-label=${title}>
+    <${Grab} onClose=${onClose} />
+    <div class="setsheet-head"><h2>${title}</h2><p>${text}</p></div>
+    <div class="sheet-cta"><button class="btn-ghost" onClick=${onClose}>Cancel</button><button class="btn is-danger" onClick=${onYes}>${cta}</button></div>
+  </div>`;
+}
+export function FormSheet({ title, sub, fields, onSave, onClose }) {
+  const [v, setV] = useState(Object.fromEntries(fields.map((f) => [f.k, f.value])));
+  const ok = fields.every((f) => (v[f.k] || '').trim());
+  return html`<div class="scrim" onClick=${onClose}></div><form class="sheet glass-strong setsheet" role="dialog" aria-label=${title} onSubmit=${(e) => { e.preventDefault(); if (ok) onSave(v); }}>
+    <${Grab} onClose=${onClose} />
+    <div class="setsheet-head"><h2>${title}</h2>${sub ? html`<p>${sub}</p>` : null}</div>
+    ${fields.map((f) => html`<label key=${f.k} class="fld"><span>${f.label}</span><input value=${v[f.k]} maxlength="40" onInput=${(e) => setV({ ...v, [f.k]: e.target.value })} /></label>`)}
+    <div class="sheet-cta"><button type="button" class="btn-ghost" onClick=${onClose}>Cancel</button><button type="submit" class="btn" disabled=${!ok}>Save</button></div>
+  </form>`;
+}
+
 // Pendulum bell: bell and clapper are two pendulums on one pivot, coupled only when the clapper hits the lip.
 export function RingBell({ size = 24, dot = false, label = 'Notifications', onClick }) {
   const bell = useRef(null), clap = useRef(null), sim = useRef({ b: 0, bv: 0, c: 0, cv: 0, raf: 0 });

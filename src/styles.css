@@ -1253,3 +1253,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .mini .screen { padding-top: 64px; } .scanner.is-phone .finder { border-radius: 20px; } .scanner.is-phone .finder .c { width: 22px; height: 22px; }
 .scanner.is-phone .finder .c { border-color: #17A566; border-width: 3px; width: 20px; height: 20px; }
+
+/* settings sheets */
+.scrim { position: absolute; inset: 0; z-index: 9; background: rgba(12,14,18,.38); animation: fadein .25s both; } @keyframes fadein { from { opacity: 0; } }
+.setsheet { z-index: 11; gap: 12px; } .setsheet-head { padding: 6px 4px 2px; } .setsheet-head h2 { font: 400 26px/1.1 'Outfit', sans-serif; letter-spacing: -.02em; } .setsheet-head p { margin: 6px 0 0; color: var(--ink2, #6B6F78); font-size: 14px; line-height: 1.4; }
+.picklist { display: grid; gap: 6px; } .picklist button { display: flex; align-items: center; justify-content: space-between; text-align: left; height: 56px; padding: 0 12px 0 18px; border-radius: 20px; background: #fff; transition: background .2s; }
+.picklist strong { font-weight: 500; font-size: 15.5px; } .picklist small { margin-left: 8px; color: #8A8E97; font-size: 13px; } .picklist i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px rgba(22,24,29,.16); } .picklist .is-on i { background: #16181D; color: #fff; box-shadow: none; }
+.fld { display: grid; gap: 5px; } .fld span { font-size: 12.5px; color: #6B6F78; padding-left: 6px; } .fld input { height: 52px; border-radius: 18px; border: 0; background: #fff; padding: 0 16px; font: inherit; font-size: 16px; color: #16181D; outline: none; } .fld input:focus-visible { box-shadow: 0 0 0 2px #16181D; }
+.btn.is-danger { background: #C3341C; color: #fff; } .setsheet .btn:disabled { opacity: .35; }
+
+/* slider with dots */
+.slider { flex: none; } .slider-rail { cursor: grab; } .slider-rail.is-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; } .slider-rail.is-drag * { pointer-events: none; }
+.slider-dots { display: flex; justify-content: center; gap: 6px; padding: 4px 0 10px; } .slider-dots button { width: 7px; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 20%, transparent); transition: width .3s var(--ease), background .3s; position: relative; } .slider-dots button::after { content: ''; position: absolute; inset: -8px -3px; }
+.slider-dots button.is-on { width: 22px; background: var(--ink); } .pslide { margin-bottom: 0; }
+.scrim { z-index: 9; } .screen ~ .scrim { display: block; }
