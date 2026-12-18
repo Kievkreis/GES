@@ -1281,3 +1281,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .fields .is-socials { align-items: center; padding: 7px 0 0; } .fields .is-socials dd { line-height: 0; } .who .socials { margin-top: 8px; } .who .socials button { background: var(--surface); } .pcard .socials { margin-top: 10px; } .pcard .socials button { width: 32px; height: 32px; }
 
 .squish { will-change: transform; } .squish:active { transform: none; }
+/* socials hover: always the page's strongest pair, in every theme */
+.socials button:hover, .who .socials button:hover, .pcard .socials button:hover, .socials button:focus-visible { background: var(--ink) !important; color: var(--bg) !important; }
