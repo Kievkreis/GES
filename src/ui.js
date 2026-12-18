@@ -111,6 +111,17 @@ if (typeof document !== 'undefined' && !window.__squish) {
   document.addEventListener('click', (e) => { const el = hit(e), host = el?.parentElement; if (!host || calm()) return; setTimeout(() => { const next = host.querySelector('.squish'); if (next && next !== el) { const y = get(next); y.x = 0.86; y.v = 4; } }, 30); });
 }
 
+// Makes a horizontal row scroll by mouse drag and by the mouse wheel, as it already does by finger.
+// Use as ref=${dragScroll}. A drag does not count as a click on the chip under the pointer.
+export function dragScroll(el) {
+  if (!el || el.__drag) return; el.__drag = true; let d = null, moved = 0;
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; d = { x: e.clientX, left: el.scrollLeft }; moved = 0; });
+  window.addEventListener('pointermove', (e) => { if (!d) return; const dx = e.clientX - d.x; moved = Math.max(moved, Math.abs(dx)); if (moved > 4) { el.classList.add('is-drag'); el.scrollLeft = d.left - dx; } });
+  window.addEventListener('pointerup', () => { if (!d) return; d = null; setTimeout(() => el.classList.remove('is-drag'), 0); });
+  el.addEventListener('click', (e) => { if (moved > 4) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
+  el.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
+
 // A sideways card slider: swipe with a finger, drag with the mouse, dots show where you are.
 export function Slider({ cls = '', label, children }) {
   const rail = useRef(null), [at, setAt] = useState(0), n = children.length, drag = useRef(null);

@@ -1321,3 +1321,9 @@ button.in-plan { cursor: pointer; transition: background .2s; } button.in-plan:h
 .req-act { display: flex; gap: 8px; margin-top: 10px; } .req-act .btn-quiet { height: 38px; padding: 0 16px; font-size: 13.5px; } .req-act .is-go { background: var(--ink); color: var(--bg); } .req .link { justify-self: start; margin-top: 6px; } .req.is-done strong { color: var(--ink2); }
 .pf-seg { border-radius: 22px; padding: 4px; } .pf-seg button { height: 40px; border-radius: 18px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 4px; white-space: nowrap; } .pf-seg i { font-style: normal; font-size: 10.5px; color: var(--ink2); }
 .pf-how { color: #1E5A27 !important; font-size: 11.5px !important; } button.person { text-align: left; width: 100%; align-items: center; }
+
+/* chip rows scroll sideways with finger, mouse drag or wheel; the right edge fades to show there is more */
+.hallchips, .chat-quick { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; cursor: grab; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; } .hallchips::-webkit-scrollbar, .chat-quick::-webkit-scrollbar { display: none; }
+.hallchips > *, .chat-quick > * { flex: none; } .hallchips.is-drag, .chat-quick.is-drag { cursor: grabbing; user-select: none; }
+.hallchips { margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 36px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 36px), transparent 100%); }
+.q-opts button { text-align: center; display: inline-flex; align-items: center; justify-content: center; } .q > span { padding-left: 2px; }

@@ -1,7 +1,7 @@
 import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid, QrCode, ShieldCheck, Languages, Share, Bookmark, FileText, Presentation } from './icons.js';
-import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr, RingBell, Sw, PickSheet, ConfirmSheet, FormSheet, LANGS, Slider, Socials } from './ui.js';
+import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr, RingBell, Sw, PickSheet, ConfirmSheet, FormSheet, LANGS, Slider, Socials, dragScroll } from './ui.js';
 import { BorderBeam } from 'border-beam';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
@@ -439,7 +439,7 @@ function Chat({ s }) {
       <i ref=${end}></i>
     </div>
     ${t.readOnly ? html`<p class="chat-ro"><${Lock} size=12 />Announcements can’t be replied to.</p>` : html`
-      ${mine.length ? null : html`<div class="chat-quick">${t.quick.map((q) => html`<button key=${q} onClick=${() => send(q)}>${q}</button>`)}</div>`}
+      ${mine.length ? null : html`<div class="chat-quick" ref=${dragScroll}>${t.quick.map((q) => html`<button key=${q} onClick=${() => send(q)}>${q}</button>`)}</div>`}
       <form class="chat-in" onSubmit=${(e) => { e.preventDefault(); send(); }}>
         <input value=${text} onInput=${(e) => setText(e.target.value)} placeholder=${`Message ${t.name.split(' ')[0]}`} aria-label="Message" />
         <button class="round" type="submit" aria-label="Send" disabled=${!text.trim()}><${ArrowRight} size=18 /></button>
@@ -469,7 +469,7 @@ function Floor({ s }) {
         <span class="plan-3d-wrap"><button class="plan-3d" aria-label="Open the 3D view" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=16 />3D view</button></span></div>
       <${VenueMap} sel=${sel} onPick=${setSel} />
     </div>
-    <div class="hallchips" role="group" aria-label="Areas">${ZONES.map((z) => { const ZI = z.icon; return html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}><${ZI} size=15 />${z.short}</button>`; })}</div>
+    <div class="hallchips" role="group" aria-label="Areas" ref=${dragScroll}>${ZONES.map((z) => { const ZI = z.icon; return html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}><${ZI} size=15 />${z.short}</button>`; })}</div>
     <div class="row glass hallinfo" key=${sel}>
       <span class="row-ico"><${I} size=18 /></span>
       <span class="row-txt"><strong>${cur.name}</strong><small>${cur.sub}</small></span>
