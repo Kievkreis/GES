@@ -222,7 +222,7 @@ function Enrich({ l, compact, onRate }) {
     <button class=${`toggle ${l.followUp ? 'is-on' : ''}`} aria-pressed=${l.followUp} onClick=${() => patchLead(l.id, { followUp: !l.followUp })}>
       <${l.followUp ? BellRing : Bell} size=16 /><span>Follow up<small>${l.followUp ? 'Reminder set. You own the next step' : 'Remind me so it isn’t lost in the list'}</small></span><${Sw} on=${!!l.followUp} />
     </button>
-    <${LeadQs} l=${l} compact=${compact} />
+    ${compact ? null : html`<${LeadQs} l=${l} />`}
     <${NoteBox} l=${l} />
   </div>`;
 }

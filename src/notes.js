@@ -42,10 +42,10 @@ export const NOTES = {
       say: [
         'Rating, follow-up and a note are optional. Scan next is always the main button, so the queue keeps moving.',
         'Hot, Warm and Cold are the exhibitor’s own judgement, with a colour wave so the choice is felt, not just seen.',
-        'One qualifying question sits on the sheet; the rest are on the lead page. A voice note or a photo is one tap from the note field.',
+        'A voice note or a photo is one tap from the note field. Qualifying questions wait on the lead page, so the sheet stays short.',
         'The sheet can be dragged down like any native sheet.',
       ],
-      show: 'Rate the lead, answer the question, record a voice note, then Scan next.',
+      show: 'Rate the lead, record a voice note, then Scan next.',
       brief: 'The exhibitor’s rating is stored apart from any AI match score.',
       ask: 'Are any lead questions mandatory before the next scan?',
     },
