@@ -424,7 +424,7 @@ function Floor({ s }) {
     <header class="title"><h1>Floor plan</h1><span class="count">Pavilion 3</span></header>
     <div class="plan-card glass is-map">
       <div class="plan-head"><span class="plan-key"><i class="k-here"></i>You<i class="k-route"></i>Route</span>
-        <${BorderBeam} size="sm" colorVariant="colorful" theme="dark" strength=${1} brightness=${2} saturation=${1.6} borderRadius=${20} className="plan-3d-wrap"><button class="plan-3d" aria-label="Open the 3D view" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=16 />3D view</button><//></div>
+        <span class="plan-3d-wrap"><button class="plan-3d" aria-label="Open the 3D view" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=16 />3D view</button></span></div>
       <${VenueMap} sel=${sel} onPick=${setSel} />
     </div>
     <div class="hallchips" role="group" aria-label="Areas">${ZONES.map((z) => { const ZI = z.icon; return html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}><${ZI} size=15 />${z.short}</button>`; })}</div>

@@ -1290,3 +1290,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .mark.mark-art, .rail .mark.mark-art { background: #fff; box-shadow: inset 0 0 0 1px rgba(22,24,29,.08), 0 8px 14px -10px rgba(12,14,18,.35); } .mark-art img { width: 74%; height: 74%; display: block; }
 
 button.in-plan { cursor: pointer; transition: background .2s; } button.in-plan:hover { background: rgba(18,145,90,.2); }
+
+/* 3D button: the same travelling glow as the raised Scan button */
+.plan-3d-wrap { position: relative; display: inline-block; padding: 2px; border-radius: 99px; overflow: hidden; background: #16181D; flex: none; line-height: 0; box-shadow: 0 8px 18px -10px rgba(20,24,40,.6); }
+.plan-3d-wrap::before { content: ''; position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; translate: -50% -50%; background: conic-gradient(from 0deg, transparent 0 55%, #5EF2A0 70%, #6FB4FF 82%, #C58BFF 91%, #FF8FD0 97%, transparent 100%); animation: arc 2.6s linear infinite; }
+.plan-3d-wrap .plan-3d { position: relative; z-index: 1; margin: 0; height: 36px; line-height: normal; }
+@media (prefers-reduced-motion: reduce) { .plan-3d-wrap::before { animation: none; } }
