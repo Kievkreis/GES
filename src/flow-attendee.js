@@ -279,7 +279,7 @@ function Recs({ s }) {
       <div class="rec-head is-session"><span class="rec-txt"><strong>${x.title}</strong><small>${x.who}</small></span><span class="pct">${x.match}%</span></div>
       <${Why} why=${x.why} />
       <div class="rec-act" key=${inPlan}>
-        ${inPlan ? html`<span class="in-plan"><${Check} size=15 />In your schedule</span><button class="btn-quiet squish" onClick=${() => go('plan')}><${CalendarCheck} size=16 />View schedule</button>`
+        ${inPlan ? html`<button class="in-plan squish" aria-pressed="true" aria-label=${`${x.title} is in your schedule. Tap to remove`} onClick=${() => { set({ planAdded: s.planAdded.filter((id) => id !== x.id) }); toast(`${x.title} removed from your schedule.`); }}><${Check} size=15 />In your schedule</button><button class="btn-quiet squish" onClick=${() => go('plan')}><${CalendarCheck} size=16 />View schedule</button>`
           : html`<button class="btn-quiet squish" onClick=${() => { set({ planAdded: [...s.planAdded, x.id] }); toast(`${x.title} added for ${x.time}.`); }}><${CalendarPlus} size=16 />Add to schedule</button><button class="link" onClick=${() => hide(x.id, x.why)}>Not interested</button>`}
       </div>
     </article>`; })}
