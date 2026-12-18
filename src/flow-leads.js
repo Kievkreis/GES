@@ -222,11 +222,38 @@ function Enrich({ l, compact, onRate }) {
     <button class=${`toggle ${l.followUp ? 'is-on' : ''}`} aria-pressed=${l.followUp} onClick=${() => patchLead(l.id, { followUp: !l.followUp })}>
       <${l.followUp ? BellRing : Bell} size=16 /><span>Follow up<small>${l.followUp ? 'Reminder set. You own the next step' : 'Remind me so it isn’t lost in the list'}</small></span><${Sw} on=${!!l.followUp} />
     </button>
-    <label class="note">
-      <${StickyNote} size=16 />
-      <input value=${l.note} placeholder="Quick note while you remember" onInput=${(e) => patchLead(l.id, { note: e.target.value })} />
-      ${compact ? null : html`<span class="note-more"><${Mic} size=16 /><${Camera} size=16 /></span>`}
-    </label>
+    <${NoteBox} l=${l} compact=${compact} />
+  </div>`;
+}
+
+// The note field. The microphone records a voice note, the camera adds a photo; both land as chips under the field.
+const mmss = (n) => `0:${String(n).padStart(2, '0')}`;
+function NoteBox({ l, compact }) {
+  const [rec, setRec] = useState(0), [play, setPlay] = useState(-1), [flash, setFlash] = useState(false), t = useRef(null);
+  const voice = l.voice || [], photos = l.photos || 0;
+  const stop = (n) => { clearInterval(t.current); t.current = null; setRec(0); if (n > 0) { patchLead(l.id, { voice: [...voice, n] }); toast('Voice note added to this lead.'); } };
+  const mic = () => { if (rec) { stop(rec); return; } let n = 1; setRec(1); t.current = setInterval(() => { n += 1; if (n > 12) stop(12); else setRec(n); }, 1000); };
+  const cam = () => { if (photos >= 3) { toast('Three photos per lead in this concept.', 'warn'); return; } setFlash(true); setTimeout(() => { setFlash(false); patchLead(l.id, { photos: photos + 1 }); toast('Photo added to this lead.'); }, 320); };
+  useEffect(() => () => clearInterval(t.current), []);
+  useEffect(() => { if (play < 0) return undefined; const x = setTimeout(() => setPlay(-1), voice[play] * 1000); return () => clearTimeout(x); }, [play]);
+  return html`<div class="notebox">
+    <div class=${`note ${rec ? 'is-rec' : ''}`}>
+      ${rec ? html`<i class="rec-dot"></i><span class="rec-wave" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => html`<i key=${i} style=${{ animationDelay: `${(i * 0.09) % 0.7}s` }}></i>`)}</span><b class="rec-time" aria-live="polite">${mmss(rec)}</b>`
+        : html`<${StickyNote} size=16 /><input value=${l.note} placeholder="Quick note while you remember" aria-label="Note" onInput=${(e) => patchLead(l.id, { note: e.target.value })} />`}
+      ${compact ? null : html`<span class="note-more">
+        <button type="button" class=${rec ? 'is-on' : ''} aria-label=${rec ? 'Stop recording' : 'Record a voice note'} aria-pressed=${!!rec} onClick=${mic}>${rec ? html`<i class="rec-stop"></i>` : html`<${Mic} size=17 />`}</button>
+        ${rec ? null : html`<button type="button" aria-label="Add a photo" onClick=${cam}><${Camera} size=17 /></button>`}
+      </span>`}
+    </div>
+    ${voice.length || photos ? html`<div class="attach">
+      ${voice.map((n, i) => html`<span key=${`v${i}`} class=${`att att-voice ${play === i ? 'is-play' : ''}`}>
+        <button type="button" aria-label=${play === i ? 'Stop' : 'Play voice note'} onClick=${() => setPlay(play === i ? -1 : i)}>${play === i ? html`<i class="rec-stop"></i>` : html`<i class="tri"></i>`}</button>
+        <span class="att-bar"><i style=${play === i ? { animationDuration: `${n}s` } : null}></i></span><b>${mmss(n)}</b>
+        <button type="button" class="att-x" aria-label="Remove voice note" onClick=${() => { setPlay(-1); patchLead(l.id, { voice: voice.filter((_, k) => k !== i) }); }}><${X} size=11 /></button></span>`)}
+      ${Array.from({ length: photos }).map((_, i) => html`<span key=${`p${i}`} class=${`att att-photo ph-${i % 3}`}><i></i><b>${['Business card', 'Stand demo', 'Spec sheet'][i % 3]}</b>
+        <button type="button" class="att-x" aria-label="Remove photo" onClick=${() => patchLead(l.id, { photos: photos - 1 })}><${X} size=11 /></button></span>`)}
+    </div>` : null}
+    ${flash ? html`<i class="shutter"></i>` : null}
   </div>`;
 }
 
