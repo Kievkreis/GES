@@ -253,6 +253,7 @@ const GLYPH = {
 export function EventMark({ theme, size = 30, glyph }) {
   size = Number(size);
   const g = glyph || theme;
+  if (g === 'meridian') return html`<span class="mark mark-art" style=${{ width: `${size}px`, height: `${size}px` }}><img src="/icons/logo-meridian.svg" alt="" /></span>`;
   return html`<span class=${`mark mark-${g}`} style=${{ width: `${size}px`, height: `${size}px` }}>
     <svg viewBox="0 0 24 24" width=${size * 0.62} height=${size * 0.62} fill="currentColor">${GLYPH[g]}</svg>
   </span>`;

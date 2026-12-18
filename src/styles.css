@@ -1286,3 +1286,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 /* company logos: the supplied marks on a white tile */
 .logo { color: #16181D; background: #fff; box-shadow: inset 0 0 0 1px rgba(22,24,29,.08), 0 8px 14px -10px rgba(12,14,18,.35); } .logo.is-art img { width: 72%; height: 72%; display: block; }
+
+.mark.mark-art, .rail .mark.mark-art { background: #fff; box-shadow: inset 0 0 0 1px rgba(22,24,29,.08), 0 8px 14px -10px rgba(12,14,18,.35); } .mark-art img { width: 74%; height: 74%; display: block; }
