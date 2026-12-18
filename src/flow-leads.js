@@ -5,6 +5,7 @@ import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Bell, BellRing, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, QrCode, ZapOff, Trophy, UserPlus, Vibrate, Volume, Languages, ShieldCheck, Share, Wifi, LogOut, FlaskConical, RefreshCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from './icons.js';
+import { BadgeMini } from './flow-attendee.js';
 import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab, Sw } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
@@ -343,6 +344,12 @@ function Scan({ s }) {
   // The photo follows who is being scanned. A creased badge is always a printed one.
   const phone = s.medium === 'phone' && s.aim !== 'damaged';
   const who = BADGES[s.aim].kind === 'ok' ? BADGES[s.aim] : BADGES.elena;
+  // On a phone the frame sits on the code of the badge screen, wherever that lands.
+  useEffect(() => { const f = frame.current; if (!f) return undefined; if (!phone) { f.style.cssText = ''; return undefined; }
+    const t = setTimeout(() => { const q = f.parentElement.querySelector('.pscreen .bc-qr svg'), host = f.offsetParent; if (!q || !host) return;
+      const r = q.getBoundingClientRect(), h = host.getBoundingClientRect(), k = host.offsetWidth / h.width, pad = 11, side = r.width * k + pad * 2;
+      f.style.cssText = `left:${(r.left - h.left) * k - pad}px;top:${(r.top - h.top) * k - pad}px;width:${side}px;height:${side}px;margin:0;`; }, 60);
+    return () => clearTimeout(t); }, [phone, s.aim]);
   // The camera finds the code on its own: lock on, read, then save.
   useEffect(() => { if (!reading) return; const t = setTimeout(scan, 1900); return () => clearTimeout(t); }, [reading, s.aim]);
   // When a badge is saved, a wave opens from the frame and bends the camera view.
@@ -354,15 +361,7 @@ function Scan({ s }) {
     <div class="wave-view">
     ${phone ? html`<div class="feed"><div class="feed-hand" key="hand">
       <img src="/img/phone-hand.jpg" alt="" />
-      <div class="pscreen">
-        <i class="pscreen-cam"></i>
-        <div class="aimed-head"><i></i><span>MERIDIAN TECH SUMMIT</span></div>
-        <strong>${who.name}</strong>
-        <span class="aimed-role">${who.role}</span>
-        <span class="aimed-role">${who.company}</span>
-        <div class="pscreen-qr"><${Qr} text=${`visit:${who.badgeId}`} size=92 /></div>
-        <small>${who.badgeId}</small>
-      </div>
+      <div class="pscreen"><${BadgeMini} person=${who} /><i class="pscreen-cam"></i></div>
     </div></div>` : html`<div class="feed"><img class="feed-photo" key=${s.aim === 'tomas' ? 'm' : 'w'} src=${s.aim === 'tomas' ? '/img/torso.jpg' : '/img/woman.jpg'} alt="" /></div>
     <svg class="lanyard" viewBox="0 0 390 200" aria-hidden="true"><path d="M112 -10 L186 176" /><path d="M278 -10 L204 176" /><rect x="183" y="168" width="24" height="16" rx="4" /></svg>`}
     <button ref=${frame} class=${`finder ${s.result ? 'is-locked' : ''} ${reading ? 'is-reading' : ''}`} onClick=${() => !s.result && scan()} aria-label="Scan the badge in view">

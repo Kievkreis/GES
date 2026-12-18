@@ -322,6 +322,20 @@ function Camera2({ onClose, title = 'Scan a stand' }) {
   </div>`;
 }
 
+// The attendee's badge screen as it looks on their own phone, drawn small. The stand scanner shows it
+// in the visitor's hand so both journeys show the same screen.
+export function BadgeMini({ person }) {
+  return html`<div class="mini" ref=${(el) => { if (el) el.style.transform = `scale(${el.parentElement.clientWidth / 390})`; }}>
+    <div class="mini-sb"><b>10:30</b><i></i></div>
+    <div class="screen scroll badge-scr">
+      <header class="title"><h1>Badge & Scan</h1></header>
+      <div class="dual"><i class="dual-ind"></i><button class="is-on"><${IdCard} size=17 />My badge</button><button><${ScanLine} size=17 />Scan</button></div>
+      <${BadgeCard} theme="meridian" person=${person.name} role=${person.role} company=${person.company} code=${person.badgeId} />
+    </div>
+    <${TabBar} items=${TABS} active="badge" onGo=${() => {}} />
+  </div>`;
+}
+
 // One place for both directions: show my code to be scanned, or scan someone else's.
 function Badge({ s }) {
   return html`<div class="screen scroll badge-scr">
