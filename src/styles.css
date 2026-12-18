@@ -1279,3 +1279,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* socials */
 .socials { display: inline-flex; gap: 8px; } .socials:empty { display: none; } .socials button { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--well); color: var(--ink); transition: transform .2s var(--ease), background .2s; } .socials button:hover { background: var(--ink); color: var(--bg); } .socials button:active { transform: scale(.9); }
 .fields .is-socials { align-items: center; padding: 7px 0 0; } .fields .is-socials dd { line-height: 0; } .who .socials { margin-top: 8px; } .who .socials button { background: var(--surface); } .pcard .socials { margin-top: 10px; } .pcard .socials button { width: 32px; height: 32px; }
+
+.squish { will-change: transform; } .squish:active { transform: none; }

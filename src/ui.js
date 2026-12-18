@@ -91,6 +91,26 @@ export function Socials({ links = {}, onOpen }) {
   return html`<span class="socials">${on.map((k) => { const [I, name] = SOCIAL[k]; return html`<button key=${k} type="button" aria-label=${`${name}: ${links[k]}`} title=${`${name} · ${links[k]}`} onClick=${(e) => { e.stopPropagation(); onOpen?.(name, links[k]); }}><${I} size=18 /></button>`; })}</span>`;
 }
 
+// Squish button: pressing flattens it, letting go throws it past its shape and back.
+// Any element with the class "squish" gets it; one listener serves them all.
+if (typeof document !== 'undefined' && !window.__squish) {
+  window.__squish = true;
+  const live = new Map(); let raf = 0, last = 0;
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick = (now) => { const dt = Math.min(0.032, (now - last) / 1000); last = now;
+    live.forEach((y, el) => { for (let i = 0; i < 2; i++) { y.v += ((y.t - y.x) * 520 - y.v * 11) * (dt / 2); y.x += y.v * (dt / 2); }
+      if (!el.isConnected || (y.t === 1 && Math.abs(1 - y.x) < 0.002 && Math.abs(y.v) < 0.02)) { el.style.transform = ''; live.delete(el); return; }
+      el.style.transform = `scale(${(2 - y.x).toFixed(4)},${y.x.toFixed(4)})`; });
+    raf = live.size ? requestAnimationFrame(tick) : 0; };
+  const get = (el) => { let y = live.get(el); if (!y) { y = { x: 1, v: 0, t: 1 }; live.set(el, y); } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } return y; };
+  const hit = (e) => (e.target instanceof Element ? e.target.closest('.squish') : null);
+  document.addEventListener('pointerdown', (e) => { const el = hit(e); if (el && !calm()) get(el).t = 0.8; });
+  document.addEventListener('pointerup', (e) => { live.forEach((y) => { if (y.t !== 1) { y.t = 1; y.v += 4; } }); });
+  document.addEventListener('pointercancel', () => live.forEach((y) => { y.t = 1; }));
+  // a button that is swapped for its "done" twin lands with the same throw
+  document.addEventListener('click', (e) => { const el = hit(e), host = el?.parentElement; if (!host || calm()) return; setTimeout(() => { const next = host.querySelector('.squish'); if (next && next !== el) { const y = get(next); y.x = 0.86; y.v = 4; } }, 30); });
+}
+
 // A sideways card slider: swipe with a finger, drag with the mouse, dots show where you are.
 export function Slider({ cls = '', label, children }) {
   const rail = useRef(null), [at, setAt] = useState(0), n = children.length, drag = useRef(null);

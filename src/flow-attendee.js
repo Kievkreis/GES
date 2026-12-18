@@ -268,8 +268,8 @@ function Recs({ s }) {
         <strong>${p.name}</strong><small>${p.role}</small><small class="pcard-co">${p.company}</small>
         <${Socials} links=${{ linkedin: p.name.toLowerCase().replace(' ', '-'), x: p.match > 72 ? '@' + p.name.split(' ')[0].toLowerCase() : '' }} onOpen=${(n, h) => toast(`Opens ${n} · ${h}`)} />
         <${Why} why=${p.why} />
-        ${sent ? html`<button class="btn-quiet is-done" onClick=${() => set({ requested: asked.filter((x) => x !== p.id) })}><${Check} size=15 />Request sent</button><span class="pcard-foot">Tap to withdraw</span>`
-          : html`<button class="btn-quiet is-go" onClick=${() => { set({ requested: [...asked, p.id] }); toast(`Request sent to ${p.name.split(' ')[0]}.`); }}><${Users} size=16 />Connect</button><button class="link" onClick=${() => hide(p.id, p.why)}>Not interested</button>`}
+        ${sent ? html`<button class="btn-quiet is-done squish" onClick=${() => set({ requested: asked.filter((x) => x !== p.id) })}><${Check} size=15 />Request sent</button><span class="pcard-foot">Tap to withdraw</span>`
+          : html`<button class="btn-quiet is-go squish" onClick=${() => { set({ requested: [...asked, p.id] }); toast(`Request sent to ${p.name.split(' ')[0]}.`); }}><${Users} size=16 />Connect</button><button class="link" onClick=${() => hide(p.id, p.why)}>Not interested</button>`}
       </article>`; })}
     <//>` : html`<div class="empty"><strong>No more people for now</strong><span>New matches appear as you meet people.</span></div>`}
     <h3 class="sec">Sessions for you</h3>
@@ -279,8 +279,8 @@ function Recs({ s }) {
       <div class="rec-head is-session"><span class="rec-txt"><strong>${x.title}</strong><small>${x.who}</small></span><span class="pct">${x.match}%</span></div>
       <${Why} why=${x.why} />
       <div class="rec-act" key=${inPlan}>
-        ${inPlan ? html`<span class="in-plan"><${Check} size=15 />In your schedule</span><button class="btn-quiet" onClick=${() => go('plan')}><${CalendarCheck} size=16 />View schedule</button>`
-          : html`<button class="btn-quiet" onClick=${() => { set({ planAdded: [...s.planAdded, x.id] }); toast(`${x.title} added for ${x.time}.`); }}><${CalendarPlus} size=16 />Add to schedule</button><button class="link" onClick=${() => hide(x.id, x.why)}>Not interested</button>`}
+        ${inPlan ? html`<span class="in-plan"><${Check} size=15 />In your schedule</span><button class="btn-quiet squish" onClick=${() => go('plan')}><${CalendarCheck} size=16 />View schedule</button>`
+          : html`<button class="btn-quiet squish" onClick=${() => { set({ planAdded: [...s.planAdded, x.id] }); toast(`${x.title} added for ${x.time}.`); }}><${CalendarPlus} size=16 />Add to schedule</button><button class="link" onClick=${() => hide(x.id, x.why)}>Not interested</button>`}
       </div>
     </article>`; })}
     ${sessions.length ? null : html`<div class="empty"><strong>That’s everything for now</strong><span>New suggestions appear as you save sessions and meet people.</span></div>`}
