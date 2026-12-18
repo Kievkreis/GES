@@ -2,7 +2,7 @@ import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid, QrCode, ShieldCheck, Languages, Share,
 } from './icons.js';
-import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr } from './ui.js';
+import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr, RingBell, Sw } from './ui.js';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
@@ -185,7 +185,7 @@ function Dashboard({ s }) {
     <header class="top">
       <${EventMark} theme=${key(s)} />
       <div class="top-txt"><small>Tuesday 9 March · Day 1</small><strong>${name}</strong></div>
-      <button class="bell" aria-label="2 notifications" onClick=${() => go('notifs')}><${Bell} size=19 /><i></i></button>
+      <${RingBell} dot label="2 notifications" onClick=${() => go('notifs')} />
       <button class="me" aria-label="Your profile" onClick=${() => go('profile')}><${Me} s=${s} size=38 /></button>
     </header>
     <div class="stack">
@@ -449,7 +449,7 @@ function Profile({ s }) {
   const [on, setOn] = useState({ share: true, find: true, remind: true, msg: true, org: false });
   const flip = (k) => setOn({ ...on, [k]: !on[k] });
   const Row = ({ icon: I, k, title, sub }) => html`<button class=${`lead set-row ${on[k] ? 'is-on' : ''}`} aria-pressed=${on[k]} onClick=${() => flip(k)}>
-    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><i class="sw"></i></button>`;
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${Sw} on=${on[k]} /></button>`;
   const Link = ({ icon: I, title, sub, onClick }) => html`<button class="lead" onClick=${onClick}>
     <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${ChevronRight} size=18 /></button>`;
   const soon = () => toast('Not wired in this concept.', 'warn');
@@ -470,14 +470,14 @@ function Profile({ s }) {
     </div>
     <h3 class="sec">Privacy</h3>
     <div class="list glass">
-      <${Row} icon=${ScanLine} k="share" title="Share details when scanned" sub="Exhibitors who scan your badge get your role, company and email" />
-      <${Row} icon=${Users} k="find" title="Appear in People to meet" sub="Other attendees can find and message you" />
+      ${Row({ icon: ScanLine, k: 'share', title: "Share details when scanned", sub: "Exhibitors who scan your badge get your role, company and email" })}
+      ${Row({ icon: Users, k: 'find', title: "Appear in People to meet", sub: "Other attendees can find and message you" })}
     </div>
     <h3 class="sec">Notification settings</h3>
     <div class="list glass">
-      <${Row} icon=${CalendarClock} k="remind" title="Session reminders" sub="15 minutes before anything you booked" />
-      <${Row} icon=${MessageCircle} k="msg" title="Messages and mentions" sub="From people you’ve connected with" />
-      <${Row} icon=${Megaphone} k="org" title="Organiser announcements" sub="Doors, schedule changes, promotions" />
+      ${Row({ icon: CalendarClock, k: 'remind', title: "Session reminders", sub: "15 minutes before anything you booked" })}
+      ${Row({ icon: MessageCircle, k: 'msg', title: "Messages and mentions", sub: "From people you’ve connected with" })}
+      ${Row({ icon: Megaphone, k: 'org', title: "Organiser announcements", sub: "Doors, schedule changes, promotions" })}
     </div>
     <button class="btn-ghost signout" onClick=${soon}><${LogOut} size=17 />Sign out</button>
   </div>`;

@@ -3,7 +3,7 @@
 //   brand  -> a white-label studio: brand, colour, theme, type, layout cards
 //   arrive -> a timeline of the attendee's first minutes
 import { Wifi, WifiOff, Smartphone, Monitor, Power, Check as Tick, ChevronRight, Globe } from './icons.js';
-import { html, EventMark } from './ui.js';
+import { html, EventMark, Sw } from './ui.js';
 import { useRef } from 'preact/hooks';
 import { set, get, setNet, relaunch } from './store.js';
 import { THEMES, resolveAction } from './themes.js';
@@ -17,7 +17,7 @@ function Seg({ value, options, onPick, label }) {
   </div>`;
 }
 function Check({ on, onFlip, children, hint }) {
-  return html`<button class=${`ctl-check ${on ? 'is-on' : ''}`} aria-pressed=${on} onClick=${onFlip}><i class="sw"></i><span>${children}${hint ? html`<small>${hint}</small>` : null}</span></button>`;
+  return html`<button class=${`ctl-check ${on ? 'is-on' : ''}`} aria-pressed=${on} onClick=${onFlip}><${Sw} on=${on} /><span>${children}${hint ? html`<small>${hint}</small>` : null}</span></button>`;
 }
 
 // ---- 1. lead capture: a story ------------------------------------------

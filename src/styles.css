@@ -1234,3 +1234,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .sheet .person > .logo, .sheet .person > .avatar { flex: 0 0 auto !important; } .sheet .person > span:not(.logo):not(.avatar):not(.chip) { flex: 1 1 0; min-width: 0; }
 .rec-act .in-plan, .rec-act .btn-quiet { white-space: nowrap; flex: none; } .rec-act:has(.in-plan) { gap: 8px; } .rec-act:has(.in-plan) .btn-quiet, .in-plan { padding: 0 13px; font-size: 13px; }
+
+/* rubber island + pendulum bell */
+.tab-ind, .tabbar.is-equal .tab-ind { transition: opacity .25s; left: 6px; will-change: left, width; }
+.ringbell svg { overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; } .ringbell { overflow: visible; }
+
+.sw::after { display: none; } .sw > b { position: absolute; top: 2px; bottom: 2px; left: 2px; width: 14px; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); will-change: transform, width; }

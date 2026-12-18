@@ -33,13 +33,82 @@ export function StatusBar({ time, offline }) {
   </div>`;
 }
 
+// Rubber island: the highlight's two edges ride separate springs. The edge that leads the move is
+// stiff, the one behind lags, so the pill stretches on the way and snaps back when it lands.
+export function RubberPill({ dep, cls = 'tab-ind', on = '.is-on' }) {
+  const el = useRef(null), st = useRef(null);
+  useEffect(() => {
+    const pill = el.current, host = pill?.parentElement, to = host?.querySelector(`:scope > ${on}`);
+    if (!pill) return undefined;
+    if (!to) { pill.style.opacity = 0; st.current = null; return undefined; }
+    const L = to.offsetLeft, R = L + to.offsetWidth, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const put = (a, b) => { pill.style.left = `${a}px`; pill.style.width = `${Math.max(8, b - a)}px`; };
+    pill.style.opacity = 1;
+    if (!st.current || calm) { st.current = { a: L, b: R, av: 0, bv: 0 }; put(L, R); return undefined; }
+    const s = st.current, right = (L + R) / 2 > (s.a + s.b) / 2;
+    const lead = [460, 34], lag = [150, 19], ka = right ? lag : lead, kb = right ? lead : lag;
+    let raf = 0, last = performance.now();
+    const tick = (now) => {
+      let dt = Math.min(0.032, (now - last) / 1000); last = now;
+      for (let k = 0; k < 2; k++) { const h = dt / 2;
+        s.av += ((L - s.a) * ka[0] - s.av * ka[1]) * h; s.a += s.av * h;
+        s.bv += ((R - s.b) * kb[0] - s.bv * kb[1]) * h; s.b += s.bv * h; }
+      put(s.a, s.b);
+      if (Math.abs(L - s.a) + Math.abs(R - s.b) + Math.abs(s.av) + Math.abs(s.bv) < 0.4) { s.a = L; s.b = R; s.av = s.bv = 0; put(L, R); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [dep]);
+  return html`<i class=${cls} ref=${el} aria-hidden="true"></i>`;
+}
+
+// Stretch switch: a position spring carries the knob, and its speed stretches it, so it grows long on
+// the way and lands with a small bounce.
+export function Sw({ on }) {
+  const track = useRef(null), knob = useRef(null), st = useRef(null);
+  useEffect(() => {
+    const t = track.current, k = knob.current; if (!t || !k) return undefined;
+    const size = t.clientHeight - 4, travel = t.clientWidth - size - 4, goal = on ? 1 : 0;
+    const put = (x, e) => { const w = size + e, l = Math.max(2, Math.min(2 + travel + size - w, 2 + x * travel - e / 2)); k.style.width = `${w}px`; k.style.transform = `translateX(${l - 2}px)`; };
+    if (!st.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { st.current = { x: goal, v: 0 }; put(goal, 0); return undefined; }
+    const s = st.current; let raf = 0, last = performance.now();
+    const tick = (now) => { const dt = Math.min(0.032, (now - last) / 1000); last = now;
+      for (let i = 0; i < 2; i++) { s.v += ((goal - s.x) * 380 - s.v * 21) * (dt / 2); s.x += s.v * (dt / 2); }
+      put(s.x, Math.min(size * 0.75, Math.abs(s.v) * travel * 0.085));
+      if (Math.abs(goal - s.x) < 0.002 && Math.abs(s.v) < 0.02) { s.x = goal; s.v = 0; put(goal, 0); return; }
+      raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on]);
+  return html`<i class="sw" ref=${track}><b ref=${knob}></b></i>`;
+}
+
+// Pendulum bell: bell and clapper are two pendulums on one pivot, coupled only when the clapper hits the lip.
+export function RingBell({ size = 24, dot = false, label = 'Notifications', onClick }) {
+  const bell = useRef(null), clap = useRef(null), sim = useRef({ b: 0, bv: 0, c: 0, cv: 0, raf: 0 });
+  const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const run = () => { const s = sim.current; if (s.raf) return; let last = performance.now(); const LIP = 13;
+    const sub = (dt) => { s.bv += (-s.b * 380 - s.bv * 5) * dt; s.b += s.bv * dt; s.cv += (-s.c * 150 - s.cv * 4) * dt; s.c += s.cv * dt;
+      const rel = s.c - s.b; if (Math.abs(rel) <= LIP) return; const side = rel > 0 ? 1 : -1, hit = (s.cv - s.bv) * side; s.c = s.b + side * LIP; if (hit <= 0) return; s.cv -= side * hit * 1.45; s.bv += side * hit * 0.18; };
+    const tick = (now) => { const dt = Math.min(0.032, (now - last) / 1000); last = now; sub(dt / 2); sub(dt / 2);
+      bell.current?.setAttribute('transform', `rotate(${s.b.toFixed(2)} 12 2.5)`); clap.current?.setAttribute('transform', `rotate(${s.c.toFixed(2)} 12 2.5)`);
+      if (Math.abs(s.b) + Math.abs(s.c) < 0.08 && Math.abs(s.bv) + Math.abs(s.cv) < 0.8) { s.b = s.c = s.bv = s.cv = 0; s.raf = 0; bell.current?.removeAttribute('transform'); clap.current?.removeAttribute('transform'); return; }
+      s.raf = requestAnimationFrame(tick); };
+    s.raf = requestAnimationFrame(tick); };
+  const kick = (v) => { if (calm) return; const s = sim.current; s.bv += s.bv >= 0 ? v : -v; run(); };
+  // one ring shortly after it appears when something is unread
+  useEffect(() => { const t = dot ? setTimeout(() => kick(420), 1100) : 0; return () => { clearTimeout(t); cancelAnimationFrame(sim.current.raf); sim.current.raf = 0; }; }, []);
+  return html`<button class="bell ringbell" type="button" aria-label=${label} onPointerEnter=${() => kick(160)} onClick=${() => { kick(600); setTimeout(() => onClick?.(), calm ? 0 : 420); }}>
+    <svg viewBox="0 0 24 24" width=${size} height=${size} aria-hidden="true"><g ref=${bell}><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z" /></g><g ref=${clap}><path d="M10.5 21a1.5 1.5 0 0 0 3 0" /></g></svg>
+    ${dot ? html`<i></i>` : null}</button>`;
+}
+
 export function TabBar({ items, active, onGo, icons = 'line' }) {
   const equal = !items.some((it) => it.primary), glass = false, ph = true, thin = icons === 'regular' ? 'regular' : 'light';
   return html`<nav class=${`tabbar ${equal ? 'is-equal' : ''}`} aria-label="Focus menu">
     <div class="tabbar-pill glass-strong">
-      ${(() => { const i = items.findIndex((it) => it.id === active); if (i < 0 || items[i].primary) return null;
-        return equal ? html`<i class="tab-ind" style=${{ left: `calc(6px + ${i} * (100% - 12px) / ${items.length})`, width: `calc((100% - 12px) / ${items.length})` }}></i>`
-          : html`<i class="tab-ind" style=${{ left: `${6 + (i < 2 ? i * 68.5 : 213 + (i - 3) * 68.5)}px` }}></i>`; })()}
+      <${RubberPill} dep=${`${active}|${items.map((it) => it.id).join()}`} />
       ${items.map((it) => it.primary ? html`<span key=${it.id} class="tab-gap"></span>` : html`
         <button key=${it.id} class=${`tab ${active === it.id ? 'is-on' : ''}`} aria-current=${active === it.id ? 'page' : null} onClick=${() => onGo(it.id)}>
           ${glass && it.glass ? html`<img class="tab-glass" src=${`/icons/glass/${it.glass}.svg`} alt="" />` : ph && it.ph ? html`<${it.ph} size=23 weight=${active === it.id ? 'fill' : thin} />` : html`<${it.icon} size=21 stroke-width=${active === it.id ? 2.2 : 1.8} />`}

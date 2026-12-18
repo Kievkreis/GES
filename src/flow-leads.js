@@ -5,7 +5,7 @@ import {
   House, Users, ScanLine, IdCard, X, Zap, ChevronRight, ChevronLeft, Bell, BellRing, Flame, ThermometerSun, Snowflake,
   CameraOff, RotateCw, QrCode, ZapOff, Trophy, UserPlus, Vibrate, Volume, Languages, ShieldCheck, Share, Wifi, LogOut, FlaskConical, RefreshCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from './icons.js';
-import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab } from './ui.js';
+import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab, Sw } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
@@ -218,7 +218,7 @@ function Enrich({ l, compact, onRate }) {
         onClick=${(e) => { if (l.rating !== r.id) onRate?.(r.id, e.currentTarget); patchLead(l.id, { rating: l.rating === r.id ? null : r.id }); }}><${r.icon} size=15 />${r.label}</button>`)}
     </div>
     <button class=${`toggle ${l.followUp ? 'is-on' : ''}`} aria-pressed=${l.followUp} onClick=${() => patchLead(l.id, { followUp: !l.followUp })}>
-      <${l.followUp ? BellRing : Bell} size=16 /><span>Follow up<small>${l.followUp ? 'Reminder set. You own the next step' : 'Remind me so it isn’t lost in the list'}</small></span><i class="sw"></i>
+      <${l.followUp ? BellRing : Bell} size=16 /><span>Follow up<small>${l.followUp ? 'Reminder set. You own the next step' : 'Remind me so it isn’t lost in the list'}</small></span><${Sw} on=${!!l.followUp} />
     </button>
     <label class="note">
       <${StickyNote} size=16 />
@@ -458,8 +458,8 @@ function Team({ s }) {
 
 function Settings({ s }) {
   const [on, setOn] = useState({ auto: true, haptic: true, sound: false, data: true, follow: true, meet: true });
-  const Sw = ({ icon: I, k, title, sub }) => html`<button class=${`lead set-row ${on[k] ? 'is-on' : ''}`} aria-pressed=${on[k]} onClick=${() => setOn({ ...on, [k]: !on[k] })}>
-    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><i class="sw"></i></button>`;
+  const SetRow = ({ icon: I, k, title, sub }) => html`<button class=${`lead set-row ${on[k] ? 'is-on' : ''}`} aria-pressed=${on[k]} onClick=${() => setOn({ ...on, [k]: !on[k] })}>
+    <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong><small>${sub}</small></span><${Sw} on=${on[k]} /></button>`;
   const Link = ({ icon: I, title, sub, onClick, tone }) => html`<button class=${`lead ${tone || ''}`} onClick=${onClick}>
     <span class="row-ico"><${I} size=18 /></span><span class="lead-txt"><strong>${title}</strong>${sub ? html`<small>${sub}</small>` : null}</span>${tone ? null : html`<${ChevronRight} size=18 />`}</button>`;
   const soon = () => toast('Not wired in this concept.', 'warn');
@@ -468,19 +468,19 @@ function Settings({ s }) {
     <header class="title"><h1>Settings</h1></header>
     <h3 class="sec">Scanning</h3>
     <div class="list glass">
-      <${Sw} icon=${ScanLine} k="auto" title="Scan as soon as a badge is in view" sub="No button to press between visitors" />
-      <${Sw} icon=${Vibrate} k="haptic" title="Vibrate on a saved scan" sub="You know it worked without looking" />
-      <${Sw} icon=${Volume} k="sound" title="Sound on a saved scan" sub="Off by default on a loud floor" />
+      ${SetRow({ icon: ScanLine, k: 'auto', title: "Scan as soon as a badge is in view", sub: "No button to press between visitors" })}
+      ${SetRow({ icon: Vibrate, k: 'haptic', title: "Vibrate on a saved scan", sub: "You know it worked without looking" })}
+      ${SetRow({ icon: Volume, k: 'sound', title: "Sound on a saved scan", sub: "Off by default on a loud floor" })}
     </div>
     <h3 class="sec">Sync</h3>
     <div class="list glass">
-      <${Sw} icon=${Wifi} k="data" title="Sync on mobile data" sub="Otherwise only on Wi-Fi" />
+      ${SetRow({ icon: Wifi, k: 'data', title: "Sync on mobile data", sub: "Otherwise only on Wi-Fi" })}
       <${Link} icon=${RefreshCw} title="Sync now" sub=${s.net === 'online' ? (pending(s) ? `${pending(s)} waiting` : `Up to date · ${now()}`) : `Offline · ${pending(s)} kept on this phone`} onClick=${retrySync} />
     </div>
     <h3 class="sec">Notifications</h3>
     <div class="list glass">
-      <${Sw} icon=${Bell} k="follow" title="Follow-up reminders" sub="For leads you marked to follow up" />
-      <${Sw} icon=${CalendarClock} k="meet" title="Meeting reminders" sub="10 minutes before each one" />
+      ${SetRow({ icon: Bell, k: 'follow', title: "Follow-up reminders", sub: "For leads you marked to follow up" })}
+      ${SetRow({ icon: CalendarClock, k: 'meet', title: "Meeting reminders", sub: "10 minutes before each one" })}
     </div>
     <h3 class="sec">General</h3>
     <div class="list glass">
