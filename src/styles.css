@@ -1329,3 +1329,5 @@ button.in-plan { cursor: pointer; transition: background .2s; } button.in-plan:h
 .q-opts button { text-align: center; display: inline-flex; align-items: center; justify-content: center; } .q > span { padding-left: 2px; }
 /* follow-up bell: the same green as the switch it mirrors */
 .flag { color: #12915A; fill: #12915A; }
+/* top-view plan sits inside the card with its own square edge, so the card's round corners never cut the drawing */
+.plan-card .vmap.is-top, .mapsheet .vmap.is-top { margin: 0 !important; border-radius: 10px; background: #F4F1EA; } .plan-card:has(.vmap.is-top) { padding-bottom: 14px; }
