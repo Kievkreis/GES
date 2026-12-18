@@ -27,7 +27,7 @@ export const STORY = [
   { t: 'The hall Wi-Fi drops', d: 'Someone you met earlier comes back.', run: () => { setNet('offline'); scanWith({ aim: 'tomas' }); } },
   { t: 'A creased badge', d: 'The code can’t be read.', run: () => scanWith({ aim: 'damaged' }) },
   { t: 'The phone can’t store it', d: 'A read that never became a save.', run: () => scanWith({ aim: 'elena', failWrite: true }) },
-  { t: 'What’s still on this phone', d: 'The list says where every record lives.', run: () => set({ lScreen: 'leads', result: null }) },
+  { t: 'What’s not synced yet', d: 'The list says where every record is.', run: () => set({ lScreen: 'leads', result: null }) },
   { t: 'Back online', d: 'Jonas scanned the same person on his phone.', run: () => { set({ colleague: true, lScreen: 'leads', result: null }); setNet('online'); } },
   { t: 'Close and reopen the app', d: 'What survives a restart.', run: relaunch },
 ];
