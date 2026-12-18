@@ -47,7 +47,7 @@ function Home({ s }) {
     </button>
     <button class=${`tally ${n ? 'is-wait' : ''}`} onClick=${() => go('leads')}>
       <span><b>${s.leads.length}</b> leads today, <b>${follow.length}</b> to follow up</span>
-      <em>${n ? `${n} on this phone` : 'All with your team'}</em>
+      <em>${n ? `${n} not synced` : 'All with your team'}</em>
     </button>
     <${Hours} s=${s} />` : html`<${Today} s=${s} follow=${follow.length} n=${n} />`}
 
@@ -109,7 +109,7 @@ function Today({ s, follow, n }) {
     <div class="today-hours" role="group" aria-label="Hour">
       ${hours.map((h, k) => html`<button key=${h} class=${`${k === i ? 'is-on' : ''} ${k > nowI ? 'is-later' : ''}`} disabled=${k > nowI} aria-pressed=${k === i} onClick=${() => setSel(k)}>${String(h).padStart(2, '0')}</button>`)}
     </div>
-    <p class="today-foot"><span><b>${vals[i]}</b> ${vals[i] === 1 ? 'scan' : 'scans'} at ${String(hours[i]).padStart(2, '0')}:00${i === nowI ? ', so far' : ''}</span><button onClick=${() => go('leads')}>${n ? html`<b>${n}</b> on this phone` : html`<b>${follow}</b> to follow up`}<${ChevronRight} size=14 /></button></p>
+    <p class="today-foot"><span><b>${vals[i]}</b> ${vals[i] === 1 ? 'scan' : 'scans'} at ${String(hours[i]).padStart(2, '0')}:00${i === nowI ? ', so far' : ''}</span><button onClick=${() => go('leads')}>${n ? html`<b>${n}</b> not synced` : html`<b>${follow}</b> to follow up`}<${ChevronRight} size=14 /></button></p>
   </section>`;
 }
 
@@ -301,7 +301,7 @@ function ResultSheet({ s }) {
     <div class="sheet-head">
       <div class=${`state ${l.sync === 'synced' ? 'state-ok' : 'state-local'}`}>${l.sync === 'synced' ? html`<${Check} size=18 stroke-width=3 />` : html`<${Smartphone} size=17 stroke-width=2.4 />`}</div>
       <div class="sheet-title">
-        <h2 key=${l.sync}>${repeat ? 'You’ve met before' : l.sync === 'synced' ? 'Saved and synced' : 'Saved on this phone'}</h2>
+        <h2 key=${l.sync}>${repeat ? 'You’ve met before' : l.sync === 'synced' ? 'Saved and synced' : 'Saved, not synced yet'}</h2>
         <p>${repeat ? `New interaction added to ${l.name.split(' ')[0]}’s connection.`
           : l.sync === 'synced' ? 'Your team can see this lead now.'
           : l.sync === 'syncing' ? 'Sending to your team…'
@@ -381,7 +381,7 @@ function Scan({ s }) {
     <p class="scan-hint">${s.result ? ' ' : reading ? html`<span class="reading"><i></i>Reading badge</span>` : phone ? 'Tap the frame to scan the next phone' : 'Tap the frame to scan the next badge'}</p>
 
     <div class="scan-foot">
-      <span class="scan-count"><b>${s.leads.length}</b> today${pending(s) ? html` · <em>${pending(s)} on this phone</em>` : null}</span>
+      <span class="scan-count"><b>${s.leads.length}</b> today${pending(s) ? html` · <em>${pending(s)} not synced</em>` : null}</span>
       <button class="pill dark" onClick=${() => go('leads')}>Leads<${ChevronRight} size=15 /></button>
     </div>
     ${s.result ? html`<${ResultSheet} s=${s} />` : null}
@@ -428,7 +428,7 @@ const TEAM = [
   { name: 'Daniel Osei', role: 'Field Engineer', n: 6, hot: 1, state: 'idle', note: 'Last scan 09:52' },
 ];
 function Team({ s }) {
-  const me = { name: 'Maya Okafor', role: 'You', n: s.leads.length, hot: s.leads.filter((l) => l.rating === 'hot').length, state: s.net === 'online' ? 'on' : 'off', note: s.net === 'online' ? (pending(s) ? `${pending(s)} waiting to sync` : 'All synced') : `Offline · ${pending(s)} on this phone`, me: true };
+  const me = { name: 'Maya Okafor', role: 'You', n: s.leads.length, hot: s.leads.filter((l) => l.rating === 'hot').length, state: s.net === 'online' ? 'on' : 'off', note: s.net === 'online' ? (pending(s) ? `${pending(s)} waiting to sync` : 'All synced') : `Offline · ${pending(s)} not synced`, me: true };
   const rows = [...TEAM, me].sort((a, b) => b.n - a.n);
   const total = rows.reduce((n, m) => n + m.n, 0), hot = rows.reduce((n, m) => n + m.hot, 0), top = rows[0].n || 1;
   return html`<div class="screen scroll">

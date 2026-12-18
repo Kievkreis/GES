@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { BorderBeam } from 'border-beam';
 import { DistortionWave } from 'distortion-waves';
 import { ImageGeneration } from 'img-fx';
-import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck } from './icons.js';
+import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck, CloudX } from './icons.js';
 import { THEMES } from './themes.js';
 
 export const html = htm.bind(h);
@@ -130,13 +130,13 @@ export function TabBar({ items, active, onGo, icons = 'line' }) {
 const SYNC = {
   synced: { icon: CloudCheck, text: 'Synced', cls: 'ok' },
   syncing: { icon: RefreshCw, text: 'Syncing', cls: 'busy' },
-  queued: { icon: Smartphone, text: 'On this phone', cls: 'wait' },
+  queued: { icon: CloudX, text: 'Not synced', cls: 'wait' },
   error: { icon: TriangleAlert, text: 'Retry sync', cls: 'warn' },
 };
 export function SyncChip({ sync }) {
   const s = SYNC[sync];
   // Synced is the normal state, so it is a quiet icon. Only exceptions get words.
-  return html`<span class=${`chip chip-${s.cls}`} title=${s.text} aria-label=${s.text}><${s.icon} size=${s.cls === 'ok' ? 17 : 12} stroke-width=${s.cls === 'ok' ? 1.9 : 2.6} /><em>${s.text}</em></span>`;
+  return html`<span class=${`chip chip-${s.cls}`} title=${s.text} aria-label=${s.text}><${s.icon} size=${s.cls === 'ok' || s.cls === 'wait' ? 17 : 12} stroke-width=${s.cls === 'ok' ? 1.9 : 2.6} /><em>${s.text}</em></span>`;
 }
 
 // The handle on a bottom sheet. Drag it down (mouse or finger) to put the sheet away.
