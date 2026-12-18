@@ -156,7 +156,7 @@ export function Viewer3D({ start = 'entry', onClose }) {
     ${state === 'failed' ? html`<p class="tour-fail">The 3D view could not start in this browser.</p>` : null}
     <header class="tour-top">
       <button class="tour-btn" aria-label="Close 3D view" onClick=${onClose}><${X} size=18 /></button>
-      <span class="tour-count"><b>${at === 0 ? 'Overview' : `${at} of ${STOPS.length - 1}`}</b></span>
+      <i></i>
       <div class="tour-map"><${Plan} mini sel=${s.id} route=${false} meRef=${me} onPick=${(id) => { setTour(false); go(STOPS.findIndex((p) => p.id === id)); }} /></div>
     </header>
     <div class="tour-tools" role="toolbar" aria-label="View">

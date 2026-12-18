@@ -6,7 +6,7 @@ import {
   CameraOff, RotateCw, QrCode, ZapOff, Trophy, UserPlus, Vibrate, Volume, Languages, ShieldCheck, Share, Wifi, LogOut, FlaskConical, RefreshCw, LayoutGrid, Map, CalendarCheck, Settings2, CalendarClock, CloudOff, Smartphone, Check, CircleAlert, StickyNote, Mic, Camera, Lock, Clock,
 } from './icons.js';
 import { BadgeMini } from './flow-attendee.js';
-import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab, Sw, PickSheet, ConfirmSheet, LANGS } from './ui.js';
+import { html, Logo, TabBar, SyncChip, Avatar, BadgeCard, Qr, EventMark, WaveIn, Grab, Sw, PickSheet, ConfirmSheet, LANGS, Socials } from './ui.js';
 import { BADGES, set, scan, patchLead, retrySync, pending, now, toast } from './store.js';
 
 const TABS = (s) => [
@@ -209,6 +209,7 @@ function Fields({ l }) {
   const rows = [['Role', l.role], ['Company', l.company], ['Email', l.email], ['Interested in', l.interest]];
   return html`<dl class="fields">
     ${rows.map(([k, v]) => html`<div key=${k}><dt>${k}</dt>${v ? html`<dd>${v}</dd>` : html`<dd class="pending"><i></i>after sync</dd>`}</div>`)}
+    ${l.email ? (l.socials ? html`<div class="is-socials"><dt>Socials</dt><dd><${Socials} links=${l.socials} onOpen=${(n, h) => toast(`Opens ${n} · ${h}`)} /></dd></div>` : null) : html`<div><dt>Socials</dt><dd class="pending"><i></i>after sync</dd></div>`}
   </dl>`;
 }
 

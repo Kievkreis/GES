@@ -2,7 +2,8 @@ import {
   House, CalendarCheck, Compass, IdCard, MessageCircle, Map, ChevronRight, ChevronLeft, MapPin, Footprints,
   Sparkles, Megaphone, Info, Plus, Check, X, Clock, Navigation, AtSign, CalendarClock, Settings2, TriangleAlert, Mail, ArrowRight, EyeOff, Search, Bell, Users, Store, Lock, Camera, Globe, LogOut, ScanLine, UserRound, FlaskConical, CalendarPlus, Box, LayoutGrid, QrCode, ShieldCheck, Languages, Share,
 } from './icons.js';
-import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr, RingBell, Sw, PickSheet, ConfirmSheet, FormSheet, LANGS, Slider } from './ui.js';
+import { html, Logo, TabBar, Avatar, BadgeCard, EventMark, WaveIn, PixelImage, Grab, Qr, RingBell, Sw, PickSheet, ConfirmSheet, FormSheet, LANGS, Slider, Socials } from './ui.js';
+import { BorderBeam } from 'border-beam';
 import { THEMES } from './themes.js';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Viewer3D } from './viewer3d.js';
@@ -11,7 +12,7 @@ import { House as PhHouse, CalendarCheck as PhCal, IdentificationBadge as PhBadg
 import { VenueMap, zone, ZONES } from './venue.js';
 import { set, toast } from './store.js';
 
-const ME = { name: 'Daniel Weber', role: 'Supply Chain Manager', company: 'Kessler Logistik', code: 'MTS-22904' };
+const ME = { name: 'Daniel Weber', role: 'Supply Chain Manager', company: 'Kessler Logistik', code: 'MTS-22904', socials: { linkedin: 'daniel-weber', x: '@danielweber', instagram: '' } };
 const key = (s) => (s.flow === 'arrive' ? 'meridian' : s.theme);
 const go = (aScreen) => set({ aScreen });
 const PHOTOS = ['men/75', 'men/46', 'men/22'];
@@ -265,6 +266,7 @@ function Recs({ s }) {
         <span class="pct">${p.match}%</span>
         <${Avatar} name=${p.name} size=76 />
         <strong>${p.name}</strong><small>${p.role}</small><small class="pcard-co">${p.company}</small>
+        <${Socials} links=${{ linkedin: p.name.toLowerCase().replace(' ', '-'), x: p.match > 72 ? '@' + p.name.split(' ')[0].toLowerCase() : '' }} onOpen=${(n, h) => toast(`Opens ${n} · ${h}`)} />
         <${Why} why=${p.why} />
         ${sent ? html`<button class="btn-quiet is-done" onClick=${() => set({ requested: asked.filter((x) => x !== p.id) })}><${Check} size=15 />Request sent</button><span class="pcard-foot">Tap to withdraw</span>`
           : html`<button class="btn-quiet is-go" onClick=${() => { set({ requested: [...asked, p.id] }); toast(`Request sent to ${p.name.split(' ')[0]}.`); }}><${Users} size=16 />Connect</button><button class="link" onClick=${() => hide(p.id, p.why)}>Not interested</button>`}
@@ -422,7 +424,7 @@ function Floor({ s }) {
     <header class="title"><h1>Floor plan</h1><span class="count">Pavilion 3</span></header>
     <div class="plan-card glass is-map">
       <div class="plan-head"><span class="plan-key"><i class="k-here"></i>You<i class="k-route"></i>Route</span>
-        <button class="plan-3d" aria-label="Open the 3D view" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=16 />3D</button></div>
+        <${BorderBeam} size="sm" colorVariant="colorful" theme="dark" strength=${1} brightness=${2} saturation=${1.6} borderRadius=${20} className="plan-3d-wrap"><button class="plan-3d" aria-label="Open the 3D view" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}><${Box} size=16 />3D view</button><//></div>
       <${VenueMap} sel=${sel} onPick=${setSel} />
     </div>
     <div class="hallchips" role="group" aria-label="Areas">${ZONES.map((z) => { const ZI = z.icon; return html`<button key=${z.id} class=${z.id === sel ? 'is-on' : ''} aria-pressed=${z.id === sel} onClick=${() => setSel(z.id)}><${ZI} size=15 />${z.short}</button>`; })}</div>
@@ -431,11 +433,6 @@ function Floor({ s }) {
       <span class="row-txt"><strong>${cur.name}</strong><small>${cur.sub}</small></span>
       ${cur.walk ? html`<span class="walk"><${Footprints} size=13 /><b>${cur.walk}</b> min</span>` : html`<span class="walk is-here"><${MapPin} size=13 />Here</span>`}
     </div>
-    <button class="tourcard" onClick=${() => set({ aScreen: 'tour', tourStart: sel })}>
-      <img src="/img/expo-map.jpg" alt="" />
-      <span class="tc-txt"><small>3D view</small><strong>Walk through ${cur.id === 'entry' ? 'the show floor' : cur.name}</strong></span>
-      <span class="tc-go"><${Box} size=17 />Open</span>
-    </button>
     <p class="foot">A concept view on top of the existing map. The map engine itself is not being redesigned.</p>
   </div>`;
 }
@@ -473,6 +470,7 @@ function Profile({ s }) {
     <div class="who">
       <button class="who-photo" aria-label="Change photo" onClick=${() => { set({ photo: ((s.photo || 0) + 1) % PHOTOS.length }); toast('Photo updated. It shows on your badge too.'); }}><${Me} s=${s} size=104 /><i><${Camera} size=15 /></i></button>
       <h1>${ME.name}</h1><span>${ME.role} · ${ME.company}</span>
+      <${Socials} links=${ME.socials} onOpen=${() => set({ sheet: 'socials' })} />
     </div>
     <div class="list glass">
       <${Link} icon=${IdCard} title="My badge" sub=${`Attendee · ${ME.code} · works offline`} onClick=${() => go('badge')} />
@@ -481,6 +479,7 @@ function Profile({ s }) {
     <div class="list glass">
       <${Link} icon=${UserRound} title="Name and role" sub=${`${ME.name} · ${ME.role}`} onClick=${() => set({ sheet: 'name' })} />
       <${Link} icon=${Sparkles} title="Interests" sub=${s.interests.join(', ') || 'None chosen'} onClick=${() => go('interests')} />
+      <${Link} icon=${Share} title="Socials" sub=${['linkedin', 'x', 'instagram'].filter((k) => ME.socials[k]).map((k) => ({ linkedin: 'LinkedIn', x: 'X', instagram: 'Instagram' }[k])).join(', ') || 'None added'} onClick=${() => set({ sheet: 'socials' })} />
       <${Link} icon=${Languages} title="Language" sub=${s.lang || 'English'} onClick=${() => set({ sheet: 'lang' })} />
     </div>
     <h3 class="sec">Privacy</h3>
@@ -517,11 +516,15 @@ function Menu({ s }) {
   </div>`;
 }
 
+const OptSheet = (p) => html`<${FormSheet} ...${p} optional />`;
 function ASheets({ s }) {
   const close = () => set({ sheet: null });
   if (s.sheet === 'name') return html`<${FormSheet} title="Name and role" sub="Shown on your badge and to people you meet."
     fields=${[{ k: 'name', label: 'Name', value: ME.name }, { k: 'role', label: 'Role', value: ME.role }, { k: 'company', label: 'Company', value: ME.company }]}
     onSave=${(v) => { Object.assign(ME, { name: v.name.trim(), role: v.role.trim(), company: v.company.trim() }); close(); toast('Saved. Your badge shows the new details.'); }} onClose=${close} />`;
+  if (s.sheet === 'socials') return html`<${OptSheet} title="Socials" sub="Shown as icons on your profile and to people you connect with. Leave one empty to hide it."
+    fields=${[{ k: 'linkedin', label: 'LinkedIn', value: ME.socials.linkedin }, { k: 'x', label: 'X', value: ME.socials.x }, { k: 'instagram', label: 'Instagram', value: ME.socials.instagram }]}
+    onSave=${(v) => { ME.socials = { linkedin: v.linkedin.trim(), x: v.x.trim(), instagram: v.instagram.trim() }; close(); toast('Socials saved.'); }} onClose=${close} />`;
   if (s.sheet === 'lang') return html`<${PickSheet} title="Language" sub="The organiser decides which languages an event offers." options=${LANGS} value=${s.lang || 'English'}
     onPick=${(lang) => { set({ lang, sheet: null }); toast(lang === 'English' ? 'Language set to English.' : `Language set to ${lang}. This concept stays in English.`, lang === 'English' ? undefined : 'warn'); }} onClose=${close} />`;
   if (s.sheet === 'out') return html`<${ConfirmSheet} title="Sign out?" text="Your badge, schedule and connections stay with your account. You’ll need your email link to come back in." cta="Sign out"

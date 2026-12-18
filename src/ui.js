@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { BorderBeam } from 'border-beam';
 import { DistortionWave } from 'distortion-waves';
 import { ImageGeneration } from 'img-fx';
-import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck, CloudX } from './icons.js';
+import { Wifi, WifiOff, Check, CloudOff, RefreshCw, TriangleAlert, Smartphone, CloudCheck, CloudX, Linkedin, XTwitter, Instagram } from './icons.js';
 import { THEMES } from './themes.js';
 
 export const html = htm.bind(h);
@@ -84,6 +84,13 @@ export function Sw({ on }) {
   return html`<i class="sw" ref=${track}><b ref=${knob}></b></i>`;
 }
 
+// Social profiles as a row of icon buttons. `links` is { linkedin, x, instagram } with handles; empty ones are skipped.
+const SOCIAL = { linkedin: [Linkedin, 'LinkedIn'], x: [XTwitter, 'X'], instagram: [Instagram, 'Instagram'] };
+export function Socials({ links = {}, onOpen }) {
+  const on = Object.keys(SOCIAL).filter((k) => links[k]);
+  return html`<span class="socials">${on.map((k) => { const [I, name] = SOCIAL[k]; return html`<button key=${k} type="button" aria-label=${`${name}: ${links[k]}`} title=${`${name} · ${links[k]}`} onClick=${(e) => { e.stopPropagation(); onOpen?.(name, links[k]); }}><${I} size=18 /></button>`; })}</span>`;
+}
+
 // A sideways card slider: swipe with a finger, drag with the mouse, dots show where you are.
 export function Slider({ cls = '', label, children }) {
   const rail = useRef(null), [at, setAt] = useState(0), n = children.length, drag = useRef(null);
@@ -117,13 +124,13 @@ export function ConfirmSheet({ title, text, cta, onYes, onClose }) {
     <div class="sheet-cta"><button class="btn-ghost" onClick=${onClose}>Cancel</button><button class="btn is-danger" onClick=${onYes}>${cta}</button></div>
   </div>`;
 }
-export function FormSheet({ title, sub, fields, onSave, onClose }) {
+export function FormSheet({ title, sub, fields, onSave, onClose, optional = false }) {
   const [v, setV] = useState(Object.fromEntries(fields.map((f) => [f.k, f.value])));
-  const ok = fields.every((f) => (v[f.k] || '').trim());
+  const ok = optional || fields.every((f) => (v[f.k] || '').trim());
   return html`<div class="scrim" onClick=${onClose}></div><form class="sheet glass-strong setsheet" role="dialog" aria-label=${title} onSubmit=${(e) => { e.preventDefault(); if (ok) onSave(v); }}>
     <${Grab} onClose=${onClose} />
     <div class="setsheet-head"><h2>${title}</h2>${sub ? html`<p>${sub}</p>` : null}</div>
-    ${fields.map((f) => html`<label key=${f.k} class="fld"><span>${f.label}</span><input value=${v[f.k]} maxlength="40" onInput=${(e) => setV({ ...v, [f.k]: e.target.value })} /></label>`)}
+    ${fields.map((f) => html`<label key=${f.k} class="fld"><span>${f.label}</span><input value=${v[f.k]} maxlength="40" placeholder=${optional ? 'Not added' : null} onInput=${(e) => setV({ ...v, [f.k]: e.target.value })} /></label>`)}
     <div class="sheet-cta"><button type="button" class="btn-ghost" onClick=${onClose}>Cancel</button><button type="submit" class="btn" disabled=${!ok}>Save</button></div>
   </form>`;
 }

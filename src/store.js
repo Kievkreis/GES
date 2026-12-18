@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'preact/hooks';
 
 export const BADGES = {
-  elena: { badgeId: 'MTS-48213', name: 'Elena Marchetti', role: 'Head of Automation', company: 'Fabbrica Nove', email: 'e.marchetti@fabbricanove.example', interest: 'Warehouse robotics', kind: 'ok' },
-  tomas: { badgeId: 'MTS-51877', name: 'Tomás Rivera', role: 'Operations Director', company: 'Cargo Límite', email: 't.rivera@cargolimite.example', interest: 'Fleet telemetry', kind: 'ok' },
+  elena: { badgeId: 'MTS-48213', name: 'Elena Marchetti', role: 'Head of Automation', company: 'Fabbrica Nove', email: 'e.marchetti@fabbricanove.example', socials: { linkedin: 'elena-marchetti', x: '@emarchetti' }, interest: 'Warehouse robotics', kind: 'ok' },
+  tomas: { badgeId: 'MTS-51877', name: 'Tomás Rivera', role: 'Operations Director', company: 'Cargo Límite', email: 't.rivera@cargolimite.example', socials: { linkedin: 'tomas-rivera' }, interest: 'Fleet telemetry', kind: 'ok' },
   damaged: { badgeId: null, name: 'Creased badge', kind: 'damaged' },
   foreign: { badgeId: 'NEW-00417', name: 'Badge from another event', kind: 'foreign' },
 };
@@ -12,13 +12,13 @@ export const BADGES = {
 const seedLeads = () => [
   {
     id: 'l-tomas', badgeId: 'MTS-51877', name: 'Tomás Rivera', role: 'Operations Director', company: 'Cargo Límite',
-    email: 't.rivera@cargolimite.example', interest: 'Fleet telemetry',
+    email: 't.rivera@cargolimite.example', socials: { linkedin: 'tomas-rivera' }, interest: 'Fleet telemetry',
     details: 'full', sync: 'synced', rating: 'warm', followUp: false, note: 'Asked about the pilot pricing.',
     interactions: [{ at: '09:48', by: 'You', what: 'Badge scan at stand B-214' }],
   },
   {
     id: 'l-priya', badgeId: 'MTS-40022', name: 'Priya Nair', role: 'Procurement Lead', company: 'Haldane Group',
-    email: 'p.nair@haldane.example', interest: 'Service contracts',
+    email: 'p.nair@haldane.example', socials: { linkedin: 'priya-nair', x: '@priyanair' }, interest: 'Service contracts',
     details: 'full', sync: 'synced', rating: 'hot', followUp: true, note: 'Wants a call next week. Budget approved.',
     interactions: [{ at: '09:12', by: 'You', what: 'Badge scan at stand B-214' }],
   },
@@ -137,7 +137,7 @@ export function scan() {
     // Assumption: offline, the QR itself only yields the name and badge ID.
     name: badge.name,
     role: online ? badge.role : null, company: online ? badge.company : null,
-    email: online ? badge.email : null, interest: online ? badge.interest : null,
+    email: online ? badge.email : null, socials: online ? badge.socials : null, interest: online ? badge.interest : null,
     details: online ? 'full' : 'pending',
     sync: online ? 'syncing' : 'queued',
     rating: null, followUp: false, note: '',
@@ -166,7 +166,7 @@ function settle(ids, delay = 1100) {
       const next = {
         ...l, sync: 'synced', details: 'full',
         role: l.role || full.role, company: l.company || full.company,
-        email: l.email || full.email, interest: l.interest || full.interest,
+        email: l.email || full.email, socials: l.socials || full.socials, interest: l.interest || full.interest,
       };
       if (s.colleague && l.badgeId === BADGES.tomas.badgeId && !l.merged) {
         merged = true;

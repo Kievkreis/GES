@@ -58,8 +58,10 @@ function Notes({ s }) {
   return html`<aside class=${`rail rail-r ${s.drawer === 'r' ? 'is-open' : ''}`}>
     <h2>${n.title}</h2>
     <p class="why-text">${n.why}</p>
-    ${(n.points || []).map(([kind, text]) => html`<div key=${text} class=${`pt pt-${kind}`}><span>${{ brief: 'From the brief', assume: 'Assumption', decide: 'Decision needed' }[kind]}</span><p>${text}</p></div>`)}
-    ${n.ask ? html`<div class="ask"><span>Ask GES</span><p>“${n.ask}”</p></div>` : null}
+    ${n.say && n.say.length ? html`<div class="pt pt-say" key=${`say-${k}`}><span>Points to make</span><ul>${n.say.map((t) => html`<li key=${t}>${t}</li>`)}</ul></div>` : null}
+    ${n.show ? html`<div class="pt pt-show" key=${`show-${k}`}><span>Show next</span><p>${n.show}</p></div>` : null}
+    ${n.brief ? html`<div class="pt pt-brief" key=${`brief-${k}`}><span>From the brief</span><p>${n.brief}</p></div>` : null}
+    ${n.ask ? html`<div class="ask" key=${`ask-${k}`}><span>Open question for GES</span><p>${n.ask}</p></div>` : null}
   </aside>`;
 }
 
