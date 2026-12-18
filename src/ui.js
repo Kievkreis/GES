@@ -307,8 +307,8 @@ export function PixelImage({ src, className = '', delay = 500, preset = 'pixels-
 }
 
 // Company logos: a filled glyph on the company's colour.
-const LOGOS = { 'Northwind Robotics': [PhRobot, '#FF5A36'], 'Kestrel Fleet': [PhTruck, '#1F6BFF'], 'Haldane Group': [PhDonut, '#1E5A27'], 'Fabbrica Nove': [PhCube, '#16181D'], 'Kessler Logistik': [PhTrend, '#8B5CF6'], 'Cargo Limite': [PhPackage, '#F2A23A'] };
+const LOGOS = { 'Northwind Robotics': 'bot', 'Kestrel Fleet': 'rover', 'Haldane Group': 'donut', 'Fabbrica Nove': 'cubes', 'Kessler Logistik': 'growth', 'Cargo Limite': 'pin', 'Cargo Límite': 'pin' };
 export function Logo({ company, size = 38 }) {
   const f = LOGOS[company], px = `${Number(size)}px`;
-  return html`<span class="logo" style=${{ width: px, height: px, background: f ? f[1] : '#16181D' }} aria-hidden="true">${f ? html`<${f[0]} size=${Math.round(Number(size) * 0.58)} weight="fill" color="#fff" />` : (company || '?').slice(0, 1)}</span>`;
+  return html`<span class=${`logo ${f ? 'is-art' : ''}`} style=${{ width: px, height: px }} aria-hidden="true">${f ? html`<img src=${`/icons/logo-${f}.svg`} alt="" />` : (company || '?').slice(0, 1)}</span>`;
 }
